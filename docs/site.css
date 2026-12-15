@@ -834,10 +834,33 @@ canvas:active {
 .marker.on .markerName {
   color: var(--clay);
 }
+.marker.photoPin .pin img {
+  object-fit: cover;
+  object-position: center;
+}
+.marker.photoPin .pin {
+  background: var(--green);
+}
+.marker .pin.imageFailed::after {
+  content: "☕";
+  transform: rotate(45deg);
+  font-size: 20px;
+}
+.cluster {
+  --ink: var(--clay, #a64f30);
+}
 .cluster .pin {
   border-radius: 50%;
-  box-shadow: 0 0 0 6px #65745c4d;
+  color: #f2fafb;
+  border-color: #f1ebdf;
+  box-shadow: 0 0 0 4px var(--milk, #f1ebdf),
+    0 0 0 7px color-mix(in srgb, var(--sage, #65745c) 40%, transparent);
   font-size: 1.1rem;
+}
+.cluster:hover .pin,
+.cluster.on .pin {
+  box-shadow: 0 0 0 4px var(--milk, #f1ebdf),
+    0 0 0 8px color-mix(in srgb, var(--clay, #a64f30) 40%, transparent);
 }
 .clusterPop {
   position: absolute;

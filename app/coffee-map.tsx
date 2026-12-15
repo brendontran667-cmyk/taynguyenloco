@@ -83,7 +83,7 @@ export default function CoffeeMap({
   const [view, setView] = useState<View>(initial);
   const design = useDesign();
   const [quiet, setQuiet] = useState(false),
-    [photos, setPhotos] = useState(false),
+    [photos, setPhotos] = useState(true),
     [layers, setLayers] = useState(false),
     [cluster, setCluster] = useState<Cafe[]>([]);
   const previous = useRef(""),
@@ -203,6 +203,9 @@ export default function CoffeeMap({
     const { x, y, c, members, label } = m,
       group = members.length > 1,
       active = members.some((e) => e.id === focus || e.id === hover);
+    const cover = photos
+      ? c.photos?.find((url) => !url.includes("illustration.svg"))
+      : undefined;
     return (
       <button
         type="button"
@@ -211,7 +214,7 @@ export default function CoffeeMap({
           "marker " +
           (active ? "on " : "") +
           (group ? "cluster " : "") +
-          (photos ? "photoPin" : "")
+          (cover && !group && !routeMode ? "photoPin" : "")
         }
         style={{ left: x, top: y }}
         aria-label={group ? members.length + " quán gần nhau" : c.name}
@@ -228,8 +231,15 @@ export default function CoffeeMap({
             <b>{members.length}</b>
           ) : routeMode ? (
             <b>{m.idx}</b>
-          ) : photos && c.photos?.length ? (
-            <img src={c.photos[0]} alt="" />
+          ) : cover ? (
+            <img
+              src={cover}
+              alt=""
+              onError={(event) => {
+                event.currentTarget.hidden = true;
+                event.currentTarget.parentElement?.classList.add("imageFailed");
+              }}
+            />
           ) : (
             <Coffee size={22} strokeWidth={2.2} />
           )}
