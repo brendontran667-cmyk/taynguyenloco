@@ -1,0 +1,486 @@
+"use client";
+import { useState } from "react";
+import { useApp, Modal, Photos } from "./store";
+import { deviceMode } from "./device";
+import { ReviewCard } from "./panels";
+import { Check, Plus, Star, SquarePen, Trash2, X, Store } from "lucide-react";
+const split = (s: string) => [
+  ...new Set(
+    s
+      .split(",")
+      .map((t) => t.trim())
+      .filter(Boolean),
+  ),
+];
+function CafeForm({ id, submit }: { id: string; submit: boolean }) {
+  const a = useApp(),
+    c = submit ? undefined : a.find(id);
+  const [images, setImages] = useState(c?.photos || []),
+    [busy, setBusy] = useState(false);
+  const [tags, setTags] = useState(c?.tags || []);
+  const fields = (
+    name: string,
+    label: string,
+    value?: string | number,
+    type = "text",
+    step = "any",
+    required = true,
+  ) => (
+    <label>
+      {label}
+      <input
+        type={type}
+        step={step}
+        name={name}
+        required={required}
+        defaultValue={value}
+      />
+    </label>
+  );
+  return (
+    <Modal
+      title={
+        submit
+          ? deviceMode
+            ? "Thêm quán vào máy này"
+            : "Đóng góp quán cà phê"
+          : c
+            ? "Cập nhật thông tin quán"
+            : "Thêm quán cà phê"
+      }
+      wide
+    >
+      <form
+        className="stack"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const f = new FormData(e.currentTarget),
+            str = (k: string) => String(f.get(k) || "").trim();
+          setBusy(true);
+          const ok = await a.post(
+            submit ? "submission" : "cafe",
+            id,
+            {
+              name: str("name"),
+              short: str("short") || str("name").slice(0, 30),
+              address: str("address"),
+              area: str("area"),
+              lat: Number(str("lat")),
+              lng: Number(str("lng")),
+              approx: f.has("approx"),
+              open: str("open"),
+              close: str("close"),
+              min: Number(str("min")),
+              max: Number(str("max")),
+              tags,
+              links: split(str("links")),
+              drinks: split(str("drinks")),
+              description: str("description"),
+              photos: images,
+            },
+            submit
+              ? deviceMode
+                ? "Đã lưu quán"
+                : "Đã gửi quán để duyệt"
+              : "Đã lưu thông tin",
+          );
+          setBusy(false);
+          if (ok) a.back();
+        }}
+      >
+        <div className="grid">
+          {fields("name", "Tên quán", c?.name)}
+          {fields(
+            "short",
+            "Tên ngắn trên bản đồ",
+            c?.short,
+            "text",
+            "any",
+            false,
+          )}
+          {fields("address", "Địa chỉ", c?.address)}
+          {fields("area", "Phường / khu vực", c?.area)}
+          {fields("lat", "Vĩ độ (12.59 – 12.76)", c?.lat, "number")}
+          {fields("lng", "Kinh độ (107.98 – 108.14)", c?.lng, "number")}
+          {fields("open", "Mở cửa", c?.open, "time", "60")}
+          {fields("close", "Đóng cửa", c?.close, "time", "60")}
+          {fields("min", "Giá từ (nghìn đồng)", c?.min, "number")}
+          {fields("max", "Đến (nghìn đồng)", c?.max, "number")}
+        </div>
+        <label className="inline">
+          <input type="checkbox" name="approx" defaultChecked={c?.approx} />
+          Tọa độ gần đúng
+        </label>
+        <label>
+          Giới thiệu
+          <textarea
+            name="description"
+            maxLength={2000}
+            defaultValue={c?.description}
+          />
+        </label>
+        {fields(
+          "drinks",
+          "Món đặc trưng, cách nhau bằng dấu phẩy",
+          c?.drinks.join(", "),
+          "text",
+          "any",
+          false,
+        )}
+        {fields(
+          "links",
+          "Facebook, Instagram, website (https, cách nhau bằng dấu phẩy)",
+          c?.links.join(", "),
+          "text",
+          "any",
+          false,
+        )}
+        <div className="line wrap">
+          {[
+            ...new Set(
+              Object.entries(a.catalogs)
+                .filter(([k]) => k !== "Mức giá")
+                .flatMap(([, values]) => values),
+            ),
+          ].map((t) => (
+            <button
+              type="button"
+              className={"chip " + (tags.includes(t) ? "chosen" : "")}
+              key={t}
+              onClick={() =>
+                setTags(
+                  tags.includes(t) ? tags.filter((v) => v !== t) : [...tags, t],
+                )
+              }
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <small>
+          Ảnh đầu tiên là ảnh đại diện. Chỉ thêm ảnh bạn được quyền chia sẻ.
+        </small>
+        <Photos urls={images} change={setImages} max={15} />
+        <button className="solid" disabled={busy}>
+          {submit
+            ? deviceMode
+              ? "Lưu quán"
+              : "Gửi để xét duyệt"
+            : "Lưu thông tin"}
+        </button>
+      </form>
+    </Modal>
+  );
+}
+function Admin() {
+  const a = useApp(),
+    [section, choose] = useState("Tổng quan"),
+    [remove, ask] = useState("");
+  const stats = (s: string) =>
+    a.data.stats.filter((k) => k.key.startsWith(s + ":"));
+  const total = (s: string) => stats(s).reduce((sum, k) => sum + k.hits, 0);
+  const decide = (id: string) => (
+    <div className="line">
+      <button
+        className="solid small"
+        onClick={() => a.post("decide", id, true, "Đã duyệt")}
+      >
+        <Check />
+        Duyệt
+      </button>
+      <button
+        className="chip"
+        onClick={() => a.post("decide", id, false, "Đã từ chối")}
+      >
+        <X />
+        Từ chối
+      </button>
+    </div>
+  );
+  const tabs = [
+    "Tổng quan",
+    "Quán",
+    "Danh mục",
+    "Chờ duyệt",
+    "Đánh giá",
+    "Thành viên",
+  ];
+  return (
+    <Modal title="Quản trị Lô Cồ" wide>
+      <div className="stack">
+        <div className="line wrap">
+          {tabs.map((t) => (
+            <button
+              key={t}
+              className={"chip " + (section === t ? "chosen" : "")}
+              onClick={() => choose(t)}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        {section === "Tổng quan" && (
+          <>
+            <div className="grid">
+              {[
+                [a.cafes.length, "Quán"],
+                [a.of("profile").length, "Hồ sơ"],
+                [a.reviews().length, "Đánh giá"],
+                [a.of("report").length, "Báo cáo"],
+                [total("view"), "Lượt xem"],
+                [total("search"), "Tìm kiếm"],
+              ].map(([n, label]) => (
+                <div className="note" key={label}>
+                  <h2>{n}</h2>
+                  {label}
+                </div>
+              ))}
+            </div>
+            {["view", "search"].map((k) => (
+              <div key={k}>
+                <h3>
+                  {k === "view" ? "Quán được xem nhiều" : "Từ khóa thường tìm"}
+                </h3>
+                {stats(k)
+                  .slice(0, 10)
+                  .map((s) => (
+                    <div className="between pad" key={s.key}>
+                      {k === "view"
+                        ? a.find(s.key.slice(5))?.name || "Quán đã gỡ"
+                        : s.key.slice(7)}
+                      <b>{s.hits}</b>
+                    </div>
+                  ))}
+              </div>
+            ))}
+          </>
+        )}
+        {section === "Quán" && (
+          <>
+            <button className="solid" onClick={() => a.push("edit")}>
+              <Plus />
+              Thêm quán
+            </button>
+            {a.cafes.map((c) => (
+              <div className="between section wrap" key={c.id}>
+                <div>
+                  <b>{c.name}</b>
+                  <small className="block">{c.address}</small>
+                </div>
+                <div className="line">
+                  <button
+                    title="Nổi bật"
+                    onClick={() => a.post("feature", c.id, !c.featured)}
+                  >
+                    <Star
+                      className={c.featured ? "gold" : ""}
+                      fill={c.featured ? "currentColor" : "none"}
+                    />
+                  </button>
+                  <button
+                    title="Chỉnh sửa"
+                    onClick={() => a.push("edit", c.id)}
+                  >
+                    <SquarePen />
+                  </button>
+                  <button
+                    title="Xóa"
+                    className="danger"
+                    onClick={() =>
+                      remove === c.id ? a.post("delete", c.id) : ask(c.id)
+                    }
+                  >
+                    <Trash2 />
+                    {remove === c.id ? "Xác nhận" : ""}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </>
+        )}
+        {section === "Danh mục" && (
+          <form
+            className="stack"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const data = new FormData(e.currentTarget);
+              const entries = Object.entries(a.catalogs).map(([k, v]) => [
+                k,
+                k === "Mức giá" ? v : split(String(data.get(k))),
+              ]);
+              void a.post(
+                "category",
+                "",
+                Object.fromEntries(entries),
+                "Đã cập nhật danh mục",
+              );
+            }}
+          >
+            <p>Ngăn cách các lựa chọn bằng dấu phẩy.</p>
+            {Object.entries(a.catalogs)
+              .filter(([k]) => k !== "Mức giá")
+              .map(([k, v]) => (
+                <label key={k}>
+                  {k}
+                  <input name={k} defaultValue={v.join(", ")} />
+                </label>
+              ))}
+            <button className="solid">Lưu danh mục</button>
+          </form>
+        )}
+        {section === "Chờ duyệt" && (
+          <>
+            <h3>Quán đóng góp ({a.of("submission").length})</h3>
+            {a.of("submission").map((e) => (
+              <div key={e.id} className="note stack">
+                <b>
+                  {e.body.name} · {e.body.address}, {e.body.area}
+                </b>
+                <small>
+                  {e.body.lat}, {e.body.lng} · {e.body.open} – {e.body.close} ·{" "}
+                  {e.body.min}k – {e.body.max}k
+                </small>
+                <p>{e.body.description}</p>
+                <small>
+                  {[...e.body.drinks, ...e.body.tags, ...e.body.links].join(
+                    " · ",
+                  )}
+                </small>
+                <div className="line wrap">
+                  {e.body.photos.map((u: string) => (
+                    <button key={u} onClick={() => a.push("photo", u)}>
+                      <img src={u} alt="" width="76" height="70" />
+                    </button>
+                  ))}
+                </div>
+                {decide(e.id)}
+              </div>
+            ))}
+            <h3>Yêu cầu xác minh ({a.of("claim").length})</h3>
+            {a.of("claim").map((e) => (
+              <div key={e.id} className="note stack">
+                <b>
+                  {a.find(e.ref)?.name} · {a.profile(e.author).name}
+                </b>
+                <p>{e.body}</p>
+                {decide(e.id)}
+              </div>
+            ))}
+            <h3>Quyền chủ quán</h3>
+            {a.of("owner").map((e) => (
+              <div className="between" key={e.id}>
+                {a.find(e.ref)?.name} · {a.profile(e.body).name}
+                <button
+                  className="chip"
+                  onClick={() => a.post("revoke", e.ref)}
+                >
+                  Thu hồi
+                </button>
+              </div>
+            ))}
+          </>
+        )}
+        {section === "Đánh giá" && (
+          <>
+            <h3>Báo cáo ({a.of("report").length})</h3>
+            {a.of("report").map((e) => (
+              <div key={e.id} className="note stack">
+                <p>{a.entry(e.ref)?.body.text}</p>
+                <b>Lý do báo cáo</b>
+                <p>{e.body}</p>
+                <div className="line">
+                  {a.entry(e.ref) && (
+                    <button
+                      className="chip"
+                      onClick={() => a.post("hidden", e.ref, true)}
+                    >
+                      Ẩn đánh giá
+                    </button>
+                  )}
+                  <button
+                    className="chip"
+                    onClick={() => a.post("decide", e.id, false)}
+                  >
+                    Đóng báo cáo
+                  </button>
+                </div>
+              </div>
+            ))}
+            {a.of("review").map((e) => (
+              <ReviewCard key={e.id} e={e} link moderate />
+            ))}
+          </>
+        )}
+        {section === "Thành viên" &&
+          a.of("profile").map((e) => (
+            <div className="between section" key={e.id}>
+              <button onClick={() => a.push("person", e.author)}>
+                {e.body.name}
+              </button>
+              {e.author !== a.uid && (
+                <button
+                  className="chip"
+                  onClick={() =>
+                    a.post("block", e.author, !a.entry("block:" + e.author))
+                  }
+                >
+                  {a.entry("block:" + e.author) ? "Mở khóa" : "Khóa đóng góp"}
+                </button>
+              )}
+            </div>
+          ))}
+      </div>
+    </Modal>
+  );
+}
+export function Management() {
+  const a = useApp(),
+    { key, id = "" } = a.panel!;
+  if (key === "admin" && a.me?.admin) return <Admin />;
+  if (key === "edit" || key === "submit")
+    return <CafeForm id={id} submit={key === "submit"} />;
+  if (key === "owner")
+    return (
+      <Modal title="Quán của tôi">
+        <div className="stack">
+          {a
+            .of("owner")
+            .filter((e) => e.body === a.uid && a.find(e.ref))
+            .map((e) => (
+              <div className="note stack" key={e.id}>
+                <h3>{a.find(e.ref)?.name}</h3>
+                <button
+                  className="outline"
+                  onClick={() => a.push("edit", e.ref)}
+                >
+                  <SquarePen />
+                  Cập nhật quán
+                </button>
+                <button onClick={() => a.details(e.ref)}>
+                  Xem và trả lời đánh giá
+                </button>
+              </div>
+            ))}
+          <h3>Yêu cầu xác minh</h3>
+          {a.cafes
+            .filter((c) => !a.entry("owner:" + c.id))
+            .map((c) => (
+              <button
+                className="tile"
+                onClick={() => a.push("claim", c.id)}
+                key={c.id}
+              >
+                <Store />
+                <span>{c.name}</span>
+                <small>{a.has("claim", c.id) ? "Đang chờ" : "Xác minh"}</small>
+              </button>
+            ))}
+        </div>
+      </Modal>
+    );
+  return (
+    <Modal title="Địa điểm">
+      <p>Quán này không còn trên bản đồ.</p>
+    </Modal>
+  );
+}

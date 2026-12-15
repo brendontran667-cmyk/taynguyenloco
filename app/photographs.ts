@@ -1,0 +1,158 @@
+// Source pages follow photo order.
+export const photographs: Record<
+  string,
+  { urls: string[]; sources: string[] }
+> = {
+  soul: {
+    urls: ["/cafes/soul-1.jpg", "/cafes/soul-2.jpg", "/cafes/soul-3.jpg"],
+    sources: [
+      "https://daklak360.vn/post/soul-roastery-bmt",
+      "https://daklak360.vn/post/soul-roastery-bmt",
+      "https://daklak360.vn/post/soul-roastery-bmt",
+    ],
+  },
+  "trung-nguyen": {
+    urls: [
+      "/cafes/trung-nguyen-1.jpg",
+      "/cafes/trung-nguyen-2.jpg",
+      "/cafes/trung-nguyen-3.jpg",
+    ],
+    sources: [
+      "https://mia.vn/cam-nang-du-lich/kham-pha-lang-ca-phe-trung-nguyen-tu-a-den-z-5450",
+      "https://mia.vn/cam-nang-du-lich/kham-pha-lang-ca-phe-trung-nguyen-tu-a-den-z-5450",
+      "https://mia.vn/cam-nang-du-lich/kham-pha-lang-ca-phe-trung-nguyen-tu-a-den-z-5450",
+    ],
+  },
+  daklac: {
+    urls: ["/cafes/daklac-1.jpg", "/cafes/daklac-2.jpg", "/cafes/daklac-3.jpg"],
+    sources: [
+      "https://diadiemgiaitri.com/location/daklac-coffee",
+      "https://diadiemgiaitri.com/location/daklac-coffee",
+      "https://diadiemgiaitri.com/location/daklac-coffee",
+    ],
+  },
+  "bo-la": {
+    urls: ["/cafes/bo-la-1.jpg", "/cafes/bo-la-2.jpg", "/cafes/bo-la-3.jpg"],
+    sources: [
+      "https://localvietnam.net/vi/b/bo-la-coffee-and-tea-buon-ma-thuot",
+      "https://localvietnam.net/vi/b/bo-la-coffee-and-tea-buon-ma-thuot",
+      "https://localvietnam.net/vi/b/bo-la-coffee-and-tea-buon-ma-thuot",
+    ],
+  },
+  "bao-tang": {
+    urls: [
+      "/cafes/bao-tang-1.jpg",
+      "/cafes/bao-tang-2.jpg",
+      "/cafes/bao-tang-3.jpg",
+    ],
+    sources: [
+      "https://baotangthegioicaphe.com/hinh-anh-kien-truc",
+      "https://baotangthegioicaphe.com/hinh-anh-kien-truc",
+      "https://baotangthegioicaphe.com/hinh-anh-kien-truc",
+    ],
+  },
+  "lung-chung": {
+    urls: [
+      "/cafes/lung-chung-1.jpg",
+      "/cafes/lung-chung-2.jpg",
+      "/cafes/lung-chung-3.jpg",
+    ],
+    sources: [
+      "https://es.restaurantguru.com/Lung-Chung-Doc-Buon-Ma-Thuot",
+      "https://es.restaurantguru.com/Lung-Chung-Doc-Buon-Ma-Thuot",
+      "https://es.restaurantguru.com/Lung-Chung-Doc-Buon-Ma-Thuot",
+    ],
+  },
+  "nha-tren-doi": {
+    urls: [
+      "/cafes/nha-tren-doi-1.jpg",
+      "/cafes/nha-tren-doi-2.jpg",
+      "/cafes/nha-tren-doi-3.jpg",
+    ],
+    sources: [
+      "https://localvietnam.net/vi/b/nha-tren-doi-dai-lo-dong-tay-buon-ma-thuot",
+      "https://localvietnam.net/vi/b/nha-tren-doi-dai-lo-dong-tay-buon-ma-thuot",
+      "https://localvietnam.net/vi/b/nha-tren-doi-dai-lo-dong-tay-buon-ma-thuot",
+    ],
+  },
+  la: {
+    urls: ["/cafes/la-1.jpg", "/cafes/la-2.jpg", "/cafes/la-3.jpg"],
+    sources: [
+      "https://toididau.net/place/la-coffee-homestay/9066",
+      "https://toididau.net/place/la-coffee-homestay/9066",
+      "https://toididau.net/place/la-coffee-homestay/9066",
+    ],
+  },
+  "lao-hoang": {
+    urls: [
+      "/cafes/lao-hoang-1.jpg",
+      "/cafes/lao-hoang-2.jpg",
+      "/cafes/lao-hoang-3.jpg",
+    ],
+    sources: [
+      "https://localvietnam.net/vi/b/tiem-ca-phe-lao-hoang-buon-ma-thuot",
+      "https://localvietnam.net/vi/b/tiem-ca-phe-lao-hoang-buon-ma-thuot",
+      "https://localvietnam.net/vi/b/tiem-ca-phe-lao-hoang-buon-ma-thuot",
+    ],
+  },
+  kaf: {
+    urls: ["/cafes/kaf-1.jpg", "/cafes/kaf-2.jpg", "/cafes/kaf-3.jpg"],
+    sources: [
+      "https://kafcoffee.vn/khong-gian",
+      "https://kafcoffee.vn/khong-gian",
+      "https://localvietnam.net/vi/b/kaf-cafe-buon-ma-thuot",
+    ],
+  },
+  nap: {
+    urls: ["/cafes/nap-1.jpg", "/cafes/nap-2.jpg", "/cafes/nap-3.jpg"],
+    sources: [
+      "https://localvietnam.net/vi/b/nap-cafe-and-dak-pizza-buon-ma-thuot",
+      "https://localvietnam.net/vi/b/nap-cafe-and-dak-pizza-buon-ma-thuot",
+      "https://localvietnam.net/vi/b/nap-cafe-and-dak-pizza-buon-ma-thuot",
+    ],
+  },
+  "b-house": {
+    urls: [
+      "/cafes/b-house-1.jpg",
+      "/cafes/b-house-2.jpg",
+      "/cafes/b-house-3.jpg",
+    ],
+    sources: [
+      "https://localvietnam.net/vi/b/b-s-house-buon-ma-thuot",
+      "https://localvietnam.net/vi/b/b-s-house-buon-ma-thuot",
+      "https://localvietnam.net/vi/b/b-s-house-buon-ma-thuot",
+    ],
+  },
+  augot: {
+    urls: ["/cafes/augot-1.jpg", "/cafes/augot-2.jpg", "/cafes/augot-3.jpg"],
+    sources: [
+      "https://localvietnam.net/vi/b/augot-tea-buon-ma-thuot",
+      "https://localvietnam.net/vi/b/augot-tea-buon-ma-thuot",
+      "https://localvietnam.net/vi/b/augot-tea-buon-ma-thuot",
+    ],
+  },
+  quan: {
+    urls: ["/cafes/quan-1.jpg", "/cafes/quan-2.jpg", "/cafes/quan-3.jpg"],
+    sources: [
+      "https://localvietnam.net/vi/b/quan-cafe-and-food-buon-ma-thuot",
+      "https://localvietnam.net/vi/b/quan-cafe-and-food-buon-ma-thuot",
+      "https://localvietnam.net/vi/b/quan-cafe-and-food-buon-ma-thuot",
+    ],
+  },
+  arul: {
+    urls: ["/cafes/arul-1.jpg", "/cafes/arul-2.jpg", "/cafes/arul-3.jpg"],
+    sources: [
+      "https://mia.vn/cam-nang-du-lich/tiem-ca-phe-arul-khong-gian-van-hoa-tay-nguyen-thu-nho-5640",
+      "https://mia.vn/cam-nang-du-lich/tiem-ca-phe-arul-khong-gian-van-hoa-tay-nguyen-thu-nho-5640",
+      "https://mia.vn/cam-nang-du-lich/tiem-ca-phe-arul-khong-gian-van-hoa-tay-nguyen-thu-nho-5640",
+    ],
+  },
+  "gen-c": {
+    urls: ["/cafes/gen-c-1.jpg", "/cafes/gen-c-2.jpg", "/cafes/gen-c-3.jpg"],
+    sources: [
+      "https://daklak360.vn/post/gen-c-coffee",
+      "https://daklak360.vn/post/gen-c-coffee",
+      "https://daklak360.vn/post/gen-c-coffee",
+    ],
+  },
+};

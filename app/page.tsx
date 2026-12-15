@@ -1,0 +1,809 @@
+"use client";
+import { useEffect, useState, useMemo } from "react";
+import {
+  MapPin,
+  ChevronDown,
+  Compass,
+  Heart,
+  Route,
+  UsersRound,
+  Plus,
+  Search,
+  SlidersHorizontal,
+  Star,
+  LocateFixed,
+  Clock3,
+  Trees,
+  Map,
+  List,
+  Check,
+  ArrowDownWideNarrow,
+  X,
+  Coffee,
+  Bookmark,
+  MapPinCheck,
+  UserRound,
+  Store,
+  LayoutDashboard,
+  LogOut,
+  LogIn,
+  Flame,
+  Award,
+} from "lucide-react";
+import { deviceMode } from "./device";
+import {
+  Context,
+  useAppState,
+  useApp,
+  Modal,
+  Stars,
+  Select,
+  Sharing,
+} from "./store";
+import { distance, dist, normalize, type Cafe, isOpen } from "./model";
+import CoffeeMap from "./coffee-map";
+import { pathBetween } from "./paths";
+import { Panels } from "./panels";
+import { Journeys } from "./journeys";
+type Filter = {
+  area: string;
+  rating: number;
+  opened: boolean;
+  near: boolean;
+  tags: string[];
+  special: string;
+};
+const clear: Filter = {
+  area: "",
+  rating: 0,
+  opened: false,
+  near: false,
+  tags: [],
+  special: "",
+};
+const sorts = ["Đề xuất", "Đánh giá cao", "Phổ biến", "Mới nhất"];
+const toggle = (tags: string[], name: string) =>
+  tags.includes(name) ? tags.filter((t) => t !== name) : [...tags, name];
+const match = (
+  c: Cafe,
+  f: Filter,
+  catalog: Record<string, string[]>,
+  now: number,
+) => {
+  if (
+    (f.opened && !isOpen(c, now)) ||
+    f.rating > c.rating ||
+    (f.area && f.area !== c.area) ||
+    (f.special === "Nổi bật" && !c.featured)
+  )
+    return false;
+  return Object.entries(catalog).every(([key, choices]) => {
+    const chosen = choices.filter((t) => f.tags.includes(t));
+    if (!chosen.length) return true;
+    return chosen.some((tag) =>
+      key === "Mức giá"
+        ? [
+            c.min < 30,
+            c.min <= 50 && c.max >= 30,
+            c.min <= 80 && c.max >= 50,
+            c.max > 80,
+          ][choices.indexOf(tag)]
+        : c.tags.includes(tag),
+    );
+  });
+};
+function FilterPanel({
+  current,
+  apply,
+  now,
+}: {
+  current: Filter;
+  apply: (f: Filter) => void;
+  now: number;
+}) {
+  const a = useApp(),
+    [f, set] = useState(current),
+    areas = [...new Set(a.cafes.map((c) => c.area))].sort();
+  return (
+    <Modal title="Bộ lọc">
+      <div className="stack filters">
+        <div className="between">
+          <b>Khu vực</b>
+          <Select
+            label="Khu vực"
+            options={["Tất cả", ...areas]}
+            value={f.area || "Tất cả"}
+            change={(area) =>
+              set({ ...f, area: area === "Tất cả" ? "" : area })
+            }
+          />
+        </div>
+        <div className="line wrap">
+          {["Nổi bật", "Đang được quan tâm"].map((s, i) => (
+            <button
+              className={"chip " + (f.special === s ? "chosen" : "")}
+              key={s}
+              onClick={() => set({ ...f, special: f.special === s ? "" : s })}
+            >
+              {i ? <Flame /> : <Award />}
+              {s}
+            </button>
+          ))}
+        </div>
+        <label>
+          <input
+            type="checkbox"
+            checked={f.opened}
+            onChange={() => set({ ...f, opened: !f.opened })}
+          />{" "}
+          Đang mở cửa
+        </label>
+        <b>Điểm đánh giá từ</b>
+        <div className="line wrap">
+          {[0, 3, 3.5, 4, 4.5].map((n) => (
+            <button
+              className={"chip " + (n === f.rating ? "chosen" : "")}
+              key={n}
+              onClick={() => set({ ...f, rating: n })}
+            >
+              {n ? <Stars n={n} /> : "Tất cả"}
+            </button>
+          ))}
+        </div>
+        {Object.entries(a.catalogs).map(([group, options]) => (
+          <div key={group}>
+            <b>{group}</b>
+            <div className="line wrap pad">
+              {options.map((name) => (
+                <button
+                  className={"chip " + (f.tags.includes(name) ? "chosen" : "")}
+                  key={name}
+                  onClick={() => set({ ...f, tags: toggle(f.tags, name) })}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="between actions">
+        <button onClick={() => set(clear)}>Đặt lại</button>
+        <button
+          className="solid"
+          onClick={() => {
+            apply(f);
+            a.back();
+          }}
+        >
+          Xem {a.cafes.filter((c) => match(c, f, a.catalogs, now)).length} quán
+        </button>
+      </div>
+    </Modal>
+  );
+}
+function Header({ city, area }: { city: () => void; area: string }) {
+  const a = useApp();
+  const links = [
+    ["explore", "Khám phá", Compass],
+    ["saved", "Đã lưu", Heart],
+    ["tour", "Hành trình", Route],
+    ["community", "Cộng đồng", UsersRound],
+  ] as const;
+  return (
+    <header>
+      <div className="identity">
+        <button
+          className="logo"
+          aria-label="Tây Nguyên Lô Cồ"
+          onClick={() => a.nav("explore")}
+        />
+        <span className="bar" />
+        <button onClick={city} className="city">
+          <MapPin size={20} />
+          {area || "Buôn Ma Thuột"}
+          <ChevronDown size={16} />
+        </button>
+      </div>
+      <nav>
+        {links.map(([key, label, Icon]) => (
+          <button
+            key={key}
+            onClick={() =>
+              key === "community" ? a.push("community") : a.nav(key)
+            }
+            className={a.tab === key ? "active" : ""}
+          >
+            <Icon />
+            {label}
+          </button>
+        ))}
+      </nav>
+      <div className="account">
+        <button
+          aria-label="Thêm quán"
+          className="outline add"
+          onClick={() => a.auth() && a.push("submit")}
+        >
+          <Plus size={18} />
+          <span>Thêm quán</span>
+        </button>
+        <button
+          className="user"
+          aria-label="Tài khoản"
+          onClick={() => a.push("user")}
+        >
+          <img alt="" src="/hills.svg" />
+          <ChevronDown size={16} />
+        </button>
+      </div>
+    </header>
+  );
+}
+function UserPanel() {
+  const a = useApp(),
+    p = a.profile(a.uid);
+  return (
+    <Modal title="Tài khoản">
+      <div className="menu stack">
+        {a.me ? (
+          <>
+            <div className="line">
+              <img src="/hills.svg" alt="" width="48" />
+              <div>
+                <b>{p.name}</b>
+                <p>{p.bio}</p>
+              </div>
+            </div>
+            <button onClick={() => a.push("profile")}>
+              <UserRound />
+              Chỉnh sửa hồ sơ
+            </button>
+          </>
+        ) : (
+          <button className="solid" onClick={() => a.push("login")}>
+            <LogIn />
+            Đăng nhập hoặc đăng ký
+          </button>
+        )}
+        <button onClick={() => a.nav("saved")}>
+          <Bookmark />
+          Bộ sưu tập của tôi
+        </button>
+        <button
+          onClick={() => {
+            a.nav("saved");
+            a.setCollection("visited");
+          }}
+        >
+          <MapPinCheck />
+          Quán đã ghé
+        </button>
+        <button onClick={() => a.auth() && a.push("mine")}>
+          <Coffee />
+          Đóng góp của tôi
+        </button>
+        {deviceMode ? (
+          <p className="note">
+            Bản GitHub Pages lưu hồ sơ, ảnh, đánh giá và quán của bạn trên trình
+            duyệt này. Bạn có thể gửi liên kết hành trình và bộ sưu tập cho
+            người khác.
+          </p>
+        ) : (
+          <button onClick={() => a.auth() && a.push("owner")}>
+            <Store />
+            Quản lý quán của tôi
+          </button>
+        )}
+        {a.me?.admin && (
+          <button onClick={() => a.push("admin")}>
+            <LayoutDashboard />
+            Trang quản trị
+          </button>
+        )}
+        {!deviceMode && a.me && (
+          <a href="/signout-with-chatgpt?return_to=%2F" target="_top">
+            <LogOut />
+            Đăng xuất
+          </a>
+        )}
+      </div>
+    </Modal>
+  );
+}
+export function Result({
+  c,
+  now,
+  hover,
+}: {
+  c: Cafe;
+  now: number;
+  hover?: (id: string) => void;
+}) {
+  const a = useApp(),
+    liked = a.saved.includes(c.id),
+    open = isOpen(c, now),
+    [slide, setSlide] = useState(0);
+  const tags = c.tags
+    .filter(
+      (t) =>
+        !["Wi-Fi", "Cà phê", "Trà", "Máy lạnh", "Bãi đỗ xe", "Ổ cắm"].includes(
+          t,
+        ),
+    )
+    .slice(0, 2);
+  return (
+    <article
+      className={"result " + (a.pin === c.id ? "selected" : "")}
+      onMouseEnter={() => hover?.(c.id)}
+      onMouseLeave={() => hover?.("")}
+      onClick={() => a.details(c.id)}
+    >
+      <div className="cover">
+        <img
+          src={c.photos?.[slide] || "/favicon.svg"}
+          alt={c.name}
+          loading="lazy"
+        />
+        {(c.photos?.length || 0) > 1 && (
+          <div className="dots">
+            {c.photos!.map((s, i) => (
+              <button
+                className={i === slide ? "current" : ""}
+                key={s}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSlide(i);
+                }}
+                aria-label={"Ảnh " + (i + 1)}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="info">
+        <div className="between">
+          <button className="name">{c.name}</button>
+          <button
+            aria-label={(liked ? "Bỏ lưu " : "Lưu ") + c.name}
+            className={"heart " + (liked ? "liked" : "")}
+            onClick={(e) => {
+              e.stopPropagation();
+              a.toggle(c);
+            }}
+          >
+            <Heart size={21} fill={liked ? "currentColor" : "none"} />
+          </button>
+        </div>
+        <div className="meta">
+          <Stars n={c.rating} />
+          {c.count > 0 && <span>({c.count.toLocaleString("vi")})</span>}
+          <i />{" "}
+          <span>
+            {c.min}k – {c.max}k
+          </span>
+        </div>
+        <div className="address">
+          <MapPin size={15} />
+          <span>{c.address}</span>
+          {a.loc && <strong>{distance(dist(c, a.loc))}</strong>}
+        </div>
+        <div className="status">
+          <span className={open ? "open" : "closed"}>
+            {open ? "Đang mở" : "Đã đóng"}
+          </span>
+          <i />
+          {c.open === c.close ? "24 giờ" : c.open + " – " + c.close}
+        </div>
+        <div className="tags">
+          {tags.map((tag) => (
+            <span key={tag}>{tag}</span>
+          ))}
+        </div>
+      </div>
+    </article>
+  );
+}
+function Home() {
+  const a = useApp();
+  const [f, set] = useState(clear),
+    [q, query] = useState(""),
+    [sort, order] = useState(sorts[0]),
+    [hover, highlight] = useState(""),
+    [now, setNow] = useState(0);
+  const [legs, setLegs] = useState<Awaited<ReturnType<typeof pathBetween>>[]>(
+    [],
+  );
+  useEffect(() => {
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 60000);
+    return () => clearInterval(id);
+  }, []);
+  useEffect(() => {
+    if (q.trim()) {
+      const t = setTimeout(() => a.metric("search:" + q.trim()), 900);
+      return () => clearTimeout(t);
+    }
+  }, [q]);
+  const explore = a.tab === "explore",
+    tour = a.tab === "tour",
+    saved = a.tab === "saved",
+    trip = a.tours.find((t) => t.id === a.route);
+  const group = a.entry(a.collection);
+  const cids =
+    trip?.body.ids ||
+    (saved
+      ? a.collection === "favorite"
+        ? a.saved
+        : a.collection === "visited"
+          ? a.visited
+          : group?.body.ids || []
+      : null);
+  const filterCount =
+    f.tags.length +
+    Number(!!f.area) +
+    Number(f.opened) +
+    Number(!!f.rating) +
+    Number(f.near) +
+    Number(!!f.special);
+  const filtered = useMemo(() => {
+    if (cids) return (cids as string[]).map(a.find).filter(Boolean) as Cafe[];
+    if (!explore) return a.cafes;
+    let results = a.cafes.filter(
+      (c) =>
+        match(c, f, a.catalogs, now) &&
+        normalize(
+          [
+            c.name,
+            c.short,
+            c.address,
+            c.area,
+            ...c.tags,
+            ...c.drinks,
+            c.description,
+          ].join(" "),
+        ).includes(normalize(q)),
+    );
+    if (f.near && a.loc) results = results.filter((c) => dist(a.loc!, c) <= 5);
+    const interest = (c: Cafe) =>
+      a.entries.filter(
+        (e) =>
+          ["check", "like", "review"].includes(e.kind) &&
+          e.ref === c.id &&
+          e.created > now - 30 * 86400000,
+      ).length *
+        100 +
+      c.count / 1000;
+    return results.sort((x, y) =>
+      f.near && a.loc
+        ? dist(a.loc, x) - dist(a.loc, y)
+        : f.special === "Đang được quan tâm"
+          ? interest(y) - interest(x)
+          : sort === sorts[1]
+            ? y.rating - x.rating
+            : sort === sorts[2]
+              ? y.count - x.count
+              : sort === sorts[3]
+                ? (y.created || 0) - (x.created || 0)
+                : Number(y.featured) - Number(x.featured),
+    );
+  }, [a.cafes, f, sort, q, now, a.loc, a.tab, JSON.stringify(cids)]);
+  const mapKey =
+    explore && !filterCount && !q
+      ? "explore"
+      : a.tab + filtered.map((c) => c.id).join();
+  useEffect(() => {
+    let valid = true;
+    setLegs([]);
+    if (trip)
+      Promise.all(
+        filtered.slice(1).map((c, i) => pathBetween(filtered[i], c)),
+      ).then((l) => {
+        if (valid) setLegs(l);
+      });
+    return () => {
+      valid = false;
+    };
+  }, [trip?.id, filtered]);
+  const reset = () => {
+    query("");
+    set(clear);
+    order(sorts[0]);
+    a.setPin("");
+  };
+  const mobileMap = a.full;
+  const mode = (
+    <div className="mode float">
+      <button
+        className={!a.list ? "active" : ""}
+        onClick={() => {
+          a.setList(false);
+          a.setFull(false);
+        }}
+      >
+        <Map />
+        Bản đồ
+      </button>
+      <button
+        className={a.list ? "active" : ""}
+        onClick={() => {
+          a.setList(true);
+          a.setFull(false);
+        }}
+      >
+        <List />
+        Danh sách
+      </button>
+    </div>
+  );
+  const title = explore
+    ? "Khám phá cà phê"
+    : tour
+      ? "Hành trình"
+      : "Quán đã lưu";
+  useEffect(() => {
+    if (!a.pin || !explore) return;
+    if (!filtered.some((c) => c.id === a.pin)) reset();
+  }, [a.pin]);
+  const panel = a.panel?.key;
+  const showResults = explore || saved;
+  return (
+    <>
+      <Header area={f.area} city={() => a.push("area")} />
+      <main
+        className={(a.list ? "list " : "") + (a.full ? "full " : "") + a.tab}
+      >
+        <aside>
+          <div className="top">
+            <div className="headline">
+              <h1>{title}</h1>
+              <img src="/branch.svg" alt="" />
+            </div>
+            {explore && (
+              <>
+                <div className="searchRow">
+                  <label className="search">
+                    <Search />
+                    <input
+                      value={q}
+                      onChange={(e) => {
+                        query(e.target.value);
+                        a.setPin("");
+                      }}
+                      placeholder="Tìm tên quán, khu vực, từ khóa..."
+                      aria-label="Tìm kiếm quán"
+                    />
+                    {q && (
+                      <button onClick={() => query("")} title="Xóa">
+                        <X size={16} />
+                      </button>
+                    )}
+                  </label>
+                  <button
+                    className="solid filterBtn"
+                    onClick={() => a.push("filters")}
+                  >
+                    <SlidersHorizontal />
+                    Bộ lọc{filterCount > 0 && <sup>{filterCount}</sup>}
+                  </button>
+                </div>
+                <div className="quick">
+                  <button
+                    className={"chip " + (f.near ? "chosen" : "")}
+                    onClick={() =>
+                      f.near
+                        ? set({ ...f, near: false })
+                        : a.locate(() =>
+                            set((prev) => ({ ...prev, near: true })),
+                          )
+                    }
+                  >
+                    <LocateFixed />
+                    {f.near ? "5 km" : "Gần tôi"}
+                  </button>
+                  <button
+                    className={"chip " + (f.opened ? "chosen" : "")}
+                    onClick={() => set({ ...f, opened: !f.opened })}
+                  >
+                    <Clock3 />
+                    Đang mở
+                  </button>
+                  <button
+                    className={"chip " + (f.rating === 4.5 ? "chosen" : "")}
+                    onClick={() =>
+                      set({ ...f, rating: f.rating === 4.5 ? 0 : 4.5 })
+                    }
+                  >
+                    <Star className="gold" fill="currentColor" />
+                    4.5+
+                  </button>
+                  <button
+                    className={
+                      "chip " + (f.tags.includes("Sân vườn") ? "chosen" : "")
+                    }
+                    onClick={() =>
+                      set({ ...f, tags: toggle(f.tags, "Sân vườn") })
+                    }
+                  >
+                    <Trees />
+                    Sân vườn
+                  </button>
+                </div>
+              </>
+            )}
+            {saved && (
+              <div className="quick">
+                {[
+                  ["favorite", "Yêu thích"],
+                  ["visited", "Đã ghé"],
+                  ...a.mine("collection").map((e) => [e.id, e.body.title]),
+                ].map(([id, label]) => (
+                  <button
+                    key={id}
+                    className={"chip " + (a.collection === id ? "chosen" : "")}
+                    onClick={() => a.setCollection(id)}
+                  >
+                    {label}
+                  </button>
+                ))}
+                <button
+                  className="chip"
+                  onClick={() => a.auth() && a.push("collection")}
+                >
+                  <Plus />
+                  Tạo bộ sưu tập
+                </button>
+              </div>
+            )}
+            {a.list && mode}
+          </div>
+          {showResults && (
+            <>
+              <div className="summary between">
+                <strong>{filtered.length} quán cà phê</strong>
+                {explore && (
+                  <div className="line">
+                    {(!!filterCount || q) && (
+                      <button className="reset" onClick={reset}>
+                        Bỏ lọc
+                      </button>
+                    )}
+                    <ArrowDownWideNarrow size={17} />
+                    <Select
+                      label="Sắp xếp"
+                      value={sort}
+                      options={sorts}
+                      change={(s) => {
+                        order(s);
+                        set({
+                          ...f,
+                          near: false,
+                          special:
+                            f.special === "Đang được quan tâm" ? "" : f.special,
+                        });
+                      }}
+                    />
+                  </div>
+                )}
+                {saved && group && (
+                  <button onClick={() => a.push("collection", group.id)}>
+                    Quản lý bộ sưu tập
+                  </button>
+                )}
+              </div>
+              <div className="results" key={mapKey}>
+                {filtered.map((c) => (
+                  <Result key={c.id} c={c} now={now} hover={highlight} />
+                ))}
+                {!filtered.length && (
+                  <div className="empty">
+                    <Coffee size={38} />
+                    <h3>
+                      {explore
+                        ? "Không tìm thấy quán phù hợp"
+                        : "Chưa có quán nào"}
+                    </h3>
+                    <button
+                      className="outline"
+                      onClick={() => {
+                        reset();
+                        a.nav("explore");
+                      }}
+                    >
+                      {explore ? "Xóa tìm kiếm và bộ lọc" : "Khám phá quán"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+          {tour && <Journeys trip={trip} legs={legs} />}
+        </aside>
+        {!a.list && (
+          <CoffeeMap
+            cafes={filtered}
+            location={a.loc}
+            locate={() => a.locate()}
+            onOpen={(c) => a.details(c.id)}
+            save={(c) => a.toggle(c)}
+            saved={a.saved}
+            focus={a.pin}
+            setFocus={a.setPin}
+            hover={hover}
+            full={a.full}
+            expand={() => a.setFull(!a.full)}
+            routeMode={!!trip}
+            route={legs.flatMap((l) => l.points)}
+            fitKey={mapKey}
+          >
+            {showResults && mode}
+          </CoffeeMap>
+        )}
+        {tour && (
+          <button
+            className="mobileToggle solid"
+            onClick={() => {
+              a.setFull(!mobileMap);
+              a.setList(false);
+            }}
+          >
+            {mobileMap ? (
+              <>
+                <List />
+                Danh sách
+              </>
+            ) : (
+              <>
+                <Map />
+                Bản đồ
+              </>
+            )}
+          </button>
+        )}
+      </main>
+      {panel === "filters" ? (
+        <FilterPanel current={f} apply={set} now={now} />
+      ) : panel === "user" ? (
+        <UserPanel />
+      ) : panel === "area" ? (
+        <Modal title="Khu vực ở Buôn Ma Thuột">
+          <div className="menu stack">
+            {["", ...new Set(a.cafes.map((c) => c.area))].map((area) => (
+              <button
+                key={area}
+                onClick={() => {
+                  a.nav("explore");
+                  query("");
+                  set({ ...clear, area });
+                }}
+              >
+                <MapPin />
+                {area || "Tất cả khu vực"}
+                {area === f.area && <Check />}
+              </button>
+            ))}
+          </div>
+        </Modal>
+      ) : panel === "share" ? (
+        <Sharing path={a.panel!.id!} />
+      ) : panel ? (
+        <Panels
+          key={panel + (a.panel?.id || "")}
+          onMap={(id) => {
+            reset();
+            a.showMap(id);
+          }}
+        />
+      ) : null}
+      {a.message && !a.panel && <div className="toast">{a.message}</div>}
+    </>
+  );
+}
+export default function Page() {
+  const ctx = useAppState();
+  return (
+    <Context.Provider value={ctx}>
+      <Home />
+    </Context.Provider>
+  );
+}

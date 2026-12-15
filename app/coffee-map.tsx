@@ -1,0 +1,454 @@
+"use client";
+import { useEffect, useRef, useState, useMemo } from "react";
+import {
+  Coffee,
+  Maximize,
+  Minimize,
+  LocateFixed,
+  Plus,
+  Minus,
+  Star,
+  X,
+  Layers,
+  Heart,
+  MapPinned,
+  Navigation,
+} from "lucide-react";
+import { type Cafe, type Coords, google } from "./model";
+import {
+  fit,
+  initial,
+  constrain,
+  draw,
+  prepare,
+  project,
+  screen,
+  intersects,
+  type Rect,
+  type Point,
+  type View,
+} from "./geo";
+import { tiles } from "./paths";
+
+type Props = {
+  cafes: Cafe[];
+  location: Coords | null;
+  locate: () => void;
+  onOpen: (c: Cafe) => void;
+  save: (c: Cafe) => void;
+  saved: string[];
+  focus: string;
+  setFocus: (s: string) => void;
+  hover: string;
+  full: boolean;
+  expand: () => void;
+  route?: Point[];
+  routeMode: boolean;
+  fitKey: string;
+  children?: React.ReactNode;
+};
+type Marker = {
+  c: Cafe;
+  members: Cafe[];
+  x: number;
+  y: number;
+  label?: string;
+  idx: number;
+};
+export default function CoffeeMap({
+  cafes,
+  location,
+  locate,
+  onOpen,
+  save,
+  saved,
+  focus,
+  setFocus,
+  hover,
+  full,
+  expand,
+  route,
+  routeMode,
+  fitKey,
+  children,
+}: Props) {
+  const canvas = useRef<HTMLCanvasElement>(null),
+    pane = useRef<HTMLDivElement>(null);
+  const [map, setMap] = useState<ReturnType<typeof prepare>>([]),
+    [failed, setFailed] = useState(false);
+  const [size, setSize] = useState({ w: 0, h: 0 }),
+    { w, h } = size;
+  const [view, setView] = useState<View>(initial);
+  const [quiet, setQuiet] = useState(false),
+    [photos, setPhotos] = useState(false),
+    [layers, setLayers] = useState(false),
+    [cluster, setCluster] = useState<Cafe[]>([]);
+  const previous = useRef(""),
+    pointers = useRef(new Map<number, Point>());
+  const center = (v: View) => setView(constrain(v, w, h));
+  const close = () => {
+    setFocus("");
+    setLayers(false);
+    setCluster([]);
+  };
+  function zoom(factor: number, px = w / 2, py = h / 2) {
+    setView((v) => {
+      const s = constrain({ ...v, s: v.s * factor }, w, h).s;
+      return constrain(
+        {
+          x: v.x + (px - w / 2) * (1 / v.s - 1 / s),
+          y: v.y + (py - h / 2) * (1 / v.s - 1 / s),
+          s,
+        },
+        w,
+        h,
+      );
+    });
+  }
+  useEffect(() => {
+    let ready = true;
+    tiles()
+      .then((lines) => {
+        if (ready) setMap(prepare(lines));
+      })
+      .catch(() => setFailed(true));
+    const ro = new ResizeObserver(([e]) =>
+      setSize({ w: e.contentRect.width, h: e.contentRect.height }),
+    );
+    ro.observe(pane.current!);
+    return () => {
+      ro.disconnect();
+      ready = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!w || !h) return;
+    const signature =
+      fitKey + (full ? "ext" : "normal") + (w < 500 ? "n" : "d");
+    if (previous.current !== signature) {
+      previous.current = signature;
+      center(fit(fitKey === "explore" ? [] : cafes, w, h));
+      setCluster([]);
+    } else center(view);
+  }, [w, h, fitKey, full]);
+  useEffect(() => {
+    if (!location) return;
+    const [x, y] = project(location);
+    if (x > -16000 && x < 23800 && y > -16000 && y < 20000)
+      center({ ...view, x, y, s: Math.max(view.s, 0.135) });
+  }, [location]);
+  const selected = cafes.find((c) => c.id === focus);
+  useEffect(() => {
+    if (!selected || !w) return;
+    const [x, y] = project(selected),
+      [px, py] = screen(view, w, h, [x, y]);
+    if (px < 175 || px > w - 175 || py < 200 || py > h - 45)
+      center({ ...view, x, y: y - 55 / view.s });
+  }, [focus, w, h]);
+  const { markers, blocks } = useMemo(() => {
+    const markers: Marker[] = [],
+      blocks: Rect[] = [];
+    const ordered = [...cafes].sort(
+      (a, b) => Number(b.id === focus) - Number(a.id === focus),
+    );
+    for (const c of ordered) {
+      const [x, y] = screen(view, w, h, project(c));
+      if (x < -100 || x > w + 100 || y < -100 || y > h + 100) continue;
+      const near = markers.find(
+        (m) =>
+          Math.abs(m.x - x) < (routeMode ? 31 : h < 430 ? 42 : 53) &&
+          Math.abs(m.y - y) < (routeMode ? 34 : h < 430 ? 43 : 52) &&
+          m.c.id !== focus,
+      );
+      if (near) {
+        near.members.push(c);
+        continue;
+      }
+      markers.push({ c, x, y, idx: cafes.indexOf(c) + 1, members: [c] });
+    }
+    for (const m of markers) blocks.push([m.x - 26, m.y - 56, 70, 56]);
+    for (const m of markers) {
+      if (m.members.length > 1) continue;
+      const length = m.c.short.length * 6.9 + 8;
+      const bounds: Rect = [m.x - length / 2, m.y + 1, length, 21];
+      if (
+        m.x > length / 2 - 7 &&
+        m.x < w - length / 2 + 7 &&
+        !blocks.some((b) => intersects(b, bounds))
+      ) {
+        m.label = m.c.short;
+        blocks.push(bounds);
+      }
+    }
+    return { markers, blocks };
+  }, [cafes, view, w, h, focus, routeMode]);
+  useEffect(() => {
+    if (canvas.current && map.length && w && h)
+      draw(canvas.current, map, view, w, h, [...blocks], quiet, route || []);
+  }, [map, view, w, h, blocks, quiet, route]);
+  const pin = (m: Marker) => {
+    const { x, y, c, members, label } = m,
+      group = members.length > 1,
+      active = members.some((e) => e.id === focus || e.id === hover);
+    return (
+      <button
+        type="button"
+        key={c.id}
+        className={
+          "marker " +
+          (active ? "on " : "") +
+          (group ? "cluster " : "") +
+          (photos ? "photoPin" : "")
+        }
+        style={{ left: x, top: y }}
+        aria-label={group ? members.length + " quán gần nhau" : c.name}
+        onClick={() => {
+          close();
+          if (group) {
+            if (view.s > 1.3) setCluster(members);
+            else center(fitGroup(members, view.s, w, h));
+          } else setFocus(c.id === focus ? "" : c.id);
+        }}
+      >
+        <span className="pin">
+          {group ? (
+            <b>{members.length}</b>
+          ) : routeMode ? (
+            <b>{m.idx}</b>
+          ) : photos && c.photos?.length ? (
+            <img src={c.photos[0]} alt="" />
+          ) : (
+            <Coffee size={22} strokeWidth={2.2} />
+          )}
+        </span>
+        {!routeMode && !group && c.rating > 0 && (
+          <span className="badge">
+            <Star size={11} fill="currentColor" />
+            {c.rating.toFixed(1)}
+          </span>
+        )}
+        {label && <span className="markerName">{label}</span>}
+      </button>
+    );
+  };
+  const [px, py] = selected ? screen(view, w, h, project(selected)) : [0, 0];
+  const [ux, uy] = location ? screen(view, w, h, project(location)) : [0, 0];
+  return (
+    <div ref={pane} className="map" aria-label="Bản đồ quán cà phê">
+      <canvas
+        ref={canvas}
+        onWheel={(e) => {
+          const b = e.currentTarget.getBoundingClientRect();
+          zoom(
+            Math.exp(Math.max(-0.4, Math.min(0.4, -e.deltaY * 0.002))),
+            e.clientX - b.left,
+            e.clientY - b.top,
+          );
+        }}
+        onDoubleClick={(e) => {
+          const b = e.currentTarget.getBoundingClientRect();
+          zoom(1.6, e.clientX - b.left, e.clientY - b.top);
+        }}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          pointers.current.set(e.pointerId, [e.clientX, e.clientY]);
+          close();
+        }}
+        onPointerMove={(e) => {
+          const old = pointers.current.get(e.pointerId);
+          if (!old) return;
+          pointers.current.set(e.pointerId, [e.clientX, e.clientY]);
+          const other = [...pointers.current.entries()].find(
+            ([id]) => id !== e.pointerId,
+          )?.[1];
+          if (other) {
+            const b = e.currentTarget.getBoundingClientRect(),
+              d = Math.hypot(old[0] - other[0], old[1] - other[1]);
+            if (d > 0)
+              zoom(
+                Math.hypot(e.clientX - other[0], e.clientY - other[1]) / d,
+                (e.clientX + other[0]) / 2 - b.left,
+                (e.clientY + other[1]) / 2 - b.top,
+              );
+          } else
+            setView((v) =>
+              constrain(
+                {
+                  ...v,
+                  x: v.x - (e.clientX - old[0]) / v.s,
+                  y: v.y - (e.clientY - old[1]) / v.s,
+                },
+                w,
+                h,
+              ),
+            );
+        }}
+        onLostPointerCapture={(e) => pointers.current.delete(e.pointerId)}
+        onPointerCancel={(e) => pointers.current.delete(e.pointerId)}
+      />
+      {failed && (
+        <strong className="failed">
+          Không tải được bản đồ. Hãy tải lại trang.
+        </strong>
+      )}
+      {w > 0 && markers.map(pin)}
+      {location && (
+        <span
+          className="myDot"
+          style={{ left: ux, top: uy }}
+          title="Vị trí của bạn"
+        />
+      )}
+      {children}
+      <button
+        className="float square expand"
+        onClick={expand}
+        title={full ? "Thu gọn bản đồ" : "Mở rộng bản đồ"}
+      >
+        {full ? <Minimize /> : <Maximize />}
+      </button>
+      <div className="controls">
+        <button
+          className="float square"
+          onClick={() => {
+            close();
+            center(fit(routeMode ? cafes : [], w, h));
+          }}
+          title="Về trung tâm"
+        >
+          <MapPinned />
+        </button>
+        <button
+          className="float square"
+          onClick={locate}
+          title="Vị trí của tôi"
+        >
+          <LocateFixed />
+        </button>
+        <div className="float">
+          <button
+            className="square"
+            onClick={() => zoom(1.45)}
+            title="Phóng to"
+          >
+            <Plus />
+          </button>
+          <button
+            className="square"
+            onClick={() => zoom(1 / 1.45)}
+            title="Thu nhỏ"
+          >
+            <Minus />
+          </button>
+        </div>
+      </div>
+      <button
+        className="float square layers"
+        onClick={() => setLayers(!layers)}
+        title="Lớp bản đồ"
+      >
+        <Layers />
+      </button>
+      {layers && (
+        <div className="float layerOptions stack">
+          <label>
+            <input
+              type="checkbox"
+              checked={photos}
+              onChange={() => setPhotos(!photos)}
+            />{" "}
+            Ảnh quán trên bản đồ
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={!quiet}
+              onChange={() => setQuiet(!quiet)}
+            />{" "}
+            Tên đường và địa danh
+          </label>
+        </div>
+      )}
+      <div className="attr">
+        <a target="_blank" rel="noreferrer" href="https://openfreemap.org">
+          OpenFreeMap
+        </a>{" "}
+        ·{" "}
+        <a href="https://openmaptiles.org/" target="_blank" rel="noreferrer">
+          © OpenMapTiles
+        </a>{" "}
+        ·{" "}
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noreferrer"
+        >
+          © OpenStreetMap
+        </a>
+      </div>
+      {cluster.length > 0 && (
+        <div className="float clusterPop">
+          {cluster.map((c) => (
+            <button
+              key={c.id}
+              onClick={() => {
+                setCluster([]);
+                onOpen(c);
+              }}
+            >
+              {c.name}
+            </button>
+          ))}
+        </div>
+      )}
+      {selected && (
+        <div
+          className="float preview"
+          style={{
+            left: Math.max(12, Math.min(w - 340, px - 164)),
+            top: Math.max(10, Math.min(h - 136, py - 197)),
+          }}
+        >
+          <button className="dismiss" title="Đóng" onClick={close}>
+            <X size={18} />
+          </button>
+          <button className="peekPic" onClick={() => onOpen(selected)}>
+            <img
+              src={selected.photos?.[0] || "/favicon.svg"}
+              alt={selected.name}
+            />
+          </button>
+          <div>
+            <button className="peekName" onClick={() => onOpen(selected)}>
+              {selected.name}
+            </button>
+            <small>{selected.address}</small>
+            <div className="line">
+              <button className="solid small" onClick={() => onOpen(selected)}>
+                Xem quán
+              </button>
+              <button title="Lưu quán" onClick={() => save(selected)}>
+                <Heart
+                  size={19}
+                  fill={saved.includes(selected.id) ? "currentColor" : "none"}
+                />
+              </button>
+              <a
+                target="_blank"
+                rel="noreferrer"
+                href={google([selected])}
+                title="Chỉ đường"
+              >
+                <Navigation size={18} />
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+function fitGroup(c: Coords[], s: number, w: number, h: number) {
+  const v = fit(c, w, h);
+  return { ...v, s: Math.max(v.s, s * 1.9) };
+}
