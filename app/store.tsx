@@ -8,7 +8,14 @@ import {
   useRef,
   type ReactNode,
 } from "react";
-import { deviceMode, localData, parseLink, snapshotLink } from "./device";
+import * as cloud from "./cloud";
+import {
+  firebaseMode,
+  deviceMode,
+  localData,
+  parseLink,
+  snapshotLink,
+} from "./device";
 import { places } from "./places";
 import { photographs } from "./photographs";
 import {
@@ -24,6 +31,7 @@ import { X, Star, ChevronDown, ImagePlus, Check, Copy } from "lucide-react";
 type Panel = { key: string; id?: string };
 export function useAppState() {
   const [data, setData] = useState<Data>({ entries: [], me: null, stats: [] });
+  const [preview, setPreview] = useState<Record<string, string>>();
   const [incoming, setIncoming] = useState<Entry<Group>>();
   const [stack, setStack] = useState<Panel[]>([]),
     [message, setMessage] = useState(""),
@@ -71,6 +79,7 @@ export function useAppState() {
     setCollection("favorite");
   }
   function metric(k: string) {
+    if (firebaseMode) return cloud.metric(k);
     if (deviceMode) return;
     void fetch("/api/data", {
       method: "POST",
@@ -91,8 +100,14 @@ export function useAppState() {
   ) {
     if (!auth()) return false;
     let result = false;
-    const commit = async () => {
+    const commit = async (): Promise<void> => {
       try {
+        if (firebaseMode) {
+          await cloud.write(op, ref, body, entries);
+          result = true;
+          if (success) toast(success);
+          return;
+        }
         if (deviceMode) {
           const fresh = await localData(op, ref, body);
           setData(fresh);
@@ -112,7 +127,9 @@ export function useAppState() {
         setData(await res.json());
         result = true;
         if (success) toast(success);
-      } catch {
+      } catch (err) {
+        if (err instanceof Error && err.message === "size")
+          return toast("Ảnh vượt giới hạn lưu. Hãy giảm số ảnh.");
         toast("Chưa lưu được thay đổi. Hãy thử lại.");
       }
     };
@@ -123,7 +140,8 @@ export function useAppState() {
   useEffect(() => {
     function link() {
       const [key, id] = location.hash.substring(1).split("/");
-      if (deviceMode && key === "trip") {
+      if (firebaseMode && key === "admin") setStack([{ key: "admin" }]);
+      if ((deviceMode || firebaseMode) && key === "trip") {
         setIncoming(parseLink(id));
         setStack([{ key: "shared", id: "from-link" }]);
         return;
@@ -165,6 +183,25 @@ export function useAppState() {
       }
       setReady(true);
     }
+    if (firebaseMode) {
+      setLocal(
+        JSON.parse(
+          localStorage.getItem("coffee-pins") || '{"favorite":[],"visited":[]}',
+        ),
+      );
+      const stop = cloud.watch(
+        (state) => {
+          setData(state);
+          setReady(true);
+          if (state.me) setLocal({ favorite: [], visited: [] });
+        },
+        () => toast("Không thể đồng bộ Firebase. Vui lòng thử lại."),
+      );
+      return () => {
+        stop();
+        removeEventListener("hashchange", link);
+      };
+    }
     void load();
     return () => removeEventListener("hashchange", link);
   }, []);
@@ -186,7 +223,7 @@ export function useAppState() {
     of("review", id).filter((e) => !entry("hidden:" + e.id));
   const cafes = useMemo(() => {
     const map = new Map(
-      (places as Cafe[]).map((c, i) => [
+      ((entry("catalog")?.body || places) as Cafe[]).map((c, i) => [
         c.id,
         {
           ...c,
@@ -325,6 +362,8 @@ export function useAppState() {
     if (window.innerWidth <= 760) setFull(true);
   }
   return {
+    preview,
+    setPreview,
     data,
     me,
     uid,
@@ -522,7 +561,10 @@ export function Photos({
         if (!file.type.startsWith("image/") || file.size > 20000000)
           throw Error();
         const image = await createImageBitmap(file);
-        const factor = Math.min(1, 1600 / Math.max(image.width, image.height)),
+        const factor = Math.min(
+            1,
+            (firebaseMode ? 880 : 1600) / Math.max(image.width, image.height),
+          ),
           canvas = document.createElement("canvas");
         canvas.width = image.width * factor;
         canvas.height = image.height * factor;
@@ -530,6 +572,21 @@ export function Photos({
           .getContext("2d")!
           .drawImage(image, 0, 0, canvas.width, canvas.height);
         image.close();
+        if (firebaseMode) {
+          let quality = 0.8,
+            url = canvas.toDataURL("image/jpeg", quality);
+          while (url.length > 180000 && quality > 0.2) {
+            quality -= 0.1;
+            url = canvas.toDataURL("image/jpeg", quality);
+          }
+          if (
+            url.length > 180000 ||
+            images.join("").length + url.length > 940000
+          )
+            throw Error();
+          images.push(url);
+          continue;
+        }
         const blob = await new Promise<Blob | null>((resolve) =>
           canvas.toBlob(resolve, "image/jpeg", 0.86),
         );

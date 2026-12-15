@@ -29,7 +29,12 @@ export type Group = {
   times: string[];
   shared: boolean;
 };
-export type User = { id: string; name: string; admin: boolean };
+export type User = {
+  id: string;
+  name: string;
+  admin: boolean;
+  verified?: boolean;
+};
 export type Entry<T = any> = {
   id: string;
   kind: string;
@@ -83,6 +88,7 @@ export function dist(a: Coords, b: Coords) {
 export const distance = (n: number) =>
   n < 1 ? Math.round(n * 1000) + " m" : n.toFixed(1).replace(".", ",") + " km";
 export function isOpen(c: Cafe, now: number) {
+  if (!c.open || !c.close) return false;
   const d = new Date(now + 7 * 3600000),
     t = d.toISOString().slice(11, 16);
   return c.close > c.open

@@ -1,7 +1,8 @@
 import type { Data, Entry, Group } from "./model";
 
 declare const GITHUB_PAGES_BUILD: boolean;
-export const deviceMode =
+export const deviceMode = false;
+export const firebaseMode =
   typeof GITHUB_PAGES_BUILD !== "undefined" && GITHUB_PAGES_BUILD;
 const viewer = { name: "Hồ sơ trên máy", id: "device", admin: false };
 const empty: Data = { me: viewer, entries: [], stats: [] };

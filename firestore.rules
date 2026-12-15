@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signed() { return request.auth != null; }
+  function uid() { return request.auth.uid; }
+  function active() { return signed() && !exists(/databases/$(database)/documents/public/$("block:"+uid())); }
+  function admin() {
+    return signed() && request.auth.token.email_verified == true &&
+      request.auth.token.email == get(/databases/$(database)/documents/admin/access).data.email;
+  }
+  function owner(ref) {
+    return get(/databases/$(database)/documents/public/$("owner:"+ref)).data.body == uid();
+  }
+  function valid(d) {
+    return d.keys().hasOnly(['kind','author','ref','body','created']) &&
+      d.author == uid() && d.created == request.time &&
+      d.ref is string && d.ref.matches('[a-zA-Z0-9_:-]{0,150}') &&
+      d.kind is string && d.body != null;
+  }
+  function text(s,n) {return s is string && s.size()>0 && s.size()<=n;}
+  function group(d,id,shared) {
+    let b=d.body;
+    return d.kind in ['tour','collection'] && id.matches(d.kind+':'+uid()+':[a-f0-9-]{36}') &&
+      b.shared==shared && text(b.title,90) && b.ids is list && b.ids.size()<=100 &&
+      b.times is list && b.times.size()<=10 && (d.kind!='tour'||b.times.size()==b.ids.size());
+  }
+  function review(d,id) {
+    let b=d.body;
+    return d.kind=='review' && id.matches('review:[a-f0-9-]{36}') && text(b.text,2500) &&
+      b.scores is list && b.scores.size()==5 && b.scores.hasOnly([1,2,3,4,5]) &&
+      b.photos is list && b.photos.size()<=5;
+  }
+  function standard(d,id){
+    let b=d.body;
+    return (d.kind=='profile' && id=='profile:'+uid() && text(b.name,55) && b.bio is string && b.bio.size()<=250)
+      || (d.kind in ['like','follow','check'] && id==d.kind+':'+uid()+':'+d.ref && b==true)
+      || group(d,id,true)
+      || (d.kind=='cafe' && id=='cafe:'+d.ref && owner(d.ref) && text(b.name,100) && b.lat is number && b.lng is number)
+      || (d.kind=='response' && id=='response:'+d.ref && text(b,1300) &&
+         owner(get(/databases/$(database)/documents/public/$(d.ref)).data.ref));
+  }
+  match /admin/access {allow get: if admin();}
+  match /catalog/base {allow get: if true;}
+  match /public/{id} {
+    allow read: if true;
+    allow create: if admin() || (active() && valid(request.resource.data) &&
+      (standard(request.resource.data,id) || review(request.resource.data,id)));
+    allow update: if admin() || (active() && valid(request.resource.data) &&
+      resource.data.kind==request.resource.data.kind && standard(request.resource.data,id));
+    allow delete: if admin() || (active() && resource.data.author==uid() &&
+      resource.data.kind in ['review','like','follow','check','tour','collection']);
+  }
+  match /users/{user}/private/{id} {
+    allow read,delete: if signed() && user==uid();
+    allow create,update: if active() && user==uid() && valid(request.resource.data) &&
+      (request.resource.data.kind in ['favorite','visited'] || group(request.resource.data,id,false));
+  }
+  match /queue/{id} {
+    allow read,delete: if admin() || (signed() && resource.data.author==uid());
+    allow create: if active() && valid(request.resource.data) &&
+      ((request.resource.data.kind=='submission' && id.matches('submission:[a-f0-9-]{36}') && text(request.resource.data.body.name,100)) ||
+       (request.resource.data.kind in ['report','claim'] && id==request.resource.data.kind+':'+uid()+':'+request.resource.data.ref && text(request.resource.data.body,800)));
+  }
+  match /metrics/{id} {
+    allow read: if admin();
+    allow create: if request.resource.data.keys().hasOnly(['key','created']) &&
+      request.resource.data.created==request.time && request.resource.data.key is string &&
+      request.resource.data.key.matches('(search|view):.{1,100}');
+  }
+ }
+}

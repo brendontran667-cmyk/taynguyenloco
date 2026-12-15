@@ -17,8 +17,8 @@
   --gutter: 26px;
   --head: 82px;
   --rail: clamp(446px, 33vw, 510px);
-  color: #272b24;
-  background: white;
+  color: var(--text, #272b24);
+  background: var(--paper, white);
   font:
     16px Arial,
     sans-serif;
@@ -124,7 +124,7 @@ h3,
 .name,
 .peekName {
   font:
-    700 2.15rem/1.14 Display,
+    700 2.15rem/1.14 var(--display, Display),
     Arial,
     sans-serif;
   color: var(--green);
@@ -168,7 +168,7 @@ b {
 .outline,
 .round {
   padding: 0 17px;
-  border-radius: 12px;
+  border-radius: var(--radius, 12px);
   font-size: 0.9375rem;
   font-weight: 600;
   min-height: 44px;
@@ -176,7 +176,7 @@ b {
 }
 .solid {
   background: var(--green);
-  color: white;
+  color: var(--contrast, white);
 }
 .solid:hover {
   background: #253d2c;
@@ -185,7 +185,7 @@ b {
 .round {
   color: var(--green);
   border: 1px solid #d8ddd3;
-  background: white;
+  background: var(--paper, white);
 }
 .outline:hover,
 .round:hover {
@@ -215,12 +215,13 @@ header {
   box-shadow: 0 1px 0 #26271318;
   position: relative;
   z-index: 10;
-  background: white;
+  background: var(--paper, white);
 }
 .logo {
   width: 55px;
   height: 62px;
-  background: white url("/identity.png") no-repeat -28px -166px / 381px 303.35px;
+  background: var(--paper, white) url("/identity.png") no-repeat -28px -166px /
+    381px 303.35px;
   flex-shrink: 0;
 }
 .identity {
@@ -337,7 +338,7 @@ aside {
   min-height: 48px;
 }
 .search {
-  background: #faf9f6;
+  background: var(--search, #faf9f6);
   border: 1px solid #e5e3dc;
   border-radius: 13px;
   padding-inline: 14px;
@@ -391,7 +392,7 @@ aside {
   padding: 0 12px;
   height: 36px;
   font-size: 0.875rem;
-  background: white;
+  background: var(--paper, white);
   border-radius: 20px;
   border: 1px solid #dedfd7;
   color: var(--green);
@@ -404,13 +405,13 @@ aside {
 }
 .chip:hover,
 .chosen {
-  background: #edf2e9;
+  background: var(--selected, #edf2e9);
   color: #2e4c2a;
   border-color: var(--sage);
 }
 .gold,
 .rating svg {
-  color: #e99f29;
+  color: var(--star, #e99f29);
 }
 .quick .chip {
   padding: 0 10px;
@@ -478,7 +479,7 @@ select {
   position: absolute;
   content: "";
   inset: 4px -12px;
-  border-radius: 14px;
+  border-radius: var(--radius, 14px);
   z-index: -1;
 }
 .result:hover:before,
@@ -490,7 +491,7 @@ select {
   width: 34%;
   flex-shrink: 0;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--radius, 14px);
   background: var(--milk);
 }
 .cover > img {
@@ -524,7 +525,7 @@ select {
   box-shadow: 0 0 3px #0002;
 }
 .dots .current:after {
-  background: white;
+  background: var(--paper, white);
   width: 7px;
   height: 7px;
 }
@@ -561,7 +562,7 @@ select {
 }
 .heart:hover,
 .liked {
-  color: #a84d33;
+  color: var(--heart, #a84d33);
 }
 .meta,
 .address,
@@ -611,7 +612,7 @@ select {
   align-items: center;
 }
 .open {
-  color: #378152;
+  color: var(--open, #378152);
 }
 .closed {
   color: #a64f30;
@@ -631,7 +632,7 @@ select {
   font-size: 0.8rem;
   line-height: 1.4;
   color: #75533b;
-  background: #f5f0e7;
+  background: var(--tag, #f5f0e7);
   padding: 4px 10px;
   border-radius: 7px;
   white-space: nowrap;
@@ -665,7 +666,7 @@ canvas:active {
   cursor: grabbing;
 }
 .float {
-  background: white;
+  background: var(--paper, white);
   border-radius: 13px;
   box-shadow: var(--shadow);
   color: var(--green);
@@ -690,7 +691,7 @@ canvas:active {
   width: 18px;
 }
 .mode button.active {
-  color: white;
+  color: var(--contrast, white);
   background: var(--green);
   font-weight: bold;
 }
@@ -754,7 +755,7 @@ canvas:active {
   text-decoration: underline;
 }
 .marker {
-  --ink: #354f3b;
+  --ink: var(--pin, #354f3b);
   position: absolute;
   transform: translate(-50%, -100%);
   display: block;
@@ -768,7 +769,7 @@ canvas:active {
   justify-content: center;
   align-items: center;
   background: var(--ink);
-  color: white;
+  color: var(--contrast, white);
   transform: rotate(-45deg);
   width: 42px;
   height: 42px;
@@ -788,7 +789,7 @@ canvas:active {
   flex: none;
 }
 .badge {
-  background: white;
+  background: var(--paper, white);
   color: #2b362b;
   position: absolute;
   display: flex;
@@ -802,7 +803,7 @@ canvas:active {
   box-shadow: 0 1px 4px #33200f24;
 }
 .badge svg {
-  color: #eba127;
+  color: var(--star, #eba127);
   stroke-width: 2;
 }
 .markerName {
@@ -886,7 +887,7 @@ canvas:active {
   width: 19px;
   height: 19px;
   border: 3px solid white;
-  background: #2781e7;
+  background: var(--dot, #2781e7);
   box-shadow: 0 0 0 14px #3869df25;
   border-radius: 50%;
   pointer-events: none;
@@ -973,7 +974,7 @@ dialog.wide {
   position: sticky;
   top: 0;
   z-index: 3;
-  background: white;
+  background: var(--paper, white);
   padding: 22px 0 18px;
   gap: 12px;
 }
@@ -984,7 +985,7 @@ dialog.wide {
   padding: 16px 0 0;
   position: sticky;
   bottom: 0;
-  background: white;
+  background: var(--paper, white);
   z-index: 2;
   border-top: 1px solid var(--line);
   margin-top: 14px;
@@ -1018,9 +1019,9 @@ dialog.wide {
   bottom: 30px;
   left: 50%;
   transform: translateX(-50%);
-  border-radius: 14px;
+  border-radius: var(--radius, 14px);
   padding: 14px 22px;
-  color: white;
+  color: var(--contrast, white);
   background: #243c2d;
   box-shadow: var(--shadow);
   z-index: 20;
@@ -1429,7 +1430,7 @@ button.text {
   width: 100%;
   object-fit: contain;
   max-height: 72dvh;
-  border-radius: 12px;
+  border-radius: var(--radius, 12px);
 }
 .detail {
   gap: 14px;
@@ -1471,7 +1472,7 @@ summary {
 .note {
   background: var(--light);
   padding: 16px;
-  border-radius: 14px;
+  border-radius: var(--radius, 14px);
   overflow-wrap: anywhere;
 }
 .avatar,
@@ -1487,7 +1488,7 @@ summary {
 }
 .number {
   background: var(--clay);
-  color: white;
+  color: var(--contrast, white);
   width: 30px;
   height: 30px;
 }
@@ -1497,7 +1498,7 @@ summary {
 .upload img {
   width: 82px;
   height: 82px;
-  border-radius: 12px;
+  border-radius: var(--radius, 12px);
 }
 .upload button {
   position: absolute;
@@ -1506,7 +1507,7 @@ summary {
   border-radius: 50%;
   width: 23px;
   height: 23px;
-  background: white;
+  background: var(--paper, white);
   box-shadow: var(--shadow);
 }
 form:has(.upload label input:disabled) button:not([type="button"]) {
@@ -1520,7 +1521,7 @@ form:has(.upload label input:disabled) button:not([type="button"]) {
 .tile {
   justify-content: flex-start;
   padding: 8px;
-  border-radius: 12px;
+  border-radius: var(--radius, 12px);
   gap: 13px;
   text-align: left;
   color: var(--green);
@@ -1533,7 +1534,7 @@ form:has(.upload label input:disabled) button:not([type="button"]) {
 }
 .tile b {
   font:
-    700 1.28rem Display,
+    700 1.28rem var(--display, Display),
     Arial,
     sans-serif;
 }
@@ -1796,4 +1797,71 @@ form label.inline {
 }
 [hidden] {
   display: none !important;
+}
+.ranking {
+  display: grid;
+  grid-template-columns: 24px 62px 1fr auto;
+  text-align: left;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 0 12px;
+}
+.ranking img {
+  width: 62px;
+  height: 57px;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+.ranking strong,
+.topRank svg {
+  color: var(--clay);
+}
+.ranking p {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.customize summary {
+  cursor: pointer;
+  color: var(--green);
+  font-weight: 700;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.customize .swatch {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+.swatch input[type="color"] {
+  padding: 1px;
+  width: 36px;
+  height: 34px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.swatch button {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.customize .grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr));
+}
+.customize .line {
+  display: flex;
+  flex-direction: row;
+}
+.quick {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.headline h1 {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }

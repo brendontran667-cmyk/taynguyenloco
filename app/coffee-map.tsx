@@ -1,4 +1,5 @@
 "use client";
+import { useDesign } from "./design";
 import { useEffect, useRef, useState, useMemo } from "react";
 import {
   Coffee,
@@ -79,6 +80,7 @@ export default function CoffeeMap({
   const [size, setSize] = useState({ w: 0, h: 0 }),
     { w, h } = size;
   const [view, setView] = useState<View>(initial);
+  const design = useDesign();
   const [quiet, setQuiet] = useState(false),
     [photos, setPhotos] = useState(false),
     [layers, setLayers] = useState(false),
@@ -184,8 +186,18 @@ export default function CoffeeMap({
   }, [cafes, view, w, h, focus, routeMode]);
   useEffect(() => {
     if (canvas.current && map.length && w && h)
-      draw(canvas.current, map, view, w, h, [...blocks], quiet, route || []);
-  }, [map, view, w, h, blocks, quiet, route]);
+      draw(
+        canvas.current,
+        map,
+        view,
+        w,
+        h,
+        [...blocks],
+        quiet,
+        route || [],
+        design,
+      );
+  }, [map, view, w, h, blocks, quiet, route, JSON.stringify(design)]);
   const pin = (m: Marker) => {
     const { x, y, c, members, label } = m,
       group = members.length > 1,

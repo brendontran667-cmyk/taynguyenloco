@@ -30,7 +30,10 @@ import {
   Flame,
   Award,
 } from "lucide-react";
-import { deviceMode } from "./device";
+import { Design, useDesign } from "./design";
+import { logout, verify } from "./cloud";
+import { Ranking, Login, Legacy } from "./accounts";
+import { firebaseMode, deviceMode } from "./device";
 import {
   Context,
   useAppState,
@@ -83,7 +86,7 @@ const match = (
     return chosen.some((tag) =>
       key === "Mức giá"
         ? [
-            c.min < 30,
+            c.min > 0 && c.min < 30,
             c.min <= 50 && c.max >= 30,
             c.min <= 80 && c.max >= 50,
             c.max > 80,
@@ -184,6 +187,7 @@ function FilterPanel({
 }
 function Header({ city, area }: { city: () => void; area: string }) {
   const a = useApp();
+  const t = useDesign();
   const links = [
     ["explore", "Khám phá", Compass],
     ["saved", "Đã lưu", Heart],
@@ -195,45 +199,58 @@ function Header({ city, area }: { city: () => void; area: string }) {
       <div className="identity">
         <button
           className="logo"
-          aria-label="Tây Nguyên Lô Cồ"
+          aria-label={t.brand}
+          style={
+            t.logo?.startsWith("https://")
+              ? {
+                  background:
+                    "center/contain no-repeat url(" +
+                    JSON.stringify(t.logo) +
+                    ")",
+                }
+              : undefined
+          }
           onClick={() => a.nav("explore")}
         />
         <span className="bar" />
         <button onClick={city} className="city">
           <MapPin size={20} />
-          {area || "Buôn Ma Thuột"}
+          {area || t.city}
           <ChevronDown size={16} />
         </button>
       </div>
       <nav>
-        {links.map(([key, label, Icon]) => (
-          <button
-            key={key}
-            onClick={() =>
-              key === "community" ? a.push("community") : a.nav(key)
-            }
-            className={a.tab === key ? "active" : ""}
-          >
-            <Icon />
-            {label}
-          </button>
-        ))}
+        {links
+          .filter(([key]) => !t["hide" + key])
+          .map(([key, label, Icon]) => (
+            <button
+              key={key}
+              onClick={() =>
+                key === "community" ? a.push("community") : a.nav(key)
+              }
+              className={a.tab === key ? "active" : ""}
+            >
+              <Icon />
+              {t[key] || label}
+            </button>
+          ))}
       </nav>
       <div className="account">
         <button
           aria-label="Thêm quán"
           className="outline add"
+          style={t.hideadd ? { display: "none" } : undefined}
           onClick={() => a.auth() && a.push("submit")}
         >
           <Plus size={18} />
-          <span>Thêm quán</span>
+          <span>{t.add}</span>
         </button>
         <button
           className="user"
           aria-label="Tài khoản"
           onClick={() => a.push("user")}
         >
-          <img alt="" src="/hills.svg" />
+          <img alt="" src={t.avatar || "/hills.svg"} />
           <ChevronDown size={16} />
         </button>
       </div>
@@ -295,13 +312,34 @@ function UserPanel() {
             Quản lý quán của tôi
           </button>
         )}
+        {firebaseMode && a.me && <Legacy />}
         {a.me?.admin && (
           <button onClick={() => a.push("admin")}>
             <LayoutDashboard />
             Trang quản trị
           </button>
         )}
-        {!deviceMode && a.me && (
+        {firebaseMode && a.me && !a.me.verified && (
+          <button
+            onClick={() =>
+              verify()
+                .then(() =>
+                  a.toast(
+                    "Đã gửi thư xác minh. Sau khi xác minh, hãy đăng nhập lại.",
+                  ),
+                )
+                .catch(() => a.toast("Hãy đợi trước khi gửi lại."))
+            }
+          >
+            Gửi lại thư xác minh
+          </button>
+        )}
+        {firebaseMode && a.me && (
+          <button onClick={() => logout().then(() => a.nav("explore"))}>
+            <LogOut /> Đăng xuất
+          </button>
+        )}
+        {!firebaseMode && !deviceMode && a.me && (
           <a href="/signout-with-chatgpt?return_to=%2F" target="_top">
             <LogOut />
             Đăng xuất
@@ -379,9 +417,7 @@ export function Result({
           <Stars n={c.rating} />
           {c.count > 0 && <span>({c.count.toLocaleString("vi")})</span>}
           <i />{" "}
-          <span>
-            {c.min}k – {c.max}k
-          </span>
+          <span>{c.max ? c.min + "k – " + c.max + "k" : "Chưa rõ giá"}</span>
         </div>
         <div className="address">
           <MapPin size={15} />
@@ -390,10 +426,14 @@ export function Result({
         </div>
         <div className="status">
           <span className={open ? "open" : "closed"}>
-            {open ? "Đang mở" : "Đã đóng"}
+            {!c.open ? "Chưa rõ giờ" : open ? "Đang mở" : "Đã đóng"}
           </span>
           <i />
-          {c.open === c.close ? "24 giờ" : c.open + " – " + c.close}
+          {!c.open
+            ? ""
+            : c.open === c.close
+              ? "24 giờ"
+              : c.open + " – " + c.close}
         </div>
         <div className="tags">
           {tags.map((tag) => (
@@ -405,6 +445,7 @@ export function Result({
   );
 }
 function Home() {
+  const t = useDesign();
   const a = useApp();
   const [f, set] = useState(clear),
     [q, query] = useState(""),
@@ -536,11 +577,7 @@ function Home() {
       </button>
     </div>
   );
-  const title = explore
-    ? "Khám phá cà phê"
-    : tour
-      ? "Hành trình"
-      : "Quán đã lưu";
+  const title = explore ? t.heading : tour ? t.tour : "Quán đã lưu";
   useEffect(() => {
     if (!a.pin || !explore) return;
     if (!filtered.some((c) => c.id === a.pin)) reset();
@@ -549,6 +586,7 @@ function Home() {
   const showResults = explore || saved;
   return (
     <>
+      <Design />
       <Header area={f.area} city={() => a.push("area")} />
       <main
         className={(a.list ? "list " : "") + (a.full ? "full " : "") + a.tab}
@@ -557,7 +595,7 @@ function Home() {
           <div className="top">
             <div className="headline">
               <h1>{title}</h1>
-              <img src="/branch.svg" alt="" />
+              {!t.hideart && <img src={t.art || "/branch.svg"} alt="" />}
             </div>
             {explore && (
               <>
@@ -570,7 +608,7 @@ function Home() {
                         query(e.target.value);
                         a.setPin("");
                       }}
-                      placeholder="Tìm tên quán, khu vực, từ khóa..."
+                      placeholder={t.placeholder}
                       aria-label="Tìm kiếm quán"
                     />
                     {q && (
@@ -584,10 +622,20 @@ function Home() {
                     onClick={() => a.push("filters")}
                   >
                     <SlidersHorizontal />
-                    Bộ lọc{filterCount > 0 && <sup>{filterCount}</sup>}
+                    {t.filter}
+                    {filterCount > 0 && <sup>{filterCount}</sup>}
                   </button>
                 </div>
                 <div className="quick">
+                  {!t.hideranking && (
+                    <button
+                      className="chip topRank"
+                      onClick={() => a.push("ranking")}
+                    >
+                      <Award />
+                      {t.ranking}
+                    </button>
+                  )}
                   <button
                     className={"chip " + (f.near ? "chosen" : "")}
                     onClick={() =>
@@ -599,14 +647,14 @@ function Home() {
                     }
                   >
                     <LocateFixed />
-                    {f.near ? "5 km" : "Gần tôi"}
+                    {f.near ? "5 km" : t.near}
                   </button>
                   <button
                     className={"chip " + (f.opened ? "chosen" : "")}
                     onClick={() => set({ ...f, opened: !f.opened })}
                   >
                     <Clock3 />
-                    Đang mở
+                    {t.opened}
                   </button>
                   <button
                     className={"chip " + (f.rating === 4.5 ? "chosen" : "")}
@@ -761,7 +809,19 @@ function Home() {
           </button>
         )}
       </main>
-      {panel === "filters" ? (
+      {panel === "ranking" ? (
+        <Ranking />
+      ) : firebaseMode &&
+        (panel === "login" || (panel === "admin" && !a.me)) ? (
+        <Login />
+      ) : firebaseMode && panel === "admin" && !a.me?.admin ? (
+        <Modal title="Quản trị">
+          <p>Hãy xác minh email quản trị và đăng nhập lại để tiếp tục.</p>
+          <button className="outline" onClick={() => a.push("user")}>
+            Tài khoản
+          </button>
+        </Modal>
+      ) : panel === "filters" ? (
         <FilterPanel current={f} apply={set} now={now} />
       ) : panel === "user" ? (
         <UserPanel />

@@ -1,0 +1,338 @@
+import { initializeApp } from "firebase/app";
+import {
+  getAuth,
+  onAuthStateChanged,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signOut,
+  updateProfile,
+} from "firebase/auth";
+import {
+  getFirestore,
+  collection,
+  doc,
+  getDoc,
+  setDoc,
+  serverTimestamp,
+  writeBatch,
+  onSnapshot,
+  query,
+  where,
+  orderBy,
+  limit,
+  type QueryDocumentSnapshot,
+} from "firebase/firestore";
+import config from "./firebase-config.json";
+import type { Data, Entry } from "./model";
+import { z } from "zod";
+const app = initializeApp(config),
+  db = getFirestore(app),
+  auth = getAuth(app);
+export const logout = () => signOut(auth);
+export const verify = () => sendEmailVerification(auth.currentUser!);
+export async function login(
+  email: string,
+  password: string,
+  name: string,
+  mode: string,
+) {
+  if (mode === "reset") return sendPasswordResetEmail(auth, email);
+  if (mode === "login")
+    return signInWithEmailAndPassword(auth, email, password);
+  const { user } = await createUserWithEmailAndPassword(auth, email, password);
+  await updateProfile(user, { displayName: name });
+  await setDoc(doc(db, "public", "profile:" + user.uid), {
+    author: user.uid,
+    kind: "profile",
+    ref: "",
+    body: { name, bio: "" },
+    created: serverTimestamp(),
+  });
+  await sendEmailVerification(user).catch(() => {
+    throw Error("verification");
+  });
+}
+const strings = z.array(z.string()),
+  photos = z
+    .array(
+      z.string().regex(/^(?:data:image\/jpeg;base64,|\.?\/cafes\/[\w.-]+$)/),
+    )
+    .max(15);
+const group = z.object({
+  title: z.string(),
+  ids: strings,
+  times: strings,
+  shared: z.boolean(),
+});
+const cafe = z.object({
+  name: z.string(),
+  short: z.string(),
+  address: z.string(),
+  area: z.string(),
+  lat: z.number().min(12.59).max(12.76),
+  lng: z.number().min(107.98).max(108.14),
+  approx: z.boolean(),
+  min: z.number(),
+  max: z.number(),
+  open: z.string(),
+  close: z.string(),
+  description: z.string(),
+  links: z.array(z.string().url().startsWith("https://")),
+  photos,
+  tags: strings,
+  drinks: strings,
+});
+const schemas: Record<string, z.ZodType> = {
+  submission: cafe,
+  cafe,
+  tour: group,
+  collection: group,
+  review: z.object({
+    text: z.string(),
+    photos,
+    scores: z.array(z.number().min(1).max(5)).length(5),
+  }),
+  profile: z.object({ name: z.string(), bio: z.string() }),
+};
+function parse(s: QueryDocumentSnapshot): Entry[] {
+  const d = s.data(),
+    schema = schemas[d.kind];
+  const body = schema ? schema.safeParse(d.body).data : d.body;
+  if (body === undefined) return [];
+  return [
+    {
+      id: s.id,
+      author: d.author,
+      kind: d.kind,
+      ref: d.ref,
+      created: d.created?.toMillis() ?? Date.now(),
+      body,
+    },
+  ];
+}
+export function watch(update: (data: Data) => void, fail: () => void) {
+  let generation = 0,
+    clean: (() => void)[] = [];
+  function clear() {
+    generation++;
+    clean.forEach((fn) => fn());
+    clean = [];
+  }
+  const stop = onAuthStateChanged(auth, async (user) => {
+    clear();
+    const current = generation,
+      uid = user?.uid;
+    let admin = false;
+    if (user?.emailVerified)
+      try {
+        admin = (await getDoc(doc(db, "admin/access"))).exists();
+      } catch {}
+    if (current !== generation) return;
+    const me = user
+      ? {
+          id: user.uid,
+          name: user.displayName || "Người yêu cà phê",
+          admin,
+          verified: user.emailVerified,
+        }
+      : null;
+    const parts: Record<string, Entry[]> = {};
+    let stats: Data["stats"] = [];
+    function emit() {
+      if (current === generation)
+        update({
+          me,
+          entries: Object.values(parts)
+            .flat()
+            .sort((a, b) => b.created - a.created),
+          stats,
+        });
+    }
+    emit();
+    clean.push(
+      onSnapshot(
+        doc(db, "catalog/base"),
+        (s) => {
+          if (s.exists())
+            parts.base = [
+              {
+                id: "catalog",
+                kind: "base",
+                ref: "",
+                author: "",
+                created: 0,
+                body: JSON.parse(s.data().json),
+              },
+            ];
+          emit();
+        },
+        fail,
+      ),
+    );
+    const sources = [query(collection(db, "public"))];
+    if (uid) {
+      sources.push(
+        query(collection(db, "users", uid, "private")),
+        admin
+          ? query(collection(db, "queue"))
+          : query(collection(db, "queue"), where("author", "==", uid)),
+      );
+      const guest = JSON.parse(localStorage.getItem("coffee-pins") || "{}");
+      const batch = writeBatch(db);
+      for (const kind of ["favorite", "visited"])
+        for (const ref of guest[kind] || [])
+          batch.set(
+            doc(db, "users", uid, "private", kind + ":" + uid + ":" + ref),
+            { kind, ref, author: uid, body: true, created: serverTimestamp() },
+          );
+      if (guest.favorite || guest.visited)
+        void batch
+          .commit()
+          .then(() => localStorage.removeItem("coffee-pins"))
+          .catch(fail);
+    }
+    sources.forEach((q, i) =>
+      clean.push(
+        onSnapshot(
+          q,
+          (s) => {
+            parts[i] = s.docs.flatMap(parse);
+            emit();
+          },
+          fail,
+        ),
+      ),
+    );
+    if (admin)
+      clean.push(
+        onSnapshot(
+          query(
+            collection(db, "metrics"),
+            orderBy("created", "desc"),
+            limit(1000),
+          ),
+          (s) => {
+            const counts = new Map<string, number>();
+            for (const d of s.docs) {
+              const k = d.data().key;
+              counts.set(k, (counts.get(k) || 0) + 1);
+            }
+            stats = Array.from(counts, ([key, hits]) => ({ key, hits })).sort(
+              (a, b) => b.hits - a.hits,
+            );
+            emit();
+          },
+          fail,
+        ),
+      );
+  });
+  return () => {
+    stop();
+    clear();
+  };
+}
+export function metric(key: string) {
+  void setDoc(doc(collection(db, "metrics")), {
+    key: key.slice(0, 100),
+    created: serverTimestamp(),
+  }).catch(() => {});
+}
+export async function write(
+  op: string,
+  ref: string,
+  body: any,
+  entries: Entry[],
+) {
+  const uid = auth.currentUser!.uid,
+    batch = writeBatch(db),
+    item = entries.find((e) => e.id === ref);
+  const path = (kind: string, b: any) =>
+    ["report", "claim", "submission"].includes(kind)
+      ? "queue"
+      : ["favorite", "visited"].includes(kind) ||
+          (["tour", "collection"].includes(kind) && !b.shared)
+        ? "users/" + uid + "/private"
+        : "public";
+  function put(kind: string, r: string, b: any, id = kind + ":" + r) {
+    const value = schemas[kind] ? schemas[kind].parse(b) : b;
+    if (JSON.stringify(value).length > 960000) throw Error("size");
+    batch.set(doc(db, path(kind, b), id), {
+      kind,
+      ref: r,
+      author: uid,
+      body: value,
+      created: serverTimestamp(),
+    });
+  }
+  function remove(e: Entry) {
+    batch.delete(doc(db, path(e.kind, e.body), e.id));
+  }
+  const unique = op + ":" + uid + ":" + ref;
+  switch (op) {
+    case "profile":
+      put(op, "", body, "profile:" + uid);
+      break;
+    case "tour":
+    case "collection":
+      if (item && body.shared !== item.body.shared) remove(item);
+      put(op, "", body, ref || op + ":" + uid + ":" + crypto.randomUUID());
+      break;
+    case "claim":
+    case "report":
+      put(op, ref, body, unique);
+      break;
+    case "review":
+    case "submission":
+      put(op, ref, body, op + ":" + crypto.randomUUID());
+      break;
+    case "favorite":
+    case "visited":
+    case "follow":
+    case "check":
+    case "like":
+      if (body) put(op, ref, true, unique);
+      else batch.delete(doc(db, path(op, body), unique));
+      break;
+    case "remove":
+      remove(item!);
+      break;
+    case "decide":
+      if (body && item?.kind === "submission") put("cafe", ref, item.body);
+      if (body && item?.kind === "claim") put("owner", item.ref, item.author);
+      remove(item!);
+      break;
+    case "revoke":
+      batch.delete(doc(db, "public", "owner:" + ref));
+      break;
+    case "category":
+      put(op, "", body, "categories");
+      break;
+    case "theme":
+      put(op, "", body, "theme");
+      break;
+    case "delete":
+      put("deleted", ref, true);
+      break;
+    case "cafe":
+      put(op, ref || crypto.randomUUID(), body);
+      break;
+    case "block":
+    case "hidden":
+      if (body) put(op, ref, true);
+      else batch.delete(doc(db, "public", op + ":" + ref));
+      if (op === "hidden")
+        entries
+          .filter((e) => e.kind === "report" && e.ref === ref)
+          .forEach(remove);
+      break;
+    case "feature":
+    case "response":
+      put(op, ref, body);
+      break;
+    default:
+      throw Error("operation");
+  }
+  await batch.commit();
+}

@@ -226,7 +226,7 @@ function Detail({ c, onMap }: { c: Cafe; onMap: (id: string) => void }) {
             <Stars n={c.rating} />
             <small>({c.count.toLocaleString("vi")} đánh giá)</small>
             <b>
-              {c.min}.000 – {c.max}.000 đ
+              {c.max ? c.min + ".000 – " + c.max + ".000 đ" : "Chưa rõ giá"}
             </b>
           </div>
           <div className="line">
@@ -248,13 +248,22 @@ function Detail({ c, onMap }: { c: Cafe; onMap: (id: string) => void }) {
         </div>
         <button className="text" onClick={() => onMap(c.id)}>
           <MapPin size={18} />
-          {c.address}, {c.area}, Buôn Ma Thuột
+          {c.address}, {c.area}
+          {c.area === "Buôn Ma Thuột" ? "" : ", Buôn Ma Thuột"}
         </button>
         <div className="line wrap">
           <Clock3 size={18} />
-          {c.open === c.close ? "24 giờ" : c.open + " – " + c.close}{" "}
+          {!c.open
+            ? "Chưa rõ giờ mở cửa"
+            : c.open === c.close
+              ? "24 giờ"
+              : c.open + " – " + c.close}{" "}
           <strong className={isOpen(c, Date.now()) ? "open" : "closed"}>
-            {isOpen(c, Date.now()) ? "Đang mở cửa" : "Đã đóng cửa"}
+            {!c.open
+              ? ""
+              : isOpen(c, Date.now())
+                ? "Đang mở cửa"
+                : "Đã đóng cửa"}
           </strong>
         </div>
         <div className="line wrap">

@@ -145,6 +145,7 @@ export function draw(
   blocked: Rect[],
   quiet: boolean,
   path: Point[],
+  theme: Record<string, string>,
 ) {
   const ctx = canvas.getContext("2d")!,
     dpr = Math.min(devicePixelRatio || 1, 2),
@@ -152,7 +153,7 @@ export function draw(
   canvas.width = w * dpr;
   canvas.height = h * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = "#deebcd";
+  ctx.fillStyle = theme.land;
   ctx.fillRect(0, 0, w, h);
   const sx = w / 2 / s + 30,
     sy = h / 2 / s + 30;
@@ -187,7 +188,14 @@ export function draw(
     }
     const color = land[f.k] || land[f.c];
     if (color) {
-      ctx.fillStyle = color;
+      ctx.fillStyle =
+        color === green
+          ? theme.park
+          : color === land.building
+            ? theme.building
+            : color === land.residential
+              ? theme.residential
+              : color;
       ctx.fill(f.p);
     }
   }
@@ -213,10 +221,10 @@ export function draw(
   for (const f of water) {
     if (f.k === "waterway") {
       ctx.lineWidth = Math.max(2 / s, 9);
-      ctx.strokeStyle = blue;
+      ctx.strokeStyle = theme.water || blue;
       ctx.stroke(f.p);
     } else {
-      ctx.fillStyle = blue;
+      ctx.fillStyle = theme.water || blue;
       ctx.fill(f.p);
     }
   }
@@ -234,8 +242,8 @@ export function draw(
             ? "#dcd6c8"
             : "#e1ded3"
         : size > 6
-          ? "#fff1bd"
-          : "#fffefa";
+          ? theme.major
+          : theme.road;
       ctx.stroke(f.p);
     }
   }
@@ -247,7 +255,7 @@ export function draw(
     ctx.strokeStyle = "#fff";
     ctx.stroke();
     ctx.lineWidth = 5 / s;
-    ctx.strokeStyle = "#a64f30";
+    ctx.strokeStyle = theme.path;
     ctx.stroke();
   }
   ctx.restore();
@@ -349,7 +357,7 @@ export function draw(
           (fraction * length - lengths[i - 1]) / (lengths[i] - lengths[i - 1]);
       const angle = Math.atan(dy / (dx || 0.001));
       const pt = screen(view, w, h, [xy[j] + u * dx, xy[j + 1] + u * dy]);
-      if (label(name, ...pt, angle, size, major ? "#806f56" : "#969187")) {
+      if (label(name, ...pt, angle, size, major ? "#806f56" : theme.street)) {
         drawn.add(name);
         break;
       }

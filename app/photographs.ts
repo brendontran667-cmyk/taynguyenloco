@@ -155,4 +155,38 @@ export const photographs: Record<
       "https://daklak360.vn/post/gen-c-coffee",
     ],
   },
+  mind: { urls: ["/cafes/illustration.svg"], sources: [] },
+  chill: { urls: ["/cafes/illustration.svg"], sources: [] },
+  mun: { urls: ["/cafes/illustration.svg"], sources: [] },
+  atrani: { urls: ["/cafes/illustration.svg"], sources: [] },
+  nhim: { urls: ["/cafes/illustration.svg"], sources: [] },
+  "an-thai": { urls: ["/cafes/illustration.svg"], sources: [] },
+  van: { urls: ["/cafes/illustration.svg"], sources: [] },
+  talk: {
+    urls: ["/cafes/talk.jpg"],
+    sources: ["https://localvietnam.net/vi/b/talk-cafe-24h-buon-ma-thuot"],
+  },
+  ruylong: { urls: ["/cafes/illustration.svg"], sources: [] },
+  "it-coffee": { urls: ["/cafes/illustration.svg"], sources: [] },
+  "la-mo": { urls: ["/cafes/illustration.svg"], sources: [] },
+  "shan-moc": {
+    urls: ["/cafes/shan-moc.jpg"],
+    sources: [
+      "https://localvietnam.net/vi/b/shan-moc-coffee-and-tea-buon-ma-thuot",
+    ],
+  },
+  bec: {
+    urls: ["/cafes/bec.jpg"],
+    sources: [
+      "https://localvietnam.net/vi/b/bec-s-book-hub-coffee-buon-ma-thuot",
+    ],
+  },
+  "coffee-shop": { urls: ["/cafes/illustration.svg"], sources: [] },
+  drip: {
+    urls: ["/cafes/drip.jpg"],
+    sources: [
+      "https://localvietnam.net/vi/b/drip-tea-tra-ngon-dam-vi-buon-ma-thuot",
+    ],
+  },
+  budin: { urls: ["/cafes/illustration.svg"], sources: [] },
 };

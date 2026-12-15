@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { useApp, Modal, Photos } from "./store";
-import { deviceMode } from "./device";
+import { Customize } from "./design";
+import { firebaseMode, deviceMode } from "./device";
 import { ReviewCard } from "./panels";
 import { Check, Plus, Star, SquarePen, Trash2, X, Store } from "lucide-react";
 const split = (s: string) => [
@@ -199,6 +200,7 @@ function Admin() {
   );
   const tabs = [
     "Tổng quan",
+    ...(firebaseMode ? ["Giao diện"] : []),
     "Quán",
     "Danh mục",
     "Chờ duyệt",
@@ -219,8 +221,14 @@ function Admin() {
             </button>
           ))}
         </div>
+        {section === "Giao diện" && <Customize />}
         {section === "Tổng quan" && (
           <>
+            {firebaseMode && (
+              <small>
+                Lượt xem và tìm kiếm tính trên 1.000 hoạt động gần nhất.
+              </small>
+            )}
             <div className="grid">
               {[
                 [a.cafes.length, "Quán"],

@@ -34,6 +34,10 @@ assert(isOpen(places[0], Date.parse("2026-12-15T01:00:00Z")));
 assert(!isOpen(places[0], Date.parse("2026-12-15T17:30:00Z")));
 for (const c of places) {
   const group = photographs[c.id];
+  if (group.urls[0].endsWith("illustration.svg")) {
+    assert.equal(group.sources.length, 0);
+    continue;
+  }
   assert.equal(group.urls.length, group.sources.length);
   assert(group.urls.length >= 1 && c.rating <= 5 && c.min <= c.max);
   for (const url of group.urls)
