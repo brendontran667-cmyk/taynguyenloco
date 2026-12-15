@@ -78,6 +78,7 @@ const match = (
     (f.opened && !isOpen(c, now)) ||
     f.rating > c.rating ||
     (f.area && f.area !== c.area) ||
+    (f.special === "Góc check-in" && !c.tags.includes("Chụp ảnh")) ||
     (f.special === "Nổi bật" && !c.featured)
   )
     return false;
@@ -625,6 +626,20 @@ function Home() {
                       {t.ranking}
                     </button>
                   )}
+                  <button
+                    className={
+                      "chip " + (f.special === "Góc check-in" ? "chosen" : "")
+                    }
+                    onClick={() =>
+                      set({
+                        ...f,
+                        special:
+                          f.special === "Góc check-in" ? "" : "Góc check-in",
+                      })
+                    }
+                  >
+                    Góc check-in
+                  </button>
                   <button
                     className={"chip " + (f.near ? "chosen" : "")}
                     onClick={() =>

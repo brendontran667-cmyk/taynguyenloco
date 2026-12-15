@@ -430,9 +430,11 @@ function Detail({ c, onMap }: { c: Cafe; onMap: (id: string) => void }) {
               <Globe />
               {u.includes("facebook.com")
                 ? "Facebook"
-                : u.includes("instagram.com")
-                  ? "Instagram"
-                  : "Website"}
+                : u.includes("notes.tiktok.com")
+                  ? "TikTok Notes"
+                  : u.includes("instagram.com")
+                    ? "Instagram"
+                    : "Website"}
             </a>
           ))}
         </div>
