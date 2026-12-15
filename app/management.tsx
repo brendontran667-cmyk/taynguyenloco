@@ -1,4 +1,5 @@
 "use client";
+import { PlacesSearch } from "./places-search";
 import { useState } from "react";
 import { useApp, Modal, Photos } from "./store";
 import { Customize } from "./design";
@@ -78,6 +79,13 @@ function CafeForm({ id, submit }: { id: string; submit: boolean }) {
               drinks: split(str("drinks")),
               description: str("description"),
               photos: images,
+              ...(firebaseMode && !submit
+                ? {
+                    menu: str("menu"),
+                    promotion: str("promotion"),
+                    promoUntil: str("promoUntil"),
+                  }
+                : {}),
             },
             submit
               ? deviceMode
@@ -103,11 +111,35 @@ function CafeForm({ id, submit }: { id: string; submit: boolean }) {
           {fields("area", "Phường / khu vực", c?.area)}
           {fields("lat", "Vĩ độ (12.59 – 12.76)", c?.lat, "number")}
           {fields("lng", "Kinh độ (107.98 – 108.14)", c?.lng, "number")}
-          {fields("open", "Mở cửa", c?.open, "time", "60")}
-          {fields("close", "Đóng cửa", c?.close, "time", "60")}
+          {fields("open", "Mở cửa", c?.open, "time", "60", !firebaseMode)}
+          {fields("close", "Đóng cửa", c?.close, "time", "60", !firebaseMode)}
           {fields("min", "Giá từ (nghìn đồng)", c?.min, "number")}
           {fields("max", "Đến (nghìn đồng)", c?.max, "number")}
         </div>
+        {firebaseMode && !submit && (
+          <>
+            <label>
+              Thực đơn và giá, mỗi món một dòng
+              <textarea name="menu" maxLength={2000} defaultValue={c?.menu} />
+            </label>
+            <label>
+              Ưu đãi
+              <textarea
+                name="promotion"
+                maxLength={400}
+                defaultValue={c?.promotion}
+              />
+            </label>
+            <label>
+              Ngày cuối ưu đãi (bắt buộc để hiển thị)
+              <input
+                type="date"
+                name="promoUntil"
+                defaultValue={c?.promoUntil}
+              />
+            </label>
+          </>
+        )}
         <label className="inline">
           <input type="checkbox" name="approx" defaultChecked={c?.approx} />
           Tọa độ gần đúng
@@ -200,7 +232,7 @@ function Admin() {
   );
   const tabs = [
     "Tổng quan",
-    ...(firebaseMode ? ["Giao diện"] : []),
+    ...(firebaseMode ? ["Giao diện", "Google Places"] : []),
     "Quán",
     "Danh mục",
     "Chờ duyệt",
@@ -221,6 +253,7 @@ function Admin() {
             </button>
           ))}
         </div>
+        {section === "Google Places" && <PlacesSearch />}
         {section === "Giao diện" && <Customize />}
         {section === "Tổng quan" && (
           <>
@@ -338,6 +371,29 @@ function Admin() {
         )}
         {section === "Chờ duyệt" && (
           <>
+            {firebaseMode && (
+              <>
+                <h3>Góp ý địa điểm ({a.of("correction").length})</h3>
+                {a.of("correction").map((e) => (
+                  <div className="note stack" key={e.id}>
+                    <b>{a.find(e.ref)?.name}</b>
+                    <p>{e.body}</p>
+                    <button
+                      className="outline"
+                      onClick={() => a.push("edit", e.ref)}
+                    >
+                      Cập nhật thông tin
+                    </button>
+                    <button
+                      className="chip"
+                      onClick={() => a.post("decide", e.id, false, "Đã xử lý")}
+                    >
+                      Đóng góp ý
+                    </button>
+                  </div>
+                ))}
+              </>
+            )}
             <h3>Quán đóng góp ({a.of("submission").length})</h3>
             {a.of("submission").map((e) => (
               <div key={e.id} className="note stack">
@@ -364,6 +420,10 @@ function Admin() {
                 {decide(e.id)}
               </div>
             ))}
+            <small>
+              Trước khi duyệt quyền quản lý, hãy đối chiếu thông tin qua kênh
+              công khai chính thức của quán.
+            </small>
             <h3>Yêu cầu xác minh ({a.of("claim").length})</h3>
             {a.of("claim").map((e) => (
               <div key={e.id} className="note stack">
@@ -390,6 +450,95 @@ function Admin() {
         )}
         {section === "Đánh giá" && (
           <>
+            {firebaseMode && (
+              <>
+                <h3>Chờ đối chiếu hóa đơn ({a.of("pendingReview").length})</h3>
+                <small>
+                  Đối chiếu quán, món, ngày và mã đơn. Từ chối nếu bằng chứng
+                  không rõ, có dấu hiệu chỉnh sửa hoặc ảnh công khai chứa dữ
+                  liệu cá nhân. Không loại nhận xét chỉ vì chê quán.
+                </small>
+                {a.of("pendingReview").map((e) => (
+                  <form
+                    key={e.id}
+                    className="note stack"
+                    onSubmit={async (event) => {
+                      event.preventDefault();
+                      const data = new FormData(event.currentTarget);
+                      await a.post(
+                        "decide",
+                        e.id,
+                        { date: data.get("date"), order: data.get("order") },
+                        "Đã duyệt đánh giá",
+                      );
+                    }}
+                  >
+                    <b>
+                      {a.find(e.ref)?.name} · {e.body.drink}{" "}
+                      {e.body.coffee ? "(cà phê)" : "(món khác)"}
+                    </b>
+                    <p>{e.body.text}</p>
+                    <div className="line wrap">
+                      {e.body.photos.map((u: string, i: number) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => a.push("photo", u)}
+                        >
+                          <img
+                            src={u}
+                            width="72"
+                            height="72"
+                            alt="Ảnh công khai"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      className="outline"
+                      onClick={() => a.push("photo", e.body.receipt)}
+                    >
+                      Xem hóa đơn riêng tư
+                    </button>
+                    <label>
+                      Ngày trên hóa đơn
+                      <input
+                        type="date"
+                        name="date"
+                        required
+                        max={new Date(Date.now() + 7 * 3600000)
+                          .toISOString()
+                          .slice(0, 10)}
+                      />
+                    </label>
+                    <label>
+                      Mã đơn để kiểm tra trùng
+                      <input
+                        required
+                        name="order"
+                        maxLength={80}
+                        pattern=".*[a-zA-Z0-9].*"
+                      />
+                    </label>
+                    <div className="between">
+                      <button className="solid">
+                        Duyệt và xóa ảnh hóa đơn
+                      </button>
+                      <button
+                        type="button"
+                        className="chip"
+                        onClick={() =>
+                          a.post("decide", e.id, false, "Đã từ chối")
+                        }
+                      >
+                        Từ chối
+                      </button>
+                    </div>
+                  </form>
+                ))}
+              </>
+            )}
             <h3>Báo cáo ({a.of("report").length})</h3>
             {a.of("report").map((e) => (
               <div key={e.id} className="note stack">
@@ -457,6 +606,15 @@ export function Management() {
             .map((e) => (
               <div className="note stack" key={e.id}>
                 <h3>{a.find(e.ref)?.name}</h3>
+                <small>
+                  {a.find(e.ref)?.count} lượt đã đối chiếu ·{" "}
+                  {a.of("check", e.ref).length} check-in ·{" "}
+                  {
+                    a.reviews(e.ref).filter((r) => !a.entry("response:" + r.id))
+                      .length
+                  }{" "}
+                  chưa phản hồi
+                </small>
                 <button
                   className="outline"
                   onClick={() => a.push("edit", e.ref)}
@@ -475,6 +633,7 @@ export function Management() {
             .map((c) => (
               <button
                 className="tile"
+                disabled={a.has("claim", c.id)}
                 onClick={() => a.push("claim", c.id)}
                 key={c.id}
               >

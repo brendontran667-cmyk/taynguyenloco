@@ -26,9 +26,27 @@ service cloud.firestore {
   }
   function review(d,id) {
     let b=d.body;
-    return d.kind=='review' && id.matches('review:[a-f0-9-]{36}') && text(b.text,2500) &&
+    return d.kind=='pendingReview' && request.auth.token.email_verified==true && !admin() &&
+      id=='pendingReview:'+uid()+':'+d.ref && d.ref.size()>0 &&
+      !exists(/databases/$(database)/documents/public/$("review:"+uid()+":"+d.ref)) &&
+      (!exists(/databases/$(database)/documents/public/$("owner:"+d.ref)) || !owner(d.ref)) &&
+      b.keys().hasOnly(['text','scores','photos','receipt','coffee','drink']) &&
+      b.coffee is bool && text(b.drink,90) &&
+      b.receipt is string && b.receipt.size()>1000 && b.receipt.size()<=300000 &&
+      b.receipt.matches('data:image/jpeg;base64,.*') && text(b.text,2500) && b.text.size()>=15 &&
       b.scores is list && b.scores.size()==5 && b.scores.hasOnly([1,2,3,4,5]) &&
       b.photos is list && b.photos.size()<=5;
+  }
+  function approval(d,id) {
+    let key = 'pendingReview:'+d.author+':'+d.ref;
+    let original = get(/databases/$(database)/documents/queue/$(key)).data;
+    return id=='review:'+d.author+':'+d.ref && original.author==d.author &&
+      original.ref==d.ref && original.kind=='pendingReview' && d.author!=uid() &&
+      !existsAfter(/databases/$(database)/documents/queue/$(key)) &&
+      d.body.keys().hasOnly(['approved','text','scores','drink','coffee','photos']) &&
+      d.body.approved==true && d.body.scores==original.body.scores &&
+      d.body.text==original.body.text && d.body.drink==original.body.drink &&
+      d.body.coffee==original.body.coffee && d.body.photos==original.body.photos;
   }
   function standard(d,id){
     let b=d.body;
@@ -43,9 +61,9 @@ service cloud.firestore {
   match /catalog/base {allow get: if true;}
   match /public/{id} {
     allow read: if true;
-    allow create: if admin() || (active() && valid(request.resource.data) &&
-      (standard(request.resource.data,id) || review(request.resource.data,id)));
-    allow update: if admin() || (active() && valid(request.resource.data) &&
+    allow create: if (admin() && (request.resource.data.kind!='review' || approval(request.resource.data,id))) || (active() && valid(request.resource.data) &&
+      standard(request.resource.data,id));
+    allow update: if (admin() && resource.data.kind!='review' && request.resource.data.kind!='review') || (active() && valid(request.resource.data) &&
       resource.data.kind==request.resource.data.kind && standard(request.resource.data,id));
     allow delete: if admin() || (active() && resource.data.author==uid() &&
       resource.data.kind in ['review','like','follow','check','tour','collection']);
@@ -58,9 +76,10 @@ service cloud.firestore {
   match /queue/{id} {
     allow read,delete: if admin() || (signed() && resource.data.author==uid());
     allow create: if active() && valid(request.resource.data) &&
-      ((request.resource.data.kind=='submission' && id.matches('submission:[a-f0-9-]{36}') && text(request.resource.data.body.name,100)) ||
-       (request.resource.data.kind in ['report','claim'] && id==request.resource.data.kind+':'+uid()+':'+request.resource.data.ref && text(request.resource.data.body,800)));
+      (review(request.resource.data,id) || (request.resource.data.kind=='submission' && id.matches('submission:[a-f0-9-]{36}') && text(request.resource.data.body.name,100)) ||
+       (request.resource.data.kind in ['report','claim','correction'] && (request.resource.data.kind!='claim'||request.auth.token.email_verified==true) && id==request.resource.data.kind+':'+uid()+':'+request.resource.data.ref && text(request.resource.data.body,800)));
   }
+  match /receipts/{id} {allow get,create: if admin();}
   match /metrics/{id} {
     allow read: if admin();
     allow create: if request.resource.data.keys().hasOnly(['key','created']) &&

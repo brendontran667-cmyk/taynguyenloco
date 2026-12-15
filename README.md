@@ -1,6 +1,6 @@
 # Tây Nguyên Lô Cồ
 
-Bản đồ cà phê Buôn Ma Thuột. Danh bạ ban đầu có 32 địa điểm và 52 ảnh, trong đó 12 địa điểm chưa có ảnh thật và dùng hình minh họa. Ứng dụng dùng React, TypeScript và bản đồ vector vẽ bằng Canvas.
+Bản đồ cà phê Buôn Ma Thuột. Danh bạ ban đầu có 72 địa điểm và 52 ảnh, trong đó 52 địa điểm chưa có ảnh thật và dùng hình minh họa. Ứng dụng dùng React, TypeScript và bản đồ vector vẽ bằng Canvas.
 
 ## GitHub Pages
 
@@ -23,7 +23,7 @@ Dự án `taynguyenloco-bmt-667` dùng Firebase Authentication với Google ho�
 - `catalog/base.json` là trường JSON trong tài liệu `catalog/base` chứa danh bạ gốc. Bản đóng gói dùng khi tải trang. Các chỉnh sửa, đánh dấu nổi bật, gỡ quán và giao diện nằm ở `public`. Đánh giá ẩn bị loại khỏi giao diện và điểm, bản ghi gốc vẫn thuộc dữ liệu công khai.
 - Hồ sơ, đánh giá, ảnh đánh giá, check-in và danh sách được bật chia sẻ là công khai. Ảnh nén nằm trong tài liệu Firestore, tối đa khoảng 940.000 ký tự ảnh cho một tài liệu. Dữ liệu cá nhân ở `users/{uid}/private`. Yêu cầu xét duyệt ở `queue`. Thống kê hiển thị 1.000 sự kiện gần nhất trong `metrics`, bao gồm từ khóa tìm kiếm.
 - Bản cũ lưu trong IndexedDB. Đăng nhập rồi chọn Tài khoản → Dữ liệu phiên bản cũ để nhập các mục riêng tư có quán trong danh bạ hoặc tải toàn bộ bản sao.
-- Bảng Top mặc định yêu cầu 30 lượt đánh giá. Điểm cao dùng trung bình có trọng số theo số lượt, Phổ biến dùng số lượt. Các nhóm theo nhu cầu chỉ xét quán có nhãn tương ứng.
+- Bảng Top mặc định yêu cầu 30 lượt đánh giá. Điểm cao dùng trung bình năm tiêu chí của từng khách, Phổ biến dùng số lượt. Các nhóm theo nhu cầu chỉ xét quán có nhãn tương ứng.
 - Đăng nhập Google được bật trong Firebase Authentication với tên miền được phép `brendontran667-cmyk.github.io`. Cập nhật quyền bằng `firebase deploy --project taynguyenloco-bmt-667 --only firestore:rules`. Cấu hình Web công khai trong `app/firebase-config.json`. Không lưu khóa dịch vụ trong kho. Khi triển khai quy mô lớn cần phân trang dữ liệu công khai, tách ảnh sang kho tệp và giới hạn tần suất ghi thống kê.
 
 ## Phiên bản có máy chủ
@@ -42,9 +42,18 @@ Chỉ chạy migration một lần trên mỗi cơ sở dữ liệu mới. Bản
 
 ## Nội dung và phạm vi
 
-- Danh bạ và đường dẫn tham khảo từng quán ở [app/places.ts](app/places.ts). Dữ liệu tổng hợp từ [Local Vietnam](https://localvietnam.net/vi/c/cafes/dak-lak/buon-ma-thuot), [Tripmap](https://tripmap.vn/) và [Wanderlog](https://wanderlog.com/). Điểm bên ngoài là ảnh chụp tại lúc tổng hợp, được tính cùng đánh giá trên ứng dụng. Chỉ các nhận xét do người dùng gửi mới xuất hiện ở mục nhận xét.
+- Danh bạ và đường dẫn tham khảo từng quán ở [app/places.ts](app/places.ts). Dữ liệu tổng hợp từ [Local Vietnam](https://localvietnam.net/vi/c/cafes/dak-lak/buon-ma-thuot), [Tripmap](https://tripmap.vn/) và [Wanderlog](https://wanderlog.com/). Điểm bên ngoài là ảnh chụp tại lúc tổng hợp, được trình bày riêng, không tham gia xếp hạng. Chỉ các nhận xét do người dùng gửi mới xuất hiện ở mục nhận xét.
 - Giờ, khoảng giá, phân loại, vị trí, món và tiện ích cần được xác nhận với chủ quán. Giá là ước lượng theo nghìn đồng. Các khu vực dùng tên quen thuộc ở địa phương.
 - Ảnh và đường dẫn xuất xứ được ghép theo thứ tự tại [app/photographs.ts](app/photographs.ts). Bản quyền thuộc tác giả tương ứng. Quyền tái sử dụng thương mại chưa được xác minh.
 - Logo, bảng màu theo tài liệu nhận diện của dự án. Phông chữ tiêu đề Barlow Condensed được phân phối theo [SIL Open Font License](public/Display-LICENSE.txt).
 - Dữ liệu bản đồ [OpenFreeMap](https://openfreemap.org/) / [OpenMapTiles](https://openmaptiles.org/) / [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Phần cơ sở dữ liệu địa lý dẫn xuất [map.json](public/map.json) được cung cấp theo [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Tọa độ vector dùng hệ Web Mercator ở mức 14, gốc ô 13109,7610, mỗi ô 4096 đơn vị.
 - Trình lập hành trình tính đường gần nhất trên mạng đường được đơn giản hóa, không xét đường một chiều, đường cấm hay tình hình giao thông. Thời lượng dựa trên tốc độ 20 km/h. Dùng nút chỉ đường để mở Google Maps.
+
+
+## Vận hành danh bạ trên Firebase
+
+40 điểm bổ sung được lọc từ lớp POI OpenStreetMap của OpenFreeMap. Nhãn gần đường là ước tính theo đoạn đường có tên gần nhất, không phải địa chỉ chính xác. Dữ liệu địa lý dẫn xuất dùng giấy phép ODbL. Người dùng có thể gửi cập nhật trong chi tiết địa điểm. Xem Quản trị → Chờ duyệt để đối chiếu góp ý, quán mới và yêu cầu quản lý. Chủ quán cập nhật ảnh, menu, ưu đãi có hạn và phản hồi khách trong Tài khoản → Quản lý quán của tôi.
+
+Mỗi tài khoản đã xác minh có một đánh giá đang chờ hoặc đã đăng cho mỗi quán. Quản trị viên và chủ quán của địa điểm không tham gia chấm điểm. Khách chỉ đính kèm hóa đơn đã che dữ liệu riêng tư trong mục riêng. Quản trị → Đánh giá yêu cầu đối chiếu ngày, mã đơn, quán, món, kiểm tra ảnh công khai, loại bỏ hóa đơn mờ hoặc trùng. Khi duyệt, giao dịch Firestore giữ mã băm SHA-256 của ảnh và bộ quán/ngày/mã đơn trong receipts, xóa yêu cầu và chỉ đăng nội dung công khai. Khi từ chối hay rút yêu cầu, ảnh hóa đơn bị xóa. Đánh giá bị ẩn và tài khoản bị khóa không được tính điểm. Chỉ điểm tiêu chí đầu tiên của lượt có uống cà phê được tính vào thanh vị. Quy trình thủ công không xác nhận được mọi trường hợp giả mạo hay nhiều tài khoản.
+
+Quản trị → Google Places hỗ trợ tra cứu thủ công theo tên trong khung địa lý của thành phố. Cần bật thanh toán, Maps JavaScript API và Places API (New), đặt hạn mức và dùng khóa trình duyệt riêng giới hạn hai API và tên miền GitHub Pages. Nhập khóa ở trang quản trị, đối chiếu tên và địa chỉ trước khi liên kết. Chỉ Place ID được lưu để mở Google Maps, không chép nội dung Google lên bản đồ OSM. Không đưa khóa riêng của máy chủ vào trình duyệt. Tham khảo [Google Maps Platform](https://developers.google.com/maps/documentation/javascript/usage-and-billing).

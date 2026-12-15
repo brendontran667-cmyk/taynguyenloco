@@ -1,3 +1,4 @@
+import { Taste } from "./taste";
 import { useDesign } from "./design";
 import { useState } from "react";
 import { login, googleLogin, verify, refreshVerification } from "./cloud";
@@ -205,16 +206,25 @@ export function Login() {
 export function Ranking() {
   const a = useApp(),
     [category, set] = useState("Điểm cao"),
-    popular = category === "Phổ biến";
+    popular = category === "Phổ biến",
+    taste = category === "Vị cà phê";
   const minimum = Number(useDesign().minimum);
   const rows = a.cafes
     .filter(
       (c) =>
-        c.count >= minimum &&
-        (popular || category === "Điểm cao" || c.tags.includes(category)),
+        (taste ? c.tasteCount || 0 : c.count) >= minimum &&
+        (taste ||
+          popular ||
+          category === "Điểm cao" ||
+          c.tags.includes(category)),
     )
     .sort((x, y) =>
-      popular ? y.count - x.count : y.rating - x.rating || y.count - x.count,
+      taste
+        ? (y.taste || 0) - (x.taste || 0) ||
+          (y.tasteCount || 0) - (x.tasteCount || 0)
+        : popular
+          ? y.count - x.count
+          : y.rating - x.rating || y.count - x.count,
     )
     .slice(0, 10);
   return (
@@ -223,6 +233,7 @@ export function Ranking() {
         <div className="line wrap">
           {[
             "Điểm cao",
+            "Vị cà phê",
             "Phổ biến",
             "Sân vườn",
             "Làm việc",
@@ -239,7 +250,7 @@ export function Ranking() {
           ))}
         </div>
         <small>
-          Từ {minimum} đánh giá trên trang và nguồn tham khảo.{" "}
+          Từ {minimum} lượt đã đối chiếu hóa đơn trên Lô Cồ.{" "}
           {popular
             ? "Xếp theo số lượt đánh giá."
             : "Xếp theo điểm trung bình, ưu tiên nhiều lượt hơn khi bằng điểm."}
@@ -254,9 +265,9 @@ export function Ranking() {
             <img src={c.photos?.[0] || "/hills.svg"} alt="" />
             <div>
               <b>{c.name}</b>
-              <p>{c.count.toLocaleString("vi")} đánh giá</p>
+              <Taste c={c} />
             </div>
-            <Stars n={c.rating} />
+            <Stars n={taste ? c.taste || 0 : c.rating} />
           </button>
         ))}
         {!rows.length && <p>Chưa có quán đủ số lượt đánh giá.</p>}

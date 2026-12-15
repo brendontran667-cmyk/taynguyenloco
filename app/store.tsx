@@ -24,7 +24,7 @@ import {
   type Group,
   type Entry,
   type Review,
-  mean,
+  localScore,
   filters,
 } from "./model";
 import { X, Star, ChevronDown, ImagePlus, Check, Copy } from "lucide-react";
@@ -128,6 +128,13 @@ export function useAppState() {
         result = true;
         if (success) toast(success);
       } catch (err) {
+        if (err instanceof Error && err.message === "duplicate")
+          return toast(
+            "Hóa đơn đã được duyệt trước đó hoặc tài khoản đã đánh giá quán.",
+          );
+        if (err instanceof Error && err.message === "stale")
+          return toast("Yêu cầu đã thay đổi hoặc không còn đủ điều kiện.");
+
         if (err instanceof Error && err.message === "size")
           return toast("Ảnh vượt giới hạn lưu. Hãy giảm số ảnh.");
         toast("Chưa lưu được thay đổi. Hãy thử lại.");
@@ -221,7 +228,9 @@ export function useAppState() {
     };
   const catalogs: typeof filters = entry("categories")?.body || filters;
   const reviews = (id?: string): Entry<Review>[] =>
-    of("review", id).filter((e) => !entry("hidden:" + e.id));
+    of("review", id).filter(
+      (e) => !entry("hidden:" + e.id) && !entry("block:" + e.author),
+    );
   const cafes = useMemo(() => {
     const map = new Map(
       ((entry("catalog")?.body || places) as Cafe[]).map((c, i) => [
@@ -251,16 +260,12 @@ export function useAppState() {
     for (const e of of("deleted")) map.delete(e.ref);
     return [...map.values()].map((c) => {
       const all = reviews(c.id);
-      const count = c.count + all.length;
-      const rating = count
-        ? (c.rating * c.count +
-            all.reduce((a, e) => a + mean(e.body.scores), 0)) /
-          count
-        : 0;
+      const score = localScore(all, entry("owner:" + c.id)?.body);
       return {
         ...c,
-        rating,
-        count,
+        referenceRating: c.rating,
+        referenceCount: c.count,
+        ...score,
         featured: entry("feature:" + c.id)?.body ?? c.featured,
       };
     }) as Cafe[];

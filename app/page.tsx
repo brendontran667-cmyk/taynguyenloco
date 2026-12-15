@@ -1,4 +1,5 @@
 "use client";
+import { Taste } from "./taste";
 import { useEffect, useState, useMemo } from "react";
 import {
   MapPin,
@@ -400,11 +401,13 @@ export function Result({
           </button>
         </div>
         <div className="meta">
-          <Stars n={c.rating} />
+          <b>Lô Cồ</b>
+          {c.rating ? <Stars n={c.rating} /> : <span>—</span>}
           {c.count > 0 && <span>({c.count.toLocaleString("vi")})</span>}
           <i />{" "}
           <span>{c.max ? c.min + "k – " + c.max + "k" : "Chưa rõ giá"}</span>
         </div>
+        <Taste c={c} />
         <div className="address">
           <MapPin size={15} />
           <span>{c.address}</span>

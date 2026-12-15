@@ -73,3 +73,34 @@ console.log(
     places.length +
     " cafés, imagery, search, opening hours, routes, share links, and Pages asset paths.",
 );
+const make = (author, score, extra = {}, created = 1) => ({
+  author,
+  created,
+  body: { scores: [score, 4, 4, 4, 4], approved: true, coffee: true, ...extra },
+});
+const score = api.localScore(
+  [
+    make("a", 1),
+    make("a", 5, {}, 2),
+    make("b", 3),
+    make("c", 2, { coffee: false }),
+    make("owner", 1),
+    make("legacy", 5, { approved: false }),
+    make("invalid", 8),
+  ],
+  "owner",
+);
+assert.equal(score.count, 3);
+assert.equal(score.tasteCount, 2);
+assert.equal(score.taste, 4);
+assert(Math.abs(score.rating - 58 / 15) < 1e-8);
+assert.deepEqual(api.localScore([]), {
+  rating: 0,
+  count: 0,
+  taste: 0,
+  tasteCount: 0,
+});
+assert.equal(api.localScore([make("tea", 5, { coffee: false })]).tasteCount, 0);
+console.log(
+  "Verified independent scoring, duplicate accounts, owner exclusion, invalid and unverified ratings, coffee-only taste.",
+);

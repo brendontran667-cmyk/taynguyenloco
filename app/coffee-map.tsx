@@ -1,4 +1,5 @@
 "use client";
+import { Taste } from "./taste";
 import { useDesign } from "./design";
 import { useEffect, useRef, useState, useMemo } from "react";
 import {
@@ -418,7 +419,7 @@ export default function CoffeeMap({
           className="float preview"
           style={{
             left: Math.max(12, Math.min(w - 340, px - 164)),
-            top: Math.max(10, Math.min(h - 136, py - 197)),
+            top: Math.max(10, Math.min(h - 190, py - 197)),
           }}
         >
           <button className="dismiss" title="Đóng" onClick={close}>
@@ -435,6 +436,7 @@ export default function CoffeeMap({
               {selected.name}
             </button>
             <small>{selected.address}</small>
+            <Taste c={selected} />
             <div className="line">
               <button className="solid small" onClick={() => onOpen(selected)}>
                 Xem quán

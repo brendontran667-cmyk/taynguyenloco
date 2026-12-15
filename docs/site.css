@@ -1865,3 +1865,52 @@ form label.inline {
   text-overflow: ellipsis;
   max-width: 100%;
 }
+.taste {
+  margin: 4px 0;
+  min-width: 0;
+  width: 100%;
+  font:
+    0.78rem/1.4 Arial,
+    sans-serif;
+  color: var(--muted);
+}
+.taste > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.taste b {
+  color: var(--brown);
+}
+.tasteTrack {
+  height: 6px;
+  background: var(--milk);
+  border-radius: 6px;
+  margin: 4px 0;
+  overflow: hidden;
+}
+.tasteTrack i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--clay), var(--brown));
+}
+.preview .taste {
+  font-size: 0.7rem;
+}
+.preview > div {
+  min-width: 0;
+}
+.multiline {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.approved {
+  color: var(--green);
+  background: var(--light);
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 0.82rem;
+}

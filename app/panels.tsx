@@ -1,4 +1,5 @@
 "use client";
+import { Taste } from "./taste";
 import { useState } from "react";
 import {
   X,
@@ -40,14 +41,24 @@ import {
   google,
 } from "./model";
 import { photographs } from "./photographs";
-import { deviceMode } from "./device";
+import { firebaseMode, deviceMode } from "./device";
 import { Management } from "./management";
 const date = (n: number) =>
   new Date(n).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
 function Gallery({ c }: { c: Cafe }) {
   const a = useApp(),
     [slide, set] = useState(0);
-  const photos = c.photos?.length ? c.photos : ["/favicon.svg"];
+  const community = a
+    .reviews(c.id)
+    .filter((e) => e.body.approved)
+    .flatMap((e) => e.body.photos);
+  const gallery = [
+    ...(c.photos || []).filter(
+      (u) => !community.length || !u.endsWith("illustration.svg"),
+    ),
+    ...community,
+  ];
+  const photos = gallery.length ? gallery : ["/favicon.svg"];
   const next = (n: number) => set((slide + n + photos.length) % photos.length);
   return (
     <div className="gallery">
@@ -136,6 +147,9 @@ export function ReviewCard({
           </button>
         )}
       </div>
+      {e.body.approved && (
+        <span className="approved">Đã đối chiếu hóa đơn · {e.body.drink}</span>
+      )}
       <p>{e.body.text}</p>
       <div className="line wrap">
         {e.body.photos.map((u) => (
@@ -148,7 +162,7 @@ export function ReviewCard({
         <summary>Điểm từng tiêu chí</summary>
         {criteria.map((s, i) => (
           <div className="between pad" key={s}>
-            <small>{s}</small>
+            <small>{i === 0 && e.body.coffee ? "Vị cà phê" : s}</small>
             <Stars n={e.body.scores[i]} />
           </div>
         ))}
@@ -223,7 +237,8 @@ function Detail({ c, onMap }: { c: Cafe; onMap: (id: string) => void }) {
         <Gallery c={c} />
         <div className="between">
           <div className="line wrap">
-            <Stars n={c.rating} />
+            <b>Điểm Lô Cồ</b>
+            {c.rating ? <Stars n={c.rating} /> : <span>—</span>}
             <small>({c.count.toLocaleString("vi")} đánh giá)</small>
             <b>
               {c.max ? c.min + ".000 – " + c.max + ".000 đ" : "Chưa rõ giá"}
@@ -246,6 +261,35 @@ function Detail({ c, onMap }: { c: Cafe; onMap: (id: string) => void }) {
             </button>
           </div>
         </div>
+        <Taste c={c} />
+        <details>
+          <summary>Cách tính điểm</summary>
+          <p>
+            Điểm Lô Cồ là trung bình 5 tiêu chí của mỗi khách, sau đó lấy trung
+            bình các khách. Thanh vị cà phê chỉ dùng điểm vị của món cà phê trên
+            hóa đơn đã được quản trị viên đối chiếu. Mỗi tài khoản có một lượt
+            cho mỗi quán. Không tính chủ quán, tài khoản bị khóa hoặc nhận xét
+            bị ẩn.
+          </p>
+        </details>
+        {a.entry("owner:" + c.id) && (
+          <b className="approved">Đã xác minh chủ quán</b>
+        )}
+        {a.entry("places:" + c.id) && (
+          <a
+            className="text"
+            target="_blank"
+            rel="noreferrer"
+            href={
+              "https://www.google.com/maps/search/?api=1&query=" +
+              encodeURIComponent(c.name) +
+              "&query_place_id=" +
+              encodeURIComponent(a.entry("places:" + c.id)!.body)
+            }
+          >
+            Xem thông tin trên Google Maps
+          </a>
+        )}
         <button className="text" onClick={() => onMap(c.id)}>
           <MapPin size={18} />
           {c.address}, {c.area}
@@ -332,6 +376,32 @@ function Detail({ c, onMap }: { c: Cafe; onMap: (id: string) => void }) {
           </button>
         </div>
         <p>{c.description}</p>
+        {c.menu && (
+          <details>
+            <summary>Thực đơn và giá</summary>
+            <p className="multiline">{c.menu}</p>
+          </details>
+        )}
+        {c.promotion &&
+          c.promoUntil &&
+          c.promoUntil >=
+            new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10) && (
+            <div className="note">
+              <b>Ưu đãi đến {c.promoUntil.split("-").reverse().join("/")}</b>
+              <p>{c.promotion}</p>
+            </div>
+          )}
+        {firebaseMode && (
+          <button
+            className="text"
+            disabled={a.has("correction", c.id)}
+            onClick={() => a.auth() && a.push("correction", c.id)}
+          >
+            {a.has("correction", c.id)
+              ? "Đã gửi góp ý"
+              : "Góp ý thông tin hoặc báo quán đã đóng"}
+          </button>
+        )}
         {c.drinks.length > 0 && (
           <>
             <h3>Món đặc trưng</h3>
@@ -370,7 +440,11 @@ function Detail({ c, onMap }: { c: Cafe; onMap: (id: string) => void }) {
           {c.approx ? "Ghim gần đúng. Hãy đối chiếu địa chỉ khi đi. " : ""}Giờ
           mở cửa, thực đơn, tiện ích và giá mang tính tham khảo.{" "}
           {c.verifiedRating
-            ? "Điểm tổng hợp từ nguồn tham khảo và đánh giá trên trang."
+            ? "Điểm tham khảo bên ngoài " +
+              c.referenceRating?.toFixed(1) +
+              "/5 (" +
+              c.referenceCount +
+              " lượt), không tính vào điểm Lô Cồ."
             : ""}
         </small>
         {(c.source || sources.length > 0) && (
@@ -420,10 +494,13 @@ function Detail({ c, onMap }: { c: Cafe; onMap: (id: string) => void }) {
         {!deviceMode && !a.entry("owner:" + c.id) && (
           <button
             className="text section"
+            disabled={a.has("claim", c.id)}
             onClick={() => a.auth() && a.push("claim", c.id)}
           >
             <Store size={18} />
-            Tôi là chủ quán này
+            {a.has("claim", c.id)
+              ? "Đang chờ xác minh chủ quán"
+              : "Tôi là chủ quán này"}
           </button>
         )}
       </div>
@@ -434,26 +511,87 @@ function ReviewForm({ id }: { id: string }) {
   const a = useApp(),
     [scores, set] = useState([0, 0, 0, 0, 0]),
     [photos, change] = useState<string[]>([]),
-    [busy, pending] = useState(false);
+    [busy, pending] = useState(false),
+    [receipt, setReceipt] = useState<string[]>([]),
+    [coffee, setCoffee] = useState(false);
+  if (firebaseMode && a.me?.admin)
+    return (
+      <Modal title="Đánh giá Lô Cồ">
+        <p>
+          Tài khoản quản trị xét duyệt hóa đơn nên không tham gia chấm điểm.
+        </p>
+      </Modal>
+    );
+  const existing = a.mine("pendingReview").find((e) => e.ref === id);
+  if (
+    firebaseMode &&
+    (!a.me?.verified ||
+      a.entry("owner:" + id)?.body === a.uid ||
+      a.has("review", id) ||
+      existing)
+  )
+    return (
+      <Modal title="Đánh giá Lô Cồ">
+        <div className="stack">
+          {!a.me?.verified ? (
+            <>
+              <p>Hãy xác minh email trước khi gửi nhận xét.</p>
+              <button className="outline" onClick={() => a.push("user")}>
+                Tài khoản
+              </button>
+            </>
+          ) : existing ? (
+            <>
+              <p>Đang chờ đối chiếu hóa đơn. Bạn có thể rút lại và gửi lại.</p>
+              <button
+                className="outline"
+                onClick={async () => {
+                  if (await a.post("remove", existing.id)) a.back();
+                }}
+              >
+                Rút đánh giá
+              </button>
+            </>
+          ) : (
+            <p>
+              {a.has("review", id)
+                ? "Bạn đã gửi đánh giá cho quán này."
+                : "Chủ quán không được tự đánh giá."}
+            </p>
+          )}
+        </div>
+      </Modal>
+    );
   return (
     <Modal title="Viết đánh giá">
       <form
         className="stack"
         onSubmit={async (e) => {
           e.preventDefault();
+          if (firebaseMode && !receipt[0])
+            return a.toast("Hãy thêm hóa đơn đã che thông tin cá nhân.");
           if (scores.includes(0))
             return a.toast("Hãy chọn điểm cho cả 5 tiêu chí.");
           pending(true);
           if (
             await a.post(
-              "review",
+              firebaseMode ? "pendingReview" : "review",
               id,
               {
                 scores,
                 photos,
+                ...(firebaseMode
+                  ? {
+                      coffee,
+                      drink: String(
+                        new FormData(e.currentTarget).get("drink"),
+                      ).trim(),
+                      receipt: receipt[0],
+                    }
+                  : {}),
                 text: new FormData(e.currentTarget).get("text"),
               },
-              "Đã đăng đánh giá",
+              firebaseMode ? "Đã gửi để đối chiếu hóa đơn" : "Đã đăng đánh giá",
             )
           )
             a.back();
@@ -464,9 +602,25 @@ function ReviewForm({ id }: { id: string }) {
         {deviceMode && (
           <small>Đánh giá và ảnh chỉ được lưu trên thiết bị này.</small>
         )}
+        {firebaseMode && (
+          <>
+            <label>
+              Món đã gọi
+              <input name="drink" required maxLength={90} />
+            </label>
+            <label className="inline">
+              <input
+                type="checkbox"
+                checked={coffee}
+                onChange={(e) => setCoffee(e.target.checked)}
+              />{" "}
+              Tôi đã uống cà phê tại đây
+            </label>
+          </>
+        )}
         {criteria.map((c, i) => (
           <div className="between rate" key={c}>
-            {c}
+            {i === 0 && coffee ? "Vị cà phê" : c}
             <span className="line">
               {[1, 2, 3, 4, 5].map((n) => (
                 <button
@@ -489,11 +643,34 @@ function ReviewForm({ id }: { id: string }) {
           name="text"
           placeholder="Bạn đã gọi món gì? Điều gì khiến bạn nhớ đến quán?"
           required
+          minLength={firebaseMode ? 15 : 1}
           maxLength={2500}
         />
-        <Photos urls={photos} change={change} />
+        {firebaseMode && (
+          <small>
+            Ảnh công khai của món hoặc quán (tùy chọn). Không đăng hóa đơn ở
+            đây.
+          </small>
+        )}
+        <Photos urls={photos} change={change} max={firebaseMode ? 3 : 5} />
+        {firebaseMode && (
+          <div className="note stack">
+            <b>Hóa đơn riêng tư</b>
+            <small>
+              Giữ tên quán, ngày, mã đơn và món. Che tên, số điện thoại, QR và
+              thông tin thanh toán. Chỉ bạn và quản trị viên xem được. Ảnh bị
+              xóa khi xử lý xong, mã băm ảnh đã duyệt được giữ để phát hiện
+              trùng.
+            </small>
+            <Photos urls={receipt} change={setReceipt} max={1} />
+          </div>
+        )}
         <button className="solid" disabled={busy}>
-          {deviceMode ? "Lưu đánh giá" : "Đăng đánh giá"}
+          {firebaseMode
+            ? "Gửi để xác minh"
+            : deviceMode
+              ? "Lưu đánh giá"
+              : "Đăng đánh giá"}
         </button>
       </form>
     </Modal>
@@ -510,7 +687,10 @@ function Feed({ person, mine = false }: { person?: string; mine?: boolean }) {
         !a.entry("hidden:" + e.id) &&
         a.find(e.ref)) ||
         (["collection", "tour"].includes(e.kind) && e.body.shared) ||
-        (mine && ["claim", "submission"].includes(e.kind))),
+        (mine &&
+          ["claim", "submission", "correction", "pendingReview"].includes(
+            e.kind,
+          ))),
   );
   const people = a.of("profile").filter((e) => e.author !== a.uid && !person);
   return (
@@ -587,7 +767,12 @@ function Feed({ person, mine = false }: { person?: string; mine?: boolean }) {
                   Đã chia sẻ {e.kind === "tour" ? "hành trình" : "bộ sưu tập"}{" "}
                   {e.body.title}
                 </button>
-              ) : e.kind === "submission" || e.kind === "claim" ? (
+              ) : [
+                  "submission",
+                  "claim",
+                  "correction",
+                  "pendingReview",
+                ].includes(e.kind) ? (
                 <p>Chờ xác minh · {e.body.name || a.find(e.ref)?.name}</p>
               ) : (
                 <button className="tile" onClick={() => a.details(e.ref)}>
@@ -686,16 +871,29 @@ export function Panels({ onMap }: { onMap: (id: string) => void }) {
         </form>
       </Modal>
     );
-  if (["report", "response", "claim"].includes(key)) {
+  if (["report", "response", "claim", "correction"].includes(key)) {
+    if (key === "claim" && firebaseMode && !a.me?.verified)
+      return (
+        <Modal title="Xác minh chủ quán">
+          <button onClick={() => a.push("user")}>
+            Xác minh email trong Tài khoản trước khi gửi yêu cầu.
+          </button>
+        </Modal>
+      );
     const [title, help] =
-      key === "report"
-        ? ["Báo cáo đánh giá", "Nội dung nào không phù hợp?"]
-        : key === "response"
-          ? ["Phản hồi của chủ quán", "Viết phản hồi công khai"]
-          : [
-              "Xác minh chủ quán",
-              "Cho biết vai trò, cách liên hệ và đường dẫn công khai chứng minh quyền quản lý quán. Chỉ quản trị viên và bạn xem được nội dung này.",
-            ];
+      key === "correction"
+        ? [
+            "Góp ý cho " + a.find(id)?.name,
+            "Mô tả thay đổi và nguồn đối chiếu. Chỉ bạn và quản trị viên xem được.",
+          ]
+        : key === "report"
+          ? ["Báo cáo đánh giá", "Nội dung nào không phù hợp?"]
+          : key === "response"
+            ? ["Phản hồi của chủ quán", "Viết phản hồi công khai"]
+            : [
+                "Xác minh chủ quán",
+                "Cho biết vai trò, cách liên hệ và đường dẫn công khai chứng minh quyền quản lý quán. Chỉ quản trị viên và bạn xem được nội dung này.",
+              ];
     return (
       <Modal title={title}>
         <form
@@ -716,7 +914,13 @@ export function Panels({ onMap }: { onMap: (id: string) => void }) {
           <p>{help}</p>
           <textarea
             name="text"
-            maxLength={key === "report" ? 500 : key === "claim" ? 800 : 1300}
+            maxLength={
+              key === "report"
+                ? 500
+                : ["claim", "correction"].includes(key)
+                  ? 800
+                  : 1300
+            }
             required
             defaultValue={
               key === "response" ? a.entry("response:" + id)?.body : ""

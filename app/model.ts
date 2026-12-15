@@ -18,11 +18,25 @@ export type Cafe = Coords & {
   links: string[];
   source: string;
   verifiedRating: boolean;
+  referenceRating?: number;
+  referenceCount?: number;
+  taste?: number;
+  tasteCount?: number;
+  menu?: string;
+  promotion?: string;
+  promoUntil?: string;
   photos?: string[];
   featured?: boolean;
   created?: number;
 };
-export type Review = { scores: number[]; text: string; photos: string[] };
+export type Review = {
+  approved?: boolean;
+  coffee?: boolean;
+  drink?: string;
+  scores: number[];
+  text: string;
+  photos: string[];
+};
 export type Group = {
   title: string;
   ids: string[];
@@ -108,4 +122,29 @@ export function google(cafes: Cafe[]) {
   if (cafes.length > 1)
     q.set("waypoints", cafes.slice(0, -1).map(target).join("|"));
   return "https://www.google.com/maps/dir/?" + q;
+}
+
+export function localScore(rows: Entry<Review>[], owner?: string) {
+  const unique = new Map<string, Review>();
+  for (const row of [...rows].sort((a, b) => b.created - a.created)) {
+    const b = row.body;
+    if (
+      !row.author ||
+      row.author === owner ||
+      !b.approved ||
+      unique.has(row.author) ||
+      b.scores.length !== 5 ||
+      !b.scores.every((x) => Number.isInteger(x) && x >= 1 && x <= 5)
+    )
+      continue;
+    unique.set(row.author, b);
+  }
+  const all = [...unique.values()],
+    coffee = all.filter((b) => b.coffee);
+  return {
+    rating: all.length ? mean(all.map((b) => mean(b.scores))) : 0,
+    count: all.length,
+    taste: coffee.length ? mean(coffee.map((b) => b.scores[0])) : 0,
+    tasteCount: coffee.length,
+  };
 }

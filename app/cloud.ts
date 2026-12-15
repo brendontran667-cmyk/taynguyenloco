@@ -21,6 +21,7 @@ import {
   setDoc,
   serverTimestamp,
   writeBatch,
+  runTransaction,
   onSnapshot,
   query,
   where,
@@ -118,13 +119,28 @@ const cafe = z.object({
   photos,
   tags: strings,
   drinks: strings,
+  menu: z.string().max(2000).optional(),
+  promotion: z.string().max(400).optional(),
+  promoUntil: z.string().optional(),
 });
 const schemas: Record<string, z.ZodType> = {
   submission: cafe,
   cafe,
   tour: group,
   collection: group,
+  correction: z.string().max(800),
+  pendingReview: z.object({
+    receipt: z.string().regex(/^data:image\/jpeg;base64,/),
+    coffee: z.boolean(),
+    drink: z.string().max(90),
+    text: z.string().max(2500),
+    photos,
+    scores: z.array(z.number().int().min(1).max(5)).length(5),
+  }),
   review: z.object({
+    approved: z.boolean().optional(),
+    coffee: z.boolean().optional(),
+    drink: z.string().optional(),
     text: z.string(),
     photos,
     scores: z.array(z.number().min(1).max(5)).length(5),
@@ -284,7 +300,9 @@ export async function write(
     batch = writeBatch(db),
     item = entries.find((e) => e.id === ref);
   const path = (kind: string, b: any) =>
-    ["report", "claim", "submission"].includes(kind)
+    ["report", "claim", "submission", "correction", "pendingReview"].includes(
+      kind,
+    )
       ? "queue"
       : ["favorite", "visited"].includes(kind) ||
           (["tour", "collection"].includes(kind) && !b.shared)
@@ -314,11 +332,12 @@ export async function write(
       if (item && body.shared !== item.body.shared) remove(item);
       put(op, "", body, ref || op + ":" + uid + ":" + crypto.randomUUID());
       break;
+    case "correction":
+    case "pendingReview":
     case "claim":
     case "report":
       put(op, ref, body, unique);
       break;
-    case "review":
     case "submission":
       put(op, ref, body, op + ":" + crypto.randomUUID());
       break;
@@ -333,7 +352,79 @@ export async function write(
     case "remove":
       remove(item!);
       break;
+    case "places":
+      if (body) put("places", ref, body);
+      else batch.delete(doc(db, "public", "places:" + ref));
+      break;
     case "decide":
+      if (item?.kind === "pendingReview") {
+        const input = doc(db, "queue", item.id);
+        const output = doc(
+          db,
+          "public",
+          "review:" + item.author + ":" + item.ref,
+        );
+        const hash = Array.from(
+          new Uint8Array(
+            await crypto.subtle.digest(
+              "SHA-256",
+              new TextEncoder().encode(item.body.receipt),
+            ),
+          ),
+          (x) => x.toString(16).padStart(2, "0"),
+        ).join("");
+        const receipt = doc(db, "receipts", hash);
+        const order = body
+          ? String(body.order)
+              .toUpperCase()
+              .replace(/[^A-Z0-9]/g, "")
+          : "";
+        if (body && (!order || !body.date)) throw Error("stale");
+        const key = Array.from(
+          new Uint8Array(
+            await crypto.subtle.digest(
+              "SHA-256",
+              new TextEncoder().encode(
+                JSON.stringify([item.ref, body.date, order]),
+              ),
+            ),
+          ),
+          (x) => x.toString(16).padStart(2, "0"),
+        ).join("");
+        const invoice = doc(db, "receipts", key);
+        await runTransaction(db, async (tx) => {
+          const snapshot = await tx.get(input),
+            d = snapshot.data();
+          if (!d || d.created.toMillis() !== item.created) throw Error("stale");
+          if (body) {
+            const owner = await tx.get(doc(db, "public", "owner:" + item.ref));
+            if (
+              owner.data()?.body === item.author ||
+              (await tx.get(doc(db, "public", "block:" + item.author))).exists()
+            )
+              throw Error("stale");
+            if (
+              (await tx.get(invoice)).exists() ||
+              (await tx.get(receipt)).exists() ||
+              (await tx.get(output)).exists()
+            )
+              throw Error("duplicate");
+            const { drink, coffee, text, scores, photos } =
+              schemas.pendingReview.parse(d.body) as Entry["body"];
+            tx.set(receipt, { created: serverTimestamp() });
+            tx.set(invoice, { created: serverTimestamp() });
+            tx.set(output, {
+              author: d.author,
+              ref: d.ref,
+              kind: "review",
+              created: serverTimestamp(),
+              body: { drink, coffee, text, scores, photos, approved: true },
+            });
+          }
+          tx.delete(input);
+        });
+        return;
+      }
       if (body && item?.kind === "submission") put("cafe", ref, item.body);
       if (body && item?.kind === "claim") put("owner", item.ref, item.author);
       remove(item!);
