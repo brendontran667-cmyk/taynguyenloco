@@ -113,11 +113,14 @@ export const target = (c: Cafe) =>
   c.approx
     ? [c.name, c.address, "Buôn Ma Thuột"].join(", ")
     : c.lat + "," + c.lng;
-export function google(cafes: Cafe[]) {
+export function google(
+  cafes: Cafe[],
+  mode: "driving" | "walking" | "bicycling" = "driving",
+) {
   const q = new URLSearchParams({
     api: "1",
     destination: target(cafes[cafes.length - 1]),
-    travelmode: "driving",
+    travelmode: mode,
   });
   if (cafes.length > 1)
     q.set("waypoints", cafes.slice(0, -1).map(target).join("|"));

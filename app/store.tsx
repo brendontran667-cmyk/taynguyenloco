@@ -626,6 +626,16 @@ export function Photos({
       {urls.map((u, i) => (
         <div key={u}>
           <img src={u} alt="Ảnh quán" />
+          {urls.length > 1 && i > 0 && (
+            <button
+              type="button"
+              className="photoMove"
+              title="Đặt làm ảnh đại diện"
+              onClick={() => change([u, ...urls.filter((_, j) => j !== i)])}
+            >
+              Ảnh chính
+            </button>
+          )}
           <button
             type="button"
             title="Bỏ ảnh"

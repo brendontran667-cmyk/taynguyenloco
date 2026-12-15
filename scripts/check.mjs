@@ -32,6 +32,20 @@ assert.equal(new Set(places.map((c) => c.id)).size, places.length);
 assert.equal(normalize("Đắk Lắk"), "daklak");
 assert(isOpen(places[0], Date.parse("2026-12-15T01:00:00Z")));
 assert(!isOpen(places[0], Date.parse("2026-12-15T17:30:00Z")));
+const flush = places.find((c) => c.id === "bmt-31946");
+assert.equal(flush.open, "07:00");
+assert(isOpen(flush, Date.parse("2026-12-15T02:00:00Z")));
+assert(!isOpen(flush, Date.parse("2026-12-15T16:00:00Z")));
+const moak = places.find((c) => c.id === "bmt-27883");
+assert(isOpen(moak, Date.parse("2026-12-15T16:00:00Z")));
+assert.equal(
+  new URL(google([flush], "walking")).searchParams.get("travelmode"),
+  "walking",
+);
+assert.equal(
+  new URL(google([flush], "bicycling")).searchParams.get("travelmode"),
+  "bicycling",
+);
 for (const c of places) {
   const group = photographs[c.id];
   if (group.urls[0].endsWith("illustration.svg")) {

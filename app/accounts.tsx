@@ -1,7 +1,13 @@
 import { Taste } from "./taste";
 import { useDesign } from "./design";
 import { useState } from "react";
-import { login, googleLogin, verify, refreshVerification } from "./cloud";
+import {
+  login,
+  googleLogin,
+  facebookLogin,
+  verify,
+  refreshVerification,
+} from "./cloud";
 import { useApp, Modal, Stars } from "./store";
 export function GoogleButton() {
   const a = useApp(),
@@ -37,6 +43,45 @@ export function GoogleButton() {
       }}
     >
       {busy ? "Đang kết nối…" : "Tiếp tục với Google"}
+    </button>
+  );
+}
+export function FacebookButton() {
+  const a = useApp();
+  const [busy, setBusy] = useState(false);
+  return (
+    <button
+      type="button"
+      className="outline"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          await facebookLogin();
+          if (a.panel?.key === "admin" || location.hash === "#admin") {
+            location.hash = "admin";
+            location.reload();
+          } else {
+            a.reset();
+            a.toast("Đã đăng nhập Facebook.");
+          }
+        } catch (error) {
+          const code = (error as { code?: string }).code;
+          a.toast(
+            code === "auth/operation-not-allowed"
+              ? "Đăng nhập Facebook chưa được quản trị viên kích hoạt."
+              : code === "auth/account-exists-with-different-credential"
+                ? "Email đã dùng phương thức khác. Hãy đăng nhập bằng phương thức ban đầu."
+                : code === "auth/popup-closed-by-user"
+                  ? "Bạn đã đóng cửa sổ Facebook."
+                  : "Chưa đăng nhập được bằng Facebook.",
+          );
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {busy ? "Đang kết nối…" : "Tiếp tục với Facebook"}
     </button>
   );
 }
@@ -149,7 +194,12 @@ export function Login() {
           }
         }}
       >
-        {mode !== "reset" && <GoogleButton />}
+        {mode !== "reset" && (
+          <>
+            <GoogleButton />
+            <FacebookButton />
+          </>
+        )}
         {mode === "register" && (
           <label>
             Tên hiển thị

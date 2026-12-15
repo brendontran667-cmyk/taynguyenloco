@@ -1,6 +1,6 @@
 # Tây Nguyên Lô Cồ
 
-Bản đồ cà phê Buôn Ma Thuột. Danh bạ ban đầu có 72 địa điểm và 52 ảnh, trong đó 52 địa điểm chưa có ảnh thật và dùng hình minh họa. Ứng dụng dùng React, TypeScript và bản đồ vector vẽ bằng Canvas.
+Bản đồ cà phê Buôn Ma Thuột. Danh bạ có 84 địa điểm. Các quán chưa có ảnh thật sử dụng hình minh họa. Ứng dụng dùng React, TypeScript và bản đồ vector vẽ bằng Canvas.
 
 ## GitHub Pages
 
@@ -47,7 +47,7 @@ Chỉ chạy migration một lần trên mỗi cơ sở dữ liệu mới. Bản
 - Ảnh và đường dẫn xuất xứ được ghép theo thứ tự tại [app/photographs.ts](app/photographs.ts). Bản quyền thuộc tác giả tương ứng. Quyền tái sử dụng thương mại chưa được xác minh.
 - Logo, bảng màu theo tài liệu nhận diện của dự án. Phông chữ tiêu đề Barlow Condensed được phân phối theo [SIL Open Font License](public/Display-LICENSE.txt).
 - Dữ liệu bản đồ [OpenFreeMap](https://openfreemap.org/) / [OpenMapTiles](https://openmaptiles.org/) / [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Phần cơ sở dữ liệu địa lý dẫn xuất [map.json](public/map.json) được cung cấp theo [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Tọa độ vector dùng hệ Web Mercator ở mức 14, gốc ô 13109,7610, mỗi ô 4096 đơn vị.
-- Trình lập hành trình tính đường gần nhất trên mạng đường được đơn giản hóa, không xét đường một chiều, đường cấm hay tình hình giao thông. Thời lượng dựa trên tốc độ 20 km/h. Dùng nút chỉ đường để mở Google Maps.
+- Trình lập hành trình tính đường gần nhất trên mạng đường được đơn giản hóa, không xét đường một chiều, đường cấm hay tình hình giao thông. Thời lượng ước tính theo phương tiện đã chọn. Dùng nút chỉ đường hoặc mở từng chặng trên Google Maps để xem điều kiện thực tế. Bản đồ nội bộ chưa có dữ liệu giao thông trực tiếp và chưa xét đường một chiều, đường cấm.
 
 
 ## Vận hành danh bạ trên Firebase
@@ -57,3 +57,11 @@ Chỉ chạy migration một lần trên mỗi cơ sở dữ liệu mới. Bản
 Mỗi tài khoản đã xác minh có một đánh giá đang chờ hoặc đã đăng cho mỗi quán. Quản trị viên và chủ quán của địa điểm không tham gia chấm điểm. Khách chỉ đính kèm hóa đơn đã che dữ liệu riêng tư trong mục riêng. Quản trị → Đánh giá yêu cầu đối chiếu ngày, mã đơn, quán, món, kiểm tra ảnh công khai, loại bỏ hóa đơn mờ hoặc trùng. Khi duyệt, giao dịch Firestore giữ mã băm SHA-256 của ảnh và bộ quán/ngày/mã đơn trong receipts, xóa yêu cầu và chỉ đăng nội dung công khai. Khi từ chối hay rút yêu cầu, ảnh hóa đơn bị xóa. Đánh giá bị ẩn và tài khoản bị khóa không được tính điểm. Chỉ điểm tiêu chí đầu tiên của lượt có uống cà phê được tính vào thanh vị. Quy trình thủ công không xác nhận được mọi trường hợp giả mạo hay nhiều tài khoản.
 
 Quản trị → Google Places hỗ trợ tra cứu thủ công theo tên trong khung địa lý của thành phố. Cần bật thanh toán, Maps JavaScript API và Places API (New), đặt hạn mức và dùng khóa trình duyệt riêng giới hạn hai API và tên miền GitHub Pages. Nhập khóa ở trang quản trị, đối chiếu tên và địa chỉ trước khi liên kết. Chỉ Place ID được lưu để mở Google Maps, không chép nội dung Google lên bản đồ OSM. Không đưa khóa riêng của máy chủ vào trình duyệt. Tham khảo [Google Maps Platform](https://developers.google.com/maps/documentation/javascript/usage-and-billing).
+
+## Quản trị và đăng nhập Facebook
+
+- Quản trị → Tổng quan hiển thị biểu đồ lượt xem và tìm kiếm theo ngày, chọn 7, 30 hoặc 90 ngày. Truy vấn giới hạn 5.000 sự kiện gần nhất. Các số tổng hợp cũ dùng 1.000 sự kiện gần nhất.
+- Quản trị → Quán → Ảnh và Quán của tôi → Quản lý ảnh cho phép sắp xếp, chọn ảnh đại diện, xóa khỏi bộ ảnh và thêm ảnh. Ảnh tải lên hiện được nén và lưu trong tài liệu Firestore, giới hạn kích thước tài liệu vẫn áp dụng.
+- Nút Facebook đã tích hợp với Firebase Authentication. Để sử dụng, quản trị viên cần tạo ứng dụng tại Meta for Developers, thêm OAuth redirect URI `https://taynguyenloco-bmt-667.firebaseapp.com/__/auth/handler`, rồi nhập App ID và App Secret trong Firebase Console → Authentication → Sign-in method → Facebook. Chỉ nhập App Secret trong bảng điều khiển, tránh lưu vào mã nguồn. Kiểm tra chế độ và quyền của ứng dụng Meta trước khi mở cho công chúng. Xem [hướng dẫn Firebase](https://firebase.google.com/docs/auth/web/facebook-login).
+- Firebase Storage yêu cầu gói Blaze theo [thông báo của Firebase](https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024). Dự án hiện dùng Firestore cho ảnh. Việc bật thanh toán và chuyển ảnh sang bucket cần được cấu hình riêng.
+- Giờ mở cửa của 10 quán bổ sung được đối chiếu từ trang nguồn tại từng địa điểm trên ToiDiDau. Hai quán có lịch nhiều khung giờ vẫn để chưa rõ giờ vì mô hình hiện chỉ hỗ trợ một khung giờ mỗi ngày.

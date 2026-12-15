@@ -1,4 +1,5 @@
 "use client";
+import { Analytics } from "./analytics";
 import { PlacesSearch } from "./places-search";
 import { useState } from "react";
 import { useApp, Modal, Photos } from "./store";
@@ -205,6 +206,84 @@ function CafeForm({ id, submit }: { id: string; submit: boolean }) {
     </Modal>
   );
 }
+function GalleryManager({ id }: { id: string }) {
+  const a = useApp(),
+    cafe = a.find(id);
+  const [photos, setPhotos] = useState(cafe?.photos || []);
+  const [busy, setBusy] = useState(false);
+  const allowed = a.me?.admin || a.entry("owner:" + id)?.body === a.uid;
+  if (!cafe || !allowed)
+    return (
+      <Modal title="Quản lý ảnh">
+        <p>Bạn không có quyền quản lý ảnh quán này.</p>
+      </Modal>
+    );
+  function move(from: number, to: number) {
+    const next = [...photos];
+    [next[from], next[to]] = [next[to], next[from]];
+    setPhotos(next);
+  }
+  return (
+    <Modal title={"Ảnh · " + cafe.name}>
+      <div className="stack">
+        <p>
+          Ảnh đầu tiên hiển thị trên bản đồ và thẻ quán. Chỉ dùng ảnh có quyền
+          chia sẻ.
+        </p>
+        <div className="galleryManager">
+          {photos.map((url, i) => (
+            <div key={url}>
+              <img src={url} alt={"Ảnh quán " + (i + 1)} />
+              <div className="line wrap">
+                <button
+                  type="button"
+                  disabled={!i}
+                  onClick={() => move(i, i - 1)}
+                >
+                  Lên
+                </button>
+                <button
+                  type="button"
+                  disabled={i === photos.length - 1}
+                  onClick={() => move(i, i + 1)}
+                >
+                  Xuống
+                </button>
+                <button
+                  type="button"
+                  className="danger"
+                  onClick={() => setPhotos(photos.filter((_, j) => i !== j))}
+                >
+                  Bỏ
+                </button>
+              </div>
+              <small>{i === 0 ? "Ảnh đại diện" : "Ảnh " + (i + 1)}</small>
+            </div>
+          ))}
+        </div>
+        <Photos
+          urls={[]}
+          change={(added) =>
+            setPhotos((old) => [...old, ...added].slice(0, 15))
+          }
+          max={Math.max(0, 15 - photos.length)}
+        />
+        <button
+          className="solid"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            if (await a.post("cafe", id, { ...cafe, photos }, "Đã lưu bộ ảnh"))
+              a.back();
+            setBusy(false);
+          }}
+        >
+          Lưu bộ ảnh
+        </button>
+      </div>
+    </Modal>
+  );
+}
 function Admin() {
   const a = useApp(),
     [section, choose] = useState("Tổng quan"),
@@ -257,11 +336,7 @@ function Admin() {
         {section === "Giao diện" && <Customize />}
         {section === "Tổng quan" && (
           <>
-            {firebaseMode && (
-              <small>
-                Lượt xem và tìm kiếm tính trên 1.000 hoạt động gần nhất.
-              </small>
-            )}
+            {firebaseMode && <Analytics />}
             <div className="grid">
               {[
                 [a.cafes.length, "Quán"],
@@ -323,6 +398,12 @@ function Admin() {
                     onClick={() => a.push("edit", c.id)}
                   >
                     <SquarePen />
+                  </button>
+                  <button
+                    title="Quản lý ảnh"
+                    onClick={() => a.push("gallery", c.id)}
+                  >
+                    <span>Ảnh</span>
                   </button>
                   <button
                     title="Xóa"
@@ -594,6 +675,7 @@ export function Management() {
   const a = useApp(),
     { key, id = "" } = a.panel!;
   if (key === "admin" && a.me?.admin) return <Admin />;
+  if (key === "gallery") return <GalleryManager id={id} />;
   if (key === "edit" || key === "submit")
     return <CafeForm id={id} submit={key === "submit"} />;
   if (key === "owner")
@@ -621,6 +703,12 @@ export function Management() {
                 >
                   <SquarePen />
                   Cập nhật quán
+                </button>
+                <button
+                  className="outline"
+                  onClick={() => a.push("gallery", e.ref)}
+                >
+                  Quản lý ảnh
                 </button>
                 <button onClick={() => a.details(e.ref)}>
                   Xem và trả lời đánh giá

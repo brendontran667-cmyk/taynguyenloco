@@ -26,9 +26,13 @@ export function Journeys({
   trip?: G;
   legs: { km: number; direct: boolean }[];
 }) {
+  const [mode, setMode] = useState<"driving" | "walking" | "bicycling">(
+    "driving",
+  );
+  const speed = { driving: 20, walking: 4, bicycling: 12 }[mode];
   const a = useApp(),
     km = legs.reduce((s, l) => s + l.km, 0),
-    mins = (n: number) => Math.max(1, Math.ceil(n * 3));
+    mins = (n: number) => Math.max(1, Math.ceil((n * 60) / speed));
   const tile = (t: G) => (
     <button
       key={t.id}
@@ -87,10 +91,21 @@ export function Journeys({
         </button>
       </div>
       <h2>{trip.body.title}</h2>
+      <label>
+        Phương tiện
+        <select
+          value={mode}
+          onChange={(e) => setMode(e.target.value as typeof mode)}
+        >
+          <option value="driving">Xe cơ giới</option>
+          <option value="walking">Đi bộ</option>
+          <option value="bicycling">Xe đạp</option>
+        </select>
+      </label>
       <div className="line muted">
         <Route size={18} />
         {cafes.length} điểm · {distance(km)} ·{" "}
-        {legs.reduce((s, l) => s + mins(l.km), 0)} phút đi xe
+        {legs.reduce((s, l) => s + mins(l.km), 0)} phút dự kiến
       </div>
       {cafes.map((c, i) => (
         <div key={c.id}>
@@ -118,7 +133,7 @@ export function Journeys({
             className="solid"
             target="_blank"
             rel="noreferrer"
-            href={google(cafes)}
+            href={google(cafes, mode)}
           >
             <MapPinned />
             Chỉ đường
@@ -136,9 +151,25 @@ export function Journeys({
           </button>
         </div>
       )}
+      {cafes.length > 1 && (
+        <details>
+          <summary>Chỉ đường từng chặng</summary>
+          {cafes.slice(1).map((c, i) => (
+            <a
+              className="chip"
+              key={c.id}
+              target="_blank"
+              rel="noreferrer"
+              href={google([cafes[i], c], mode)}
+            >
+              {cafes[i].name} → {c.name}
+            </a>
+          ))}
+        </details>
+      )}
       <small>
-        Ước tính giữa các quán với tốc độ 20 km/h, chưa tính giao thông hay
-        đường một chiều. Kiểm tra lộ trình trên Google Maps trước khi đi.
+        Ước tính với tốc độ {speed} km/h. Kiểm tra giao thông và đường một chiều
+        trên Google Maps trước khi đi.
       </small>
     </div>
   );

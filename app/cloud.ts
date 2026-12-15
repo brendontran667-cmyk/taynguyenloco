@@ -2,6 +2,7 @@ import { initializeApp } from "firebase/app";
 import {
   getAuth,
   GoogleAuthProvider,
+  FacebookAuthProvider,
   signInWithPopup,
   reload,
   getIdToken,
@@ -18,6 +19,8 @@ import {
   collection,
   doc,
   getDoc,
+  getDocs,
+  Timestamp,
   setDoc,
   serverTimestamp,
   writeBatch,
@@ -49,10 +52,7 @@ export async function refreshVerification() {
   await getIdToken(user, true);
   return true;
 }
-export async function googleLogin() {
-  const provider = new GoogleAuthProvider();
-  provider.setCustomParameters({ prompt: "select_account" });
-  const { user } = await signInWithPopup(auth, provider);
+async function ensureProfile(user: NonNullable<typeof auth.currentUser>) {
   await reload(user);
   await getIdToken(user, true);
   const profile = doc(db, "public", "profile:" + user.uid);
@@ -67,6 +67,38 @@ export async function googleLogin() {
       },
       created: serverTimestamp(),
     });
+}
+export async function googleLogin() {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  const { user } = await signInWithPopup(auth, provider);
+  await ensureProfile(user);
+}
+export async function facebookLogin() {
+  const { user } = await signInWithPopup(auth, new FacebookAuthProvider());
+  await ensureProfile(user);
+}
+export async function analytics(days: number) {
+  const start = new Date(Date.now() + 7 * 3600000);
+  start.setUTCHours(0, 0, 0, 0);
+  const since = start.getTime() - 7 * 3600000 - (days - 1) * 86400000;
+  const result = await getDocs(
+    query(
+      collection(db, "metrics"),
+      where("created", ">=", Timestamp.fromMillis(since)),
+      orderBy("created", "desc"),
+      limit(5000),
+    ),
+  );
+  return {
+    rows: result.docs
+      .map((d) => ({
+        key: String(d.data().key),
+        created: d.data().created?.toMillis() as number,
+      }))
+      .filter((d) => d.created),
+    limited: result.size === 5000,
+  };
 }
 export async function login(
   email: string,
