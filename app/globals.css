@@ -650,7 +650,7 @@ select {
 .map {
   flex: 1;
   position: relative;
-  background: #eeeae0;
+  background: var(--land, #f1ebdf);
   overflow: hidden;
   isolation: isolate;
 }
@@ -755,7 +755,7 @@ canvas:active {
   text-decoration: underline;
 }
 .marker {
-  --ink: var(--pin, #354f3b);
+  --ink: var(--pin, #354936);
   position: absolute;
   transform: translate(-50%, -100%);
   display: block;
@@ -774,7 +774,7 @@ canvas:active {
   width: 42px;
   height: 42px;
   border-radius: 50% 50% 50% 10px;
-  border: 2.5px solid white;
+  border: 2.5px solid #f2fafb;
   overflow: hidden;
   position: absolute;
   top: 0;
@@ -813,7 +813,7 @@ canvas:active {
   transform: translateX(-50%);
   font-weight: 700;
   font-size: 13px;
-  color: #253e31;
+  color: var(--green);
   white-space: nowrap;
   paint-order: stroke fill;
   -webkit-text-stroke: 3.5px #fffef8;
@@ -887,8 +887,8 @@ canvas:active {
   width: 19px;
   height: 19px;
   border: 3px solid white;
-  background: var(--dot, #2781e7);
-  box-shadow: 0 0 0 14px #3869df25;
+  background: var(--dot, #663e2a);
+  box-shadow: 0 0 0 14px color-mix(in srgb, var(--dot, #663e2a) 18%, transparent);
   border-radius: 50%;
   pointer-events: none;
 }

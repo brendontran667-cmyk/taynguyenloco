@@ -64,21 +64,21 @@ const width: Record<string, number> = {
   path: 1.4,
   track: 1.5,
 };
-const green = "#acd3a2",
-  blue = "#93d7da";
+const green = "#bcc9ae",
+  blue = "#a9c8c1";
 const land: Record<string, string> = {
   park: green,
-  pitch: "#c8e3b5",
-  stadium: "#bddcad",
+  pitch: "#c7cfb9",
+  stadium: "#b8c6aa",
   grass: green,
-  wood: "#afcea0",
-  cemetery: "#cfe1c1",
-  farmland: "#d8e6c4",
+  wood: "#a3b59b",
+  cemetery: "#cdd3c1",
+  farmland: "#d8dcc8",
   residential: "#eee9df",
-  hospital: "#f6dfd9",
+  hospital: "#ead6cd",
   college: "#e8decb",
   school: "#e7dfce",
-  university: "#e5e7cb",
+  university: "#dddfcf",
   military: "#e4e5d5",
   commercial: "#e8e1d8",
   retail: "#eae1d1",
@@ -207,7 +207,7 @@ export function draw(
       const a = i * 7.2,
         r = Math.sqrt(i) * 19;
       ctx.beginPath();
-      ctx.fillStyle = ["#bedcaf", "#b2d5a5", "#cae2b7"][i % 3];
+      ctx.fillStyle = ["#afc0a3", "#a3b69b", "#c1cbb4"][i % 3];
       ctx.arc(
         cx + r * Math.cos(a),
         cy + r * Math.sin(a) * 0.76,
@@ -237,10 +237,10 @@ export function draw(
         (size * scale + (border ? (size >= 5 ? 1.9 : 0.85) : 0)) / s;
       ctx.strokeStyle = border
         ? size > 6
-          ? "#e4c889"
+          ? "#b99d83"
           : size >= 5
-            ? "#dcd6c8"
-            : "#e1ded3"
+            ? "#d5c7b7"
+            : "#d9cdbd"
         : size > 6
           ? theme.major
           : theme.road;
@@ -295,7 +295,7 @@ export function draw(
     ctx.fillStyle = color;
     ctx.fillText(name, 0, 0);
     if (type === "park") {
-      ctx.fillStyle = "#69a16a";
+      ctx.fillStyle = "#65745c";
       ctx.beginPath();
       ctx.arc(0, -18, 8, 0, 7);
       ctx.fill();
@@ -321,18 +321,18 @@ export function draw(
       0,
       city ? 24 : t === "water" ? 14 : 12,
       city
-        ? "#6a655d"
+        ? theme.brown
         : t === "park"
-          ? "#50835a"
+          ? theme.green
           : t === "water"
-            ? "#408f9b"
-            : "#88796b",
+            ? "#40655b"
+            : "#746656",
       city,
       t,
     );
     if (!ok && city)
       for (const yy of [29, -29, 48, -48, 68, -68])
-        if (label(name, pt[0], pt[1] + yy, 0, 24, "#6a655d", true, t)) break;
+        if (label(name, pt[0], pt[1] + yy, 0, 24, theme.brown, true, t)) break;
   }
   const drawn = new Set<string>();
   for (const { name, xy, c } of names.reverse()) {
@@ -357,7 +357,7 @@ export function draw(
           (fraction * length - lengths[i - 1]) / (lengths[i] - lengths[i - 1]);
       const angle = Math.atan(dy / (dx || 0.001));
       const pt = screen(view, w, h, [xy[j] + u * dx, xy[j + 1] + u * dy]);
-      if (label(name, ...pt, angle, size, major ? "#806f56" : theme.street)) {
+      if (label(name, ...pt, angle, size, major ? theme.brown : theme.street)) {
         drawn.add(name);
         break;
       }
