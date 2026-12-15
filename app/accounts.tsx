@@ -1,7 +1,96 @@
 import { useDesign } from "./design";
 import { useState } from "react";
-import { login } from "./cloud";
+import { login, googleLogin, verify, refreshVerification } from "./cloud";
 import { useApp, Modal, Stars } from "./store";
+export function GoogleButton() {
+  const a = useApp(),
+    [busy, set] = useState(false);
+  return (
+    <button
+      type="button"
+      className="outline"
+      disabled={busy}
+      onClick={async () => {
+        set(true);
+        try {
+          await googleLogin();
+          if (a.panel?.key === "admin" || location.hash === "#admin") {
+            location.hash = "admin";
+            location.reload();
+          } else {
+            a.reset();
+            a.toast("Đã đăng nhập bằng Google.");
+          }
+        } catch (err) {
+          const code = (err as { code: string }).code;
+          a.toast(
+            code === "auth/popup-blocked"
+              ? "Hãy cho phép cửa sổ bật lên rồi thử lại."
+              : code === "auth/popup-closed-by-user"
+                ? "Bạn đã đóng cửa sổ Google."
+                : "Chưa đăng nhập được bằng Google. Hãy thử lại trong Chrome hoặc Safari.",
+          );
+        } finally {
+          set(false);
+        }
+      }}
+    >
+      {busy ? "Đang kết nối…" : "Tiếp tục với Google"}
+    </button>
+  );
+}
+export function Verification() {
+  const a = useApp(),
+    [busy, set] = useState(false),
+    [message, show] = useState("");
+  async function update(send: boolean) {
+    set(true);
+    try {
+      if (await refreshVerification()) {
+        location.reload();
+        return;
+      }
+      if (!send) {
+        show(
+          "Email vẫn chưa được xác minh. Hãy mở liên kết trong thư mới nhất hoặc tiếp tục với Google.",
+        );
+        return;
+      }
+      await verify();
+      show(
+        "Đã gửi thư mới. Hãy mở liên kết trong thư mới nhất, sau đó quay lại đây và chọn Kiểm tra xác minh.",
+      );
+    } catch (err) {
+      show(
+        (err as { code: string }).code === "auth/too-many-requests"
+          ? "Firebase đang giới hạn số lần gửi. Hãy thử lại sau hoặc dùng Google."
+          : "Không thể kết nối. Hãy đăng nhập lại rồi thử tiếp.",
+      );
+    } finally {
+      set(false);
+    }
+  }
+  return (
+    <div className="stack">
+      <p>
+        Chọn Google với cùng địa chỉ Gmail đã đăng ký, hoặc mở liên kết xác minh
+        trong thư mới nhất.
+      </p>
+      <GoogleButton />
+      <button className="outline" disabled={busy} onClick={() => update(false)}>
+        Kiểm tra xác minh
+      </button>
+      <button className="text" disabled={busy} onClick={() => update(true)}>
+        Gửi lại thư xác minh
+      </button>
+      {message && (
+        <p role="status" className="note">
+          {message}
+        </p>
+      )}
+    </div>
+  );
+}
 export function Login() {
   const a = useApp(),
     [mode, set] = useState("login"),
@@ -59,6 +148,7 @@ export function Login() {
           }
         }}
       >
+        {mode !== "reset" && <GoogleButton />}
         {mode === "register" && (
           <label>
             Tên hiển thị

@@ -18,13 +18,13 @@ Mở thử bằng máy chủ HTTP tĩnh tại `docs/`. Trong GitHub, chọn **Se
 
 ## Firebase trên GitHub Pages
 
-Dự án `taynguyenloco-bmt-667` dùng Firebase Authentication với email và mật khẩu, Firestore Standard tại Singapore. Đăng ký, mở thư xác minh và đăng nhập lại bằng email quản trị đã lưu riêng trong tài liệu `admin/access`. Vào [Quản trị](https://brendontran667-cmyk.github.io/taynguyenloco/#admin) → Giao diện. Thay đổi được xem thử trước khi xuất bản. Quyền quản trị được kiểm tra trong Firestore Rules.
+Dự án `taynguyenloco-bmt-667` dùng Firebase Authentication với Google hoặc email và mật khẩu, Firestore Standard tại Singapore. Chọn Tiếp tục với Google bằng Gmail quản trị, hoặc đăng ký với mật khẩu, mở thư xác minh và chọn Kiểm tra xác minh. Email quản trị được lưu riêng trong tài liệu `admin/access`. Vào [Quản trị](https://brendontran667-cmyk.github.io/taynguyenloco/#admin) → Giao diện. Thay đổi được xem thử trước khi xuất bản. Quyền quản trị được kiểm tra trong Firestore Rules.
 
 - `catalog/base.json` là trường JSON trong tài liệu `catalog/base` chứa danh bạ gốc. Bản đóng gói dùng khi tải trang. Các chỉnh sửa, đánh dấu nổi bật, gỡ quán và giao diện nằm ở `public`. Đánh giá ẩn bị loại khỏi giao diện và điểm, bản ghi gốc vẫn thuộc dữ liệu công khai.
 - Hồ sơ, đánh giá, ảnh đánh giá, check-in và danh sách được bật chia sẻ là công khai. Ảnh nén nằm trong tài liệu Firestore, tối đa khoảng 940.000 ký tự ảnh cho một tài liệu. Dữ liệu cá nhân ở `users/{uid}/private`. Yêu cầu xét duyệt ở `queue`. Thống kê hiển thị 1.000 sự kiện gần nhất trong `metrics`, bao gồm từ khóa tìm kiếm.
 - Bản cũ lưu trong IndexedDB. Đăng nhập rồi chọn Tài khoản → Dữ liệu phiên bản cũ để nhập các mục riêng tư có quán trong danh bạ hoặc tải toàn bộ bản sao.
 - Bảng Top mặc định yêu cầu 30 lượt đánh giá. Điểm cao dùng trung bình có trọng số theo số lượt, Phổ biến dùng số lượt. Các nhóm theo nhu cầu chỉ xét quán có nhãn tương ứng.
-- Cập nhật quyền bằng `firebase deploy --project taynguyenloco-bmt-667 --only firestore:rules`. Cấu hình Web công khai trong `app/firebase-config.json`. Không lưu khóa dịch vụ trong kho. Khi triển khai quy mô lớn cần phân trang dữ liệu công khai, tách ảnh sang kho tệp và giới hạn tần suất ghi thống kê.
+- Đăng nhập Google được bật trong Firebase Authentication với tên miền được phép `brendontran667-cmyk.github.io`. Cập nhật quyền bằng `firebase deploy --project taynguyenloco-bmt-667 --only firestore:rules`. Cấu hình Web công khai trong `app/firebase-config.json`. Không lưu khóa dịch vụ trong kho. Khi triển khai quy mô lớn cần phân trang dữ liệu công khai, tách ảnh sang kho tệp và giới hạn tần suất ghi thống kê.
 
 ## Phiên bản có máy chủ
 

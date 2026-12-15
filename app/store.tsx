@@ -140,6 +140,7 @@ export function useAppState() {
   useEffect(() => {
     function link() {
       const [key, id] = location.hash.substring(1).split("/");
+      if (firebaseMode && key === "user") setStack([{ key: "user" }]);
       if (firebaseMode && key === "admin") setStack([{ key: "admin" }]);
       if ((deviceMode || firebaseMode) && key === "trip") {
         setIncoming(parseLink(id));

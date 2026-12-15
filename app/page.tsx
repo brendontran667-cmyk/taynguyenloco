@@ -31,8 +31,8 @@ import {
   Award,
 } from "lucide-react";
 import { Design, useDesign } from "./design";
-import { logout, verify } from "./cloud";
-import { Ranking, Login, Legacy } from "./accounts";
+import { logout } from "./cloud";
+import { Ranking, Login, Legacy, Verification, GoogleButton } from "./accounts";
 import { firebaseMode, deviceMode } from "./device";
 import {
   Context,
@@ -319,21 +319,7 @@ function UserPanel() {
             Trang quản trị
           </button>
         )}
-        {firebaseMode && a.me && !a.me.verified && (
-          <button
-            onClick={() =>
-              verify()
-                .then(() =>
-                  a.toast(
-                    "Đã gửi thư xác minh. Sau khi xác minh, hãy đăng nhập lại.",
-                  ),
-                )
-                .catch(() => a.toast("Hãy đợi trước khi gửi lại."))
-            }
-          >
-            Gửi lại thư xác minh
-          </button>
-        )}
+        {firebaseMode && a.me && !a.me.verified && <Verification />}
         {firebaseMode && a.me && (
           <button onClick={() => logout().then(() => a.nav("explore"))}>
             <LogOut /> Đăng xuất
@@ -816,10 +802,22 @@ function Home() {
         <Login />
       ) : firebaseMode && panel === "admin" && !a.me?.admin ? (
         <Modal title="Quản trị">
-          <p>Hãy xác minh email quản trị và đăng nhập lại để tiếp tục.</p>
-          <button className="outline" onClick={() => a.push("user")}>
-            Tài khoản
-          </button>
+          <div className="stack">
+            {!a.me?.verified ? (
+              <Verification />
+            ) : (
+              <>
+                <p>
+                  Tài khoản này chưa có quyền quản trị. Hãy chọn đúng tài khoản
+                  Google quản trị.
+                </p>
+                <GoogleButton />
+              </>
+            )}
+            <button className="outline" onClick={() => a.push("user")}>
+              Tài khoản
+            </button>
+          </div>
         </Modal>
       ) : panel === "filters" ? (
         <FilterPanel current={f} apply={set} now={now} />

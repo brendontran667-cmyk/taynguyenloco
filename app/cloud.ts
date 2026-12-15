@@ -1,6 +1,10 @@
 import { initializeApp } from "firebase/app";
 import {
   getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  reload,
+  getIdToken,
   onAuthStateChanged,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -31,7 +35,38 @@ const app = initializeApp(config),
   db = getFirestore(app),
   auth = getAuth(app);
 export const logout = () => signOut(auth);
-export const verify = () => sendEmailVerification(auth.currentUser!);
+auth.languageCode = "vi";
+export const verify = () =>
+  sendEmailVerification(auth.currentUser!, {
+    url: "https://brendontran667-cmyk.github.io/taynguyenloco/#user",
+  });
+export async function refreshVerification() {
+  const user = auth.currentUser;
+  if (!user) return false;
+  await reload(user);
+  if (!user.emailVerified) return false;
+  await getIdToken(user, true);
+  return true;
+}
+export async function googleLogin() {
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+  const { user } = await signInWithPopup(auth, provider);
+  await reload(user);
+  await getIdToken(user, true);
+  const profile = doc(db, "public", "profile:" + user.uid);
+  if (!(await getDoc(profile)).exists())
+    await setDoc(profile, {
+      author: user.uid,
+      kind: "profile",
+      ref: "",
+      body: {
+        name: (user.displayName || "Người yêu cà phê").slice(0, 55),
+        bio: "",
+      },
+      created: serverTimestamp(),
+    });
+}
 export async function login(
   email: string,
   password: string,
@@ -50,7 +85,7 @@ export async function login(
     body: { name, bio: "" },
     created: serverTimestamp(),
   });
-  await sendEmailVerification(user).catch(() => {
+  await verify().catch(() => {
     throw Error("verification");
   });
 }
