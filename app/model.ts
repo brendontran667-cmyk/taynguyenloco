@@ -18,6 +18,7 @@ export type Cafe = Coords & {
   description: string;
   links: string[];
   source: string;
+  pinSource?: string;
   verifiedRating: boolean;
   referenceRating?: number;
   referenceCount?: number;

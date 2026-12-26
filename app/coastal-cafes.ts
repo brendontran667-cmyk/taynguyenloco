@@ -32,7 +32,7 @@ function directions(place: (typeof rows)[number]) {
   );
 }
 export const coastalCafes: Cafe[] = rows.map((place) => {
-  const { id, name, lat, lng, street } = place;
+  const { id, name, lat, lng, street, pinSource } = place;
   return {
     id,
     name,
@@ -40,7 +40,8 @@ export const coastalCafes: Cafe[] = rows.map((place) => {
     address: "Gần " + street,
     lat,
     lng,
-    approx: true,
+    approx: !pinSource,
+    pinSource,
     area: danang
       ? lng < 108.226
         ? "Phía tây sông Hàn"
@@ -52,15 +53,7 @@ export const coastalCafes: Cafe[] = rows.map((place) => {
         : lng < 107.075
           ? "Phía Bãi Trước"
           : "Trung tâm Vũng Tàu",
-    source:
-      "https://www.openstreetmap.org/?mlat=" +
-      lat +
-      "&mlon=" +
-      lng +
-      "#map=18/" +
-      lat +
-      "/" +
-      lng,
+    source: pinSource,
     open: "",
     close: "",
     min: 0,

@@ -497,13 +497,30 @@ function Detail({ c, onMap }: { c: Cafe; onMap: (id: string) => void }) {
               " lượt), không tính vào điểm Lô Cồ."
             : ""}
         </small>
-        {(c.source || sources.length > 0) && (
+        {(c.source || c.pinSource || sources.length > 0) && (
           <div className="sources line wrap">
-            {c.source && (
-              <a href={c.source} target="_blank" rel="noreferrer">
-                Nguồn thông tin
-              </a>
-            )}
+            {c.source &&
+              c.source !== c.pinSource &&
+              !c.source.startsWith("https://www.openstreetmap.org/") && (
+                <a href={c.source} target="_blank" rel="noreferrer">
+                  Nguồn thông tin
+                </a>
+              )}
+            {(c.pinSource ||
+              c.source?.startsWith("https://www.openstreetmap.org/")) &&
+              !c.approx &&
+              !a.entry("gps:" + c.id) && (
+                <a
+                  href={c.pinSource || c.source}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Tọa độ ·{" "}
+                  {(c.pinSource || c.source).includes("wanderlog.com/")
+                    ? "Wanderlog"
+                    : "© OpenStreetMap contributors"}
+                </a>
+              )}
             {sources.map((url, i) => (
               <a key={url} href={url} target="_blank" rel="noreferrer">
                 Nguồn ảnh {i + 1}

@@ -387,7 +387,7 @@
   },
   "vung-tau-12": {
     "source": "https://www.vncafe.info.vn/Cafe-Mien-Nam/Ca-Phe-O-Cap-1-163.html",
-    "description": "Điểm trên cung đường ven biển Hạ Long. Lưu ý địa chỉ 90A để phân biệt với Ô Cấp ở số 80.",
+    "description": "Các nguồn ghi địa chỉ khác nhau trên đường Hạ Long. Cần xác nhận lại địa điểm và tình trạng hoạt động trước khi ghé.",
     "tags": [
       "Cà phê",
       "View đẹp"
@@ -565,11 +565,11 @@
   },
   "da-nang-7": {
     "source": "https://thelocalbeans.com/",
-    "description": "Địa chỉ khởi đầu của The Local Beans vào năm 2013. Hãy xem trang thương hiệu để kiểm tra các cơ sở đang hoạt động.",
+    "description": "Chi nhánh The Local Beans trên đường Phan Châu Trinh, khu Hải Châu. Xem trang thương hiệu để chọn đúng cơ sở.",
     "tags": [
       "Cà phê"
     ],
-    "address": "72 Lê Đình Dương",
+    "address": "186–190 Phan Châu Trinh",
     "links": [
       "https://thelocalbeans.com/"
     ]
@@ -630,5 +630,8 @@
       "Cà phê"
     ],
     "address": "04 Thống Nhất cũ, Phường 1"
+  },
+  "vung-tau-28": {
+    "address": "166 Nguyễn Văn Trỗi"
   }
 }

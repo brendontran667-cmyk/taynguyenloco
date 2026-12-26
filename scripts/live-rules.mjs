@@ -1,4 +1,6 @@
 // Run only against a local Firestore emulator with firestore.rules loaded.
+import { readFile } from "node:fs/promises";
+import { places } from "../app/places.ts";
 import assert from "node:assert/strict";
 import { initializeApp } from "firebase/app";
 import {
@@ -165,6 +167,24 @@ try {
   await deleteDoc(doc(user, "live/visitor:a"));
   await fixture("gps:a", { body: { booleanValue: false } });
   await denied(post({}, {}, "a"));
+  // Exercise every bundled GPS anchor using the same rounding as a browser.
+  for (const city of ["tay-nguyen", "da-nang", "vung-tau"]) {
+    const cafes =
+      city === "tay-nguyen"
+        ? places
+        : JSON.parse(await readFile("app/" + city + ".json", "utf8"));
+    let count = 0;
+    for (const c of cafes) {
+      const point = new GeoPoint(+c.lat.toFixed(4), +c.lng.toFixed(4));
+      const upload = post({ point }, {}, c.id);
+      if (city === "tay-nguyen" ? c.approx : !c.pinSource) await denied(upload);
+      else {
+        await upload;
+        count++;
+      }
+    }
+    console.log(city, count, "GPS reports accepted of", cafes.length);
+  }
   await fixture("block:visitor", { body: { booleanValue: true } });
   await denied(post());
   console.log("Live rules OK");

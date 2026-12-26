@@ -1,3 +1,4 @@
+import "./gps-pins.mjs";
 import { build } from "esbuild";
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
@@ -146,6 +147,13 @@ for (const slug of ["tay-nguyen", "da-nang", "vung-tau"]) {
   const byId = new Map(city.coastalCafes.map((c) => [c.id, c]));
   assert.equal(byId.size, slug === "da-nang" ? 30 : 32);
   assert.equal(byId.size, city.coastalCafes.length);
+  assert.deepEqual(
+    city.coastalCafes.filter(c=>c.approx).map(c=>c.id),
+    slug === "da-nang" ? [] : ["vung-tau-12"]
+  );
+  for (const cafe of city.coastalCafes.filter(c=>!c.approx)) {
+    assert.match(cafe.pinSource, /^https:\/\/(www\.openstreetmap\.org\/(node|way)|wanderlog\.com\/place\/details)\/\d+$/);
+  }
   for (const c of city.coastalCafes) {
     assert(c.description && c.source.startsWith("https://"));
     const media = photographs[c.id];
