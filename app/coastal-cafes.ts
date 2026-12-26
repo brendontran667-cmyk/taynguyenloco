@@ -3,30 +3,37 @@ import vt from "./vung-tau.json";
 import { region, slug } from "./region";
 import type { Cafe } from "./model";
 const danang = slug === "da-nang";
-const more: Record<string, Partial<Cafe>> = {
-  "da-nang-28": {
-    address: "Lô 422 Ngô Thì Sĩ",
-    open: "06:30",
-    close: "22:30",
-    source: "https://xliiicoffee.com/location/xliii-coffee-da-nang/",
-    links: ["https://xliiicoffee.com/location/xliii-coffee-da-nang/"],
-    description:
-      "Không gian nhiều ánh sáng, có khu rang để khám phá hành trình từ hạt đến tách cà phê.",
-    tags: ["Cà phê", "Trong nhà", "Chụp ảnh"],
-    drinks: ["Cà phê đặc sản"],
-  },
-  "vung-tau-10": {
-    address: "2 Hẻm 2 Hải Đăng",
-    open: "07:00",
-    close: "23:00",
-    source: "https://ghienvungtau.com/quan-cafe-lightroom-vung-tau/",
-    description:
-      "Một góc cà phê bên sườn núi với tầm nhìn hướng biển từ sân gỗ.",
-    tags: ["Cà phê", "Ngoài trời", "View đẹp", "Chụp ảnh"],
-  },
-};
-export const coastalCafes: Cafe[] = (danang ? dn : vt).map(
-  ({ id, name, lat, lng, street }) => ({
+import details from "./coastal-details.json";
+const more: Record<string, Partial<Cafe>> = details;
+const rows = danang ? dn : vt;
+function directions(place: (typeof rows)[number]) {
+  const closest = rows
+    .filter((r) => r.id !== place.id && more[r.id]?.address)
+    .map((r) => ({
+      name: r.name,
+      metres:
+        Math.round(
+          11132 *
+            Math.hypot(
+              r.lat - place.lat,
+              (r.lng - place.lng) * Math.cos((place.lat * Math.PI) / 180),
+            ),
+        ) * 10,
+    }))
+    .sort((a, b) => a.metres - b.metres)[0];
+  return (
+    "Điểm trên OpenStreetMap gần " +
+    place.street +
+    ", cách " +
+    closest.name +
+    " khoảng " +
+    closest.metres +
+    " m theo đường thẳng. Chưa xác nhận quán còn hoạt động. Hãy kiểm tra trước khi đi."
+  );
+}
+export const coastalCafes: Cafe[] = rows.map((place) => {
+  const { id, name, lat, lng, street } = place;
+  return {
     id,
     name,
     short: name,
@@ -64,21 +71,18 @@ export const coastalCafes: Cafe[] = (danang ? dn : vt).map(
     rating: 0,
     count: 0,
     verifiedRating: false,
-    description:
-      "Vị trí tham khảo gần " +
-      street +
-      ", " +
-      region.city +
-      ". Bạn có thể góp ý để bổ sung thông tin quán.",
+    description: more[id]?.description || directions(place),
     ...more[id],
-  }),
-);
+  };
+});
 export const coastalTours = danang
   ? ([
+      ["Cà phê và vườn xanh", 101, 102, 104],
       ["Dọc bờ tây sông Hàn", 12, 10, 4],
       ["Buổi sáng ở Mỹ An", 28, 29, 30],
     ] as const)
   : ([
-      ["Từ Bãi Trước đến Hải Đăng", 9, 10, 24],
+      ["Từ Bãi Trước đến Hải Đăng", 102, 10, 213],
+      ["Đọc sách và ngắm biển", 211, 212, 201],
       ["Cà phê phố biển", 1, 16, 17],
     ] as const);

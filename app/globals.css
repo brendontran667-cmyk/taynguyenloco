@@ -1764,7 +1764,7 @@ form label.inline {
   main:not(.tour) .headline {
     height: 61px;
   }
-  main:not(.tour) .headline img {
+  main:not(.tour) .headline > img {
     max-width: 126px;
   }
   .top {
@@ -4585,5 +4585,360 @@ main.atlas {
   .seaScene * {
     animation: none !important;
     transition: none !important;
+  }
+}
+@font-face {
+  font-family: Locoserif;
+  src: url(/Cormorant.ttf) format("truetype");
+  font-weight: 300 700;
+  font-display: swap;
+}
+.atlas .destinations a {
+  padding: 0;
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 17px;
+  height: clamp(99px, 13.6vh, 146px);
+  border: 1px solid #fff8e8;
+  box-shadow: 0 6px 18px #142b2b21;
+}
+.atlas .destinations {
+  margin-top: 25px;
+  gap: 12px;
+}
+.atlas .destinations a > svg {
+  position: absolute;
+  right: 14px;
+  top: calc(50% - 16px);
+  width: 32px;
+  height: 32px;
+  background: #16383766;
+  color: white;
+  border: 1px solid #ffffff87;
+  backdrop-filter: blur(6px);
+  padding: 6px;
+}
+.atlas .destinations a.hot > svg {
+  color: var(--accent);
+  background: #fff9e9;
+  transform: rotate(12deg);
+}
+.landscape h1.cityCover {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  max-width: none;
+  line-height: 1;
+}
+.sceneTitle {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  background: #163d46;
+  line-height: 1;
+}
+.sceneTitle img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  width: 100%;
+  height: auto;
+  top: 50%;
+  translate: 0 var(--offset);
+  pointer-events: none;
+  transition: scale 0.8s;
+  transform-origin: 50% var(--center);
+}
+.sceneTitle.da-nang {
+  --offset: -65%;
+  --center: 65%;
+  --clip: polygon(
+    0 70%,
+    16% 69%,
+    26% 70%,
+    34% 67%,
+    39% 66%,
+    46% 69%,
+    54% 72%,
+    60% 71%,
+    64% 71%,
+    71% 74%,
+    100% 76%,
+    100% 100%,
+    0 100%
+  );
+}
+.sceneTitle.vung-tau {
+  --offset: -43%;
+  --center: 43%;
+  --clip: polygon(
+    0 16%,
+    12% 19%,
+    20% 24%,
+    25% 37%,
+    32% 46%,
+    40% 48%,
+    49% 51%,
+    56% 48%,
+    62% 51%,
+    67% 61%,
+    85% 68%,
+    100% 72%,
+    100% 100%,
+    0 100%
+  );
+}
+.sceneTitle.tay-nguyen {
+  --offset: -47%;
+  --center: 47%;
+  --clip: polygon(
+    0 65%,
+    10% 60%,
+    16% 54%,
+    22% 55%,
+    31% 54%,
+    38% 52%,
+    45% 54%,
+    53% 58%,
+    75% 57%,
+    85% 51%,
+    100% 45%,
+    100% 100%,
+    0 100%
+  );
+}
+.sceneTitle .backdrop {
+  filter: brightness(0.64) saturate(1.3);
+}
+.sceneTitle .foreground {
+  clip-path: var(--clip);
+  filter: saturate(1.15);
+}
+.sceneTitle:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 57%, #081b22a6);
+  pointer-events: none;
+}
+.sceneType {
+  position: relative;
+  color: #fffef5;
+  text-transform: uppercase;
+  font:
+    550 min(12cqw, 48cqh) / 1 Locoserif,
+    Georgia,
+    serif;
+  letter-spacing: 0.045em;
+  text-shadow: 0 2px 12px #011c2c70;
+  transition:
+    letter-spacing 0.5s,
+    translate 0.5s;
+  white-space: nowrap;
+  translate: 0 -8cqh;
+}
+.tay-nguyen .sceneType {
+  font-size: min(10.2cqw, 46cqh);
+}
+.destinations .sceneType {
+  margin-right: 6%;
+}
+.sceneTitle small,
+.atlas .sceneTitle small {
+  position: absolute;
+  bottom: 11%;
+  font: 600 10px/1.1 Arial;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: white;
+  z-index: 1;
+  text-shadow: 0 1px 4px #0006;
+}
+.hot .sceneTitle img,
+.cityCover:hover img {
+  scale: 1.06;
+}
+.hot .sceneType,
+.cityCover:hover .sceneType {
+  letter-spacing: 0.065em;
+  translate: 0 -11cqh;
+}
+@media (min-width: 761px) and (max-height: 740px) {
+  .atlas .destinations a {
+    height: 81px;
+  }
+  .atlas .destinations {
+    margin-top: 18px;
+  }
+  .atlas h1 {
+    font-size: 90px;
+  }
+  .atlas footer {
+    top: auto;
+    bottom: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .atlas .destinations {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: min(92%, 490px);
+    margin: 12px auto;
+    gap: 8px;
+  }
+  .atlas .destinations a {
+    height: clamp(72px, 10.5dvh, 96px);
+    border-radius: 14px;
+  }
+  .sceneTitle small,
+  .atlas .sceneTitle small {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 1.5px;
+  }
+  .atlas .terrain {
+    height: clamp(334px, 45dvh, 510px);
+  }
+  .atlas .atlasBrand {
+    padding-top: 18px;
+  }
+  .atlas footer {
+    font-size: 10px;
+  }
+}
+.sceneTitle.da-nang img {
+  width: 145%;
+  left: -14.5%;
+  top: 56%;
+  --offset: -68.2%;
+  --center: 68.2%;
+}
+.sceneTitle.da-nang .foreground {
+  clip-path: none;
+  mask: url(/rong-mask.svg) center/100% 100% no-repeat;
+  filter: brightness(1.26) saturate(1.45) drop-shadow(0 2px 2px #000);
+}
+.sceneTitle.da-nang .sceneType {
+  font-size: min(14cqw, 57cqh);
+  translate: 0 -4cqh;
+}
+.sceneTitle.vung-tau {
+  --offset: -37%;
+  --center: 37%;
+}
+.sceneTitle.vung-tau .foreground {
+  mask-image: linear-gradient(to bottom, transparent 36%, #000 41%);
+}
+.sceneTitle.vung-tau .sceneType {
+  margin-left: 6%;
+  font-size: min(13cqw, 55cqh);
+}
+.sceneTitle.tay-nguyen {
+  --offset: -52%;
+  --center: 52%;
+}
+.sceneTitle.tay-nguyen .foreground {
+  mask-image: linear-gradient(to bottom, transparent 49%, #000 54%);
+}
+.sceneTitle.tay-nguyen .sceneType {
+  font-size: min(10.8cqw, 53cqh);
+  translate: 0 -4cqh;
+}
+.sceneTitle .sceneType {
+  font-weight: 500;
+}
+
+@media (max-height: 590px) and (min-width: 761px) {
+  .atlas footer {
+    bottom: auto;
+    top: 510px;
+  }
+  .atlas .destinations a {
+    height: 75px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sceneTitle * {
+    transition: none !important;
+  }
+}
+
+/* Full-bleed photography */
+:is([data-region="da-nang"], [data-region="vung-tau"]) header::after,
+:is([data-region="da-nang"], [data-region="vung-tau"]) .result .cover::after,
+:is([data-region="da-nang"], [data-region="vung-tau"]) .modalTop::before {
+  content: none;
+}
+:is([data-region="da-nang"], [data-region="vung-tau"]) header {
+  padding-bottom: 0;
+}
+:is([data-region="da-nang"], [data-region="vung-tau"])
+  header
+  nav
+  button.active:after {
+  bottom: 0;
+}
+.sceneTitle .sceneType {
+  font-weight: 450;
+  letter-spacing: 0.012em;
+}
+.sceneTitle.da-nang {
+  background: linear-gradient(170deg, #092d46, #103957 60%, #061423);
+}
+.sceneTitle.da-nang .backdrop {
+  opacity: 0.75;
+  filter: brightness(0.57) saturate(0.8);
+  mask-image: linear-gradient(#0009 54%, #000 74%);
+}
+.sceneTitle.da-nang .foreground {
+  filter: brightness(1.05) saturate(0.98) drop-shadow(0 2px 3px #07111a);
+}
+.sceneTitle.da-nang .sceneType {
+  font-size: min(15cqw, 58cqh);
+  translate: 0 -5cqh;
+}
+.sceneTitle.vung-tau .sceneType {
+  translate: 0 -4cqh;
+}
+.sceneTitle small,
+.atlas .sceneTitle small {
+  font-weight: 500;
+  letter-spacing: 2.6px;
+  font-size: clamp(9px, 2.3cqw, 11px);
+  bottom: 12%;
+}
+.sceneTitle small::before,
+.sceneTitle small::after {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 1px;
+  vertical-align: middle;
+  background: #ffffff89;
+  margin: 0 10px;
+}
+.sceneTitle:after {
+  background: linear-gradient(transparent 57%, #041628c7);
+}
+.sceneTitle.vung-tau:after {
+  background: linear-gradient(transparent 58%, #07293296);
+}
+.sceneTitle.tay-nguyen:after {
+  background: linear-gradient(transparent 58%, #122f1da8);
+}
+@media (min-width: 761px) {
+  main:not(.list) .headline.landscape {
+    height: clamp(140px, 16dvh, 175px);
+  }
+}
+@media (max-width: 760px) and (min-height: 591px) {
+  main:not(.tour):not(.list) .headline.landscape {
+    height: clamp(89px, 13.8dvh, 135px);
   }
 }

@@ -1,0 +1,634 @@
+{
+  "da-nang-101": {
+    "source": "https://www.danangcafes.com/cafe/ikigai-garden-cafe-meqkpl11",
+    "description": "Ngồi dưới mái gỗ giữa các mảng xanh, hoặc chọn khoảng sân ngoài trời để gặp bạn vào sáng sớm.",
+    "tags": [
+      "Cà phê",
+      "Sân vườn",
+      "Chụp ảnh",
+      "Gặp gỡ"
+    ],
+    "address": "60 Nguyễn Chí Thanh",
+    "open": "07:30",
+    "close": "22:30"
+  },
+  "da-nang-102": {
+    "source": "https://www.danangcafes.com/cafe/outta-da-blue-da-nang-danang-specialty-coffee-shop-ml964fiyznl",
+    "description": "Mặt tiền hồng nhạt nhỏ gọn trên đường Pasteur. Có thể ngồi ngoài hiên nhìn phố hoặc vào trong xem pha cà phê.",
+    "tags": [
+      "Cà phê",
+      "Chụp ảnh",
+      "Trong nhà"
+    ],
+    "address": "66 Pasteur",
+    "open": "07:00",
+    "close": "18:00"
+  },
+  "da-nang-104": {
+    "source": "https://www.danangcafes.com/cafe/ut-tich-cafe-meqksol0",
+    "description": "Mặt tiền vàng với ban công nhìn ra tuyến phố ven sông Hàn. Hợp để dừng chân sau khi đi bộ dọc bờ sông.",
+    "tags": [
+      "Cà phê",
+      "Vintage",
+      "Gặp gỡ"
+    ],
+    "address": "102 Bạch Đằng",
+    "open": "06:30",
+    "close": "22:30"
+  },
+  "da-nang-105": {
+    "source": "https://mia.vn/cam-nang-du-lich/cloud-garden-coffee-shop-trai-nghiem-ca-phe-ho-ca-koi-la-mat-tai-da-nang-1747",
+    "description": "Lối đi rợp bóng cây, những chiếc đèn treo trên cành và nhiều chỗ ngồi giữa vườn là điểm nhấn của Cloud Garden.",
+    "tags": [
+      "Cà phê",
+      "Sân vườn",
+      "Chụp ảnh"
+    ],
+    "address": "72 Lê Mạnh Trinh",
+    "open": "07:00",
+    "close": "22:30"
+  },
+  "da-nang-106": {
+    "source": "https://danang.coffee/brewing-hood/",
+    "description": "Quán nhỏ trong khu An Thượng với vài chiếc ghế ngoài hiên. Ghé ban ngày để thưởng thức một ly cà phê pha thủ công.",
+    "tags": [
+      "Cà phê",
+      "Minimalist",
+      "Yên tĩnh"
+    ],
+    "address": "04 An Thượng 40",
+    "open": "08:00",
+    "close": "18:00",
+    "min": 25,
+    "max": 45,
+    "drinks": [
+      "Cà phê pha tay"
+    ]
+  },
+  "da-nang-107": {
+    "source": "https://danang.coffee/six-on-six/",
+    "description": "Góc cà phê và ăn sáng ở Mỹ An với cửa mở ra khoảng sân, hợp cho một buổi brunch cùng bạn bè.",
+    "tags": [
+      "Cà phê",
+      "Gặp gỡ",
+      "Trong nhà"
+    ],
+    "address": "64 Bà Huyện Thanh Quan",
+    "open": "07:30",
+    "close": "21:30",
+    "min": 60,
+    "max": 120
+  },
+  "da-nang-28": {
+    "source": "https://xliiicoffee.com/location/xliii-coffee-da-nang/",
+    "description": "Khối nhà kính và mái dốc đón ánh sáng tự nhiên. Khu rang và quầy pha chế giúp bạn theo dõi hành trình từ hạt đến tách.",
+    "tags": [
+      "Cà phê",
+      "Trong nhà",
+      "Chụp ảnh"
+    ],
+    "address": "Lô 422 Ngô Thì Sĩ",
+    "open": "06:30",
+    "close": "22:30",
+    "drinks": [
+      "Cà phê đặc sản"
+    ],
+    "links": [
+      "https://xliiicoffee.com/location/xliii-coffee-da-nang/"
+    ]
+  },
+  "da-nang-12": {
+    "source": "https://www.congcaphe.com.my/store-detail/da-nang/469/cong-ca-phe-bach-dang.html",
+    "description": "Biển hiệu xanh rêu và không gian hoài cổ ngay gần sông Hàn. Có thể kết hợp với một vòng đi bộ trên đường Bạch Đằng.",
+    "tags": [
+      "Cà phê",
+      "Vintage",
+      "Gặp gỡ"
+    ],
+    "address": "96–98 Bạch Đằng",
+    "open": "07:00",
+    "close": "23:30",
+    "drinks": [
+      "Cà phê cốt dừa"
+    ],
+    "links": [
+      "https://www.congcaphe.com.my/store-detail/da-nang/469/cong-ca-phe-bach-dang.html"
+    ]
+  },
+  "da-nang-16": {
+    "source": "https://www.momo.vn/page/9838207",
+    "description": "Nằm trong kiệt nhỏ, NAM House giữ lại màu gỗ cũ, đồ vật xưa và những góc ngồi mang dáng dấp nhà ở.",
+    "tags": [
+      "Cà phê",
+      "Vintage",
+      "Chụp ảnh"
+    ],
+    "address": "K15/1 Lê Hồng Phong",
+    "open": "06:00",
+    "close": "23:00"
+  },
+  "da-nang-19": {
+    "source": "https://danang.coffee/reply-1988-cafe/",
+    "description": "Tông màu trung tính, mặt tiền rợp bóng cây và các ô cửa lớn tạo nên một góc phố mang phong cách Hàn Quốc.",
+    "tags": [
+      "Cà phê",
+      "Chụp ảnh",
+      "Hẹn hò"
+    ],
+    "address": "20 Lê Hồng Phong",
+    "open": "07:00",
+    "close": "00:00",
+    "min": 30,
+    "max": 60
+  },
+  "da-nang-4": {
+    "source": "https://danang.coffee/ca-phe-long/",
+    "description": "Quán mở từ sớm với bàn ghế thấp kê sát nhau. Nhịp trò chuyện buổi sáng là một phần trải nghiệm cà phê ở đây.",
+    "tags": [
+      "Cà phê",
+      "Gặp gỡ",
+      "Ngoài trời"
+    ],
+    "address": "123 Lê Lợi",
+    "open": "05:00",
+    "close": "19:00",
+    "min": 10,
+    "max": 30
+  },
+  "da-nang-10": {
+    "source": "https://danang.coffee/noi-cafe/",
+    "description": "Qua lối vào trong kiệt là sân nhỏ có cây xanh, ghế gỗ và nhiều vật dụng gợi nhớ Đà Nẵng xưa.",
+    "tags": [
+      "Cà phê",
+      "Vintage",
+      "Sân vườn"
+    ],
+    "address": "113/18 Nguyễn Chí Thanh",
+    "open": "06:30",
+    "close": "22:00"
+  },
+  "da-nang-14": {
+    "source": "https://danang.coffee/trinh-ca-phe/",
+    "description": "Không gian nhiều gỗ và ánh sáng ấm. Có thể thử cà phê kết hợp với bơ khi ghé phố Phạm Hồng Thái.",
+    "tags": [
+      "Cà phê",
+      "Vintage",
+      "Chụp ảnh"
+    ],
+    "address": "25 Phạm Hồng Thái",
+    "open": "06:30",
+    "close": "01:30",
+    "min": 25,
+    "max": 45,
+    "drinks": [
+      "Cà phê bơ"
+    ]
+  },
+  "da-nang-17": {
+    "source": "https://danang.coffee/brewman-coffee-concept/",
+    "description": "Nằm trong kiệt Thái Phiên, quán có giếng trời, tường gạch và quầy pha chế mở, thích hợp để ngồi xem pha cà phê.",
+    "tags": [
+      "Cà phê",
+      "Industrial",
+      "Trong nhà"
+    ],
+    "address": "K27A/21 Thái Phiên",
+    "open": "07:00",
+    "close": "18:00",
+    "min": 30,
+    "max": 60
+  },
+  "da-nang-18": {
+    "source": "https://mia.vn/cam-nang-du-lich/ve-voi-cac-quan-cafe-yen-tinh-o-da-nang-de-tim-lai-chut-binh-yen-giua-cuoc-song-bon-be-lo-toan-1760",
+    "description": "Khoảng vườn xanh bao quanh những bộ bàn ghế mộc. Có cả chỗ ngồi dưới tán cây và góc trong nhà.",
+    "tags": [
+      "Cà phê",
+      "Sân vườn",
+      "Yên tĩnh"
+    ],
+    "address": "27 Trần Quốc Toản",
+    "open": "07:00",
+    "close": "22:00"
+  },
+  "da-nang-20": {
+    "source": "https://www.danangcafes.com/cafe/dreamer-ml964fu8bn1",
+    "description": "Mặt tiền sáng màu, cửa gỗ và khoảng xanh trước hiên là những góc dễ nhận ra tại Dreamer ở Sơn Trà.",
+    "tags": [
+      "Cà phê",
+      "Chụp ảnh",
+      "Hẹn hò"
+    ],
+    "address": "230 Nguyễn Công Trứ",
+    "open": "07:00",
+    "close": "22:00"
+  },
+  "da-nang-22": {
+    "source": "https://danang.coffee/lighthouse/",
+    "description": "Các ô cửa vòm lớn đón sáng vào phòng có trần cao. Dãy ghế sát cửa sổ nhìn xuống phố.",
+    "tags": [
+      "Cà phê",
+      "Trong nhà",
+      "Chụp ảnh"
+    ],
+    "address": "12 Dương Đình Nghệ",
+    "open": "07:30",
+    "close": "22:30"
+  },
+  "da-nang-29": {
+    "source": "https://danang.coffee/puna-coffee-cakes/",
+    "description": "Quán cà phê và bánh gần khu phố đi bộ An Thượng, với lối vào dưới tán cây và góc ngồi bên hiên.",
+    "tags": [
+      "Cà phê",
+      "Trong nhà",
+      "Gặp gỡ"
+    ],
+    "address": "132 Lê Quang Đạo",
+    "open": "06:00",
+    "close": "22:00",
+    "min": 60,
+    "max": 120
+  },
+  "da-nang-30": {
+    "source": "https://www.danangcafes.com/cafe/roost-coffee-roasters-da-nang-meqkph04",
+    "description": "Lối vào rợp cây dẫn tới không gian rang và pha cà phê ở khu Mỹ An.",
+    "tags": [
+      "Cà phê",
+      "Trong nhà"
+    ],
+    "address": "57 Bà Huyện Thanh Quan",
+    "open": "07:00",
+    "close": "22:00"
+  },
+  "da-nang-31": {
+    "source": "https://queolua.vn/dia-diem/kate-coffee-tea",
+    "description": "Quán cà phê và trà trong hẻm trên đường Trần Văn Dư, khu Ngũ Hành Sơn.",
+    "tags": [
+      "Cà phê",
+      "Trà"
+    ],
+    "address": "92/1 Trần Văn Dư"
+  },
+  "da-nang-23": {
+    "source": "https://mecoffeeroastery.vn/",
+    "description": "Quán rang xay bên bờ đông sông Hàn. Trang của quán giới thiệu quy trình rang và các dòng hạt tự chọn.",
+    "tags": [
+      "Cà phê",
+      "Trong nhà"
+    ],
+    "address": "91–95 Chương Dương",
+    "links": [
+      "https://mecoffeeroastery.vn/"
+    ]
+  },
+  "da-nang-3": {
+    "source": "https://www.danangcafes.com/cafe/soncha-roastery-meqktw56",
+    "description": "Quán rang cà phê trong kiệt 21, với quầy pha chế và các kệ trưng bày hạt.",
+    "tags": [
+      "Cà phê",
+      "Trong nhà"
+    ],
+    "address": "K21/20 Ông Ích Khiêm",
+    "open": "07:00",
+    "close": "18:00"
+  },
+  "da-nang-6": {
+    "source": "https://hellodanang.vn/danh-gia/passport-coffee-roastery-03-truong-thi-6-hoa-cuong",
+    "description": "Cây xanh bao quanh những bộ bàn ghế gỗ bên hiên. Có thể chọn ngồi sát cửa để nhìn ra vườn.",
+    "tags": [
+      "Cà phê",
+      "Sân vườn",
+      "Gặp gỡ"
+    ],
+    "address": "03 Trường Thi 6",
+    "open": "07:00",
+    "close": "22:00"
+  },
+  "da-nang-11": {
+    "source": "https://toididau.net/place/mia-coffee-roastery/31767",
+    "description": "Điểm dừng cho người thích cà phê rang xay trên đường Quang Trung, mở từ đầu buổi sáng.",
+    "tags": [
+      "Cà phê",
+      "Trong nhà"
+    ],
+    "address": "09–11 Quang Trung",
+    "open": "06:30",
+    "close": "18:30"
+  },
+  "da-nang-15": {
+    "source": "https://danang.coffee/boulevard-gelato-coffee/",
+    "description": "Kết hợp một ly cà phê với kem gelato trong không gian nhiều gỗ và cửa kính nhìn ra phố.",
+    "tags": [
+      "Cà phê",
+      "Hẹn hò",
+      "Trong nhà"
+    ],
+    "address": "77 Trần Quốc Toản",
+    "open": "07:30",
+    "close": "22:00"
+  },
+  "da-nang-25": {
+    "source": "https://www.danangcafes.com/cafe/army-coffee-tea-p8jwbo0",
+    "description": "Mặt tiền nhiều màu và dãy ghế ngoài hiên trên tuyến đường ven biển Hoàng Sa.",
+    "tags": [
+      "Cà phê",
+      "Ngoài trời",
+      "Chụp ảnh"
+    ],
+    "address": "05 Hoàng Sa"
+  },
+  "da-nang-5": {
+    "source": "https://www.danangcafes.com/cafe/1981-coffeetea-danang-ml95wye7q7p",
+    "description": "Dãy bàn nhỏ dưới mái che, cạnh hàng cây trên đường Nguyễn Tri Phương.",
+    "tags": [
+      "Cà phê",
+      "Trà",
+      "Gặp gỡ"
+    ],
+    "address": "192 Nguyễn Tri Phương",
+    "open": "06:00",
+    "close": "22:00"
+  },
+  "vung-tau-10": {
+    "source": "https://ghienvungtau.com/quan-cafe-lightroom-vung-tau/",
+    "description": "Sân gỗ trên sườn núi hướng ra biển. Buổi chiều có thể ngồi bên lan can ngắm ánh nắng trên mặt nước.",
+    "tags": [
+      "Cà phê",
+      "Ngoài trời",
+      "View đẹp",
+      "Chụp ảnh"
+    ],
+    "address": "2 Hẻm 2 Hải Đăng",
+    "open": "07:00",
+    "close": "23:00"
+  },
+  "vung-tau-1": {
+    "source": "https://ghienvungtau.com/quan-cafe-oasis-vung-tau/",
+    "description": "Lối đi dọc bờ biển và các dãy bàn hướng ra vịnh. Hợp để ngắm hoàng hôn khi đi dọc đường Trần Phú.",
+    "tags": [
+      "Cà phê",
+      "Ngoài trời",
+      "View đẹp"
+    ],
+    "address": "1A Trần Phú",
+    "open": "00:00",
+    "close": "00:00"
+  },
+  "vung-tau-11": {
+    "source": "https://ghienvungtau.com/gazebo-vung-tau/",
+    "description": "Không gian mở ven biển với tông trắng và nhiều cây xanh. Buổi tối quán chuyển sang không khí lounge.",
+    "tags": [
+      "Cà phê",
+      "View đẹp",
+      "Hẹn hò"
+    ],
+    "address": "90 Hạ Long",
+    "open": "07:00",
+    "close": "01:00"
+  },
+  "vung-tau-12": {
+    "source": "https://www.vncafe.info.vn/Cafe-Mien-Nam/Ca-Phe-O-Cap-1-163.html",
+    "description": "Điểm trên cung đường ven biển Hạ Long. Lưu ý địa chỉ 90A để phân biệt với Ô Cấp ở số 80.",
+    "tags": [
+      "Cà phê",
+      "View đẹp"
+    ],
+    "address": "90A Hạ Long"
+  },
+  "vung-tau-17": {
+    "source": "https://emdoi.vn/the-station-coffee-vung-tau/",
+    "description": "Chi nhánh đầu tiên của The Station lấy cảm hứng từ kiến trúc Đông Dương, với cửa gỗ và màu tường hoài cổ.",
+    "tags": [
+      "Cà phê",
+      "Vintage",
+      "Chụp ảnh"
+    ],
+    "address": "04 Lê Quý Đôn",
+    "open": "00:00",
+    "close": "00:00"
+  },
+  "vung-tau-35": {
+    "source": "https://www.momo.vn/page/9816253",
+    "description": "Không gian có nhiều cây, bàn ngoài trời và những góc nhỏ dưới ánh đèn vàng khi lên đèn.",
+    "tags": [
+      "Cà phê",
+      "Ngoài trời",
+      "Gặp gỡ"
+    ],
+    "address": "36 Lương Thế Vinh",
+    "open": "06:30",
+    "close": "21:30"
+  },
+  "vung-tau-44": {
+    "source": "https://hdvlocal.com/blogs/du-lich/cariban-coffee-vung-tau",
+    "description": "Một điểm dừng gần Bãi Sau dành cho người thích tìm hiểu hạt và phương pháp pha cà phê đặc sản.",
+    "tags": [
+      "Cà phê",
+      "Trong nhà"
+    ],
+    "address": "126D Hoàng Hoa Thám",
+    "open": "07:30",
+    "close": "17:30",
+    "drinks": [
+      "Cà phê đặc sản"
+    ]
+  },
+  "vung-tau-101": {
+    "source": "https://anchoivungtau.vn/dia-diem-chi-tiet/nha-up-nguoc-vung-tau/",
+    "description": "Các phòng sắp đặt đảo ngược tạo hiệu ứng lạ khi chụp ảnh. Địa chỉ mới ở Trương Vĩnh Ký. Khu trải nghiệm có thu phí riêng.",
+    "tags": [
+      "Cà phê",
+      "Chụp ảnh",
+      "Trong nhà"
+    ],
+    "address": "05 Trương Vĩnh Ký"
+  },
+  "vung-tau-102": {
+    "source": "https://ghienvungtau.com/coffee-suoi-ben-bien/",
+    "description": "Quán nằm ngay sát biển với mái ngói và góc nhìn ra vịnh. Các bàn sát mép nước thích hợp để ngắm chiều xuống.",
+    "tags": [
+      "Cà phê",
+      "View đẹp",
+      "Ngoài trời"
+    ],
+    "address": "1A Trần Phú",
+    "open": "07:00",
+    "close": "23:00"
+  },
+  "vung-tau-103": {
+    "source": "https://ghienvungtau.com/bistro-nine-vung-tau/",
+    "description": "Bistro kiểu Pháp kết hợp cà phê và bữa sáng. Theo bài giới thiệu, quán mở 08:00–22:00 từ thứ Ba đến Chủ nhật, nghỉ thứ Hai.",
+    "tags": [
+      "Cà phê",
+      "Trong nhà",
+      "Hẹn hò"
+    ],
+    "address": "09 Trương Vĩnh Ký"
+  },
+  "vung-tau-105": {
+    "source": "https://anchoivungtau.vn/dia-diem-chi-tiet/salt-water-from-sea/",
+    "description": "Tiệm bánh và cà phê trang trí tông sáng với cửa gỗ. Hợp cho một buổi hẹn thưởng thức bánh ngọt gần Bãi Trước.",
+    "tags": [
+      "Cà phê",
+      "Hẹn hò",
+      "Chụp ảnh"
+    ],
+    "address": "01 Trương Vĩnh Ký"
+  },
+  "vung-tau-201": {
+    "source": "https://ghienvungtau.com/quan-cafe-soho-vung-tau/",
+    "description": "Cửa vòm lớn áp sát mặt biển, các dãy bàn đón ánh sáng từ vịnh. Nên chọn chỗ cạnh cửa để ngắm sóng.",
+    "tags": [
+      "Cà phê",
+      "View đẹp",
+      "Chụp ảnh"
+    ],
+    "address": "66 Hạ Long",
+    "open": "07:00",
+    "close": "23:00"
+  },
+  "vung-tau-211": {
+    "source": "https://ghienvungtau.com/ngoc-tuoc-book-cafe/",
+    "description": "Không gian đọc sách với những kệ sách dài và bàn gỗ rộng. Phù hợp để đọc, viết hoặc làm việc một mình.",
+    "tags": [
+      "Cà phê",
+      "Yên tĩnh",
+      "Làm việc",
+      "Trong nhà"
+    ],
+    "address": "09 Bùi Công Minh",
+    "open": "06:00",
+    "close": "22:00"
+  },
+  "vung-tau-212": {
+    "source": "https://ghienvungtau.com/enough-coffee/",
+    "description": "Đi vào hẻm nhỏ trên đường Lê Lai để tìm khoảng sân đầy cây và căn phòng với các góc ngồi tách biệt.",
+    "tags": [
+      "Cà phê",
+      "Sân vườn",
+      "Yên tĩnh"
+    ],
+    "address": "42/12 Lê Lai",
+    "open": "07:00",
+    "close": "22:00"
+  },
+  "vung-tau-213": {
+    "source": "https://ghienvungtau.com/the-hill-coffee-vung-tau/",
+    "description": "Từ sân cao trên đường Hải Đăng có thể nhìn qua tán cây ra biển. Quán có cả không gian trong nhà và ngoài hiên.",
+    "tags": [
+      "Cà phê",
+      "View đẹp",
+      "Ngoài trời"
+    ],
+    "address": "02 Hải Đăng",
+    "open": "07:00",
+    "close": "22:00"
+  },
+  "vung-tau-18": {
+    "source": "https://vienmaytinh.com/products/top-20-quan-cafe-view-dep-vung-tau-chat-luong-dan-song-ao-nen-ghe-thu-nhat",
+    "description": "Tông màu ấm và ánh đèn vàng tạo nên những góc ngồi nhỏ cho buổi trò chuyện trên đường Trần Hưng Đạo.",
+    "tags": [
+      "Cà phê",
+      "Yên tĩnh",
+      "Hẹn hò"
+    ],
+    "address": "48 Trần Hưng Đạo",
+    "open": "07:00",
+    "close": "22:00",
+    "min": 35,
+    "max": 40
+  },
+  "vung-tau-25": {
+    "source": "https://vienmaytinh.com/products/top-20-quan-cafe-view-dep-vung-tau-chat-luong-dan-song-ao-nen-ghe-thu-nhat",
+    "description": "Sân ngồi hướng biển có nhiều bóng cây, ngay trên đoạn đường Hạ Long ôm sườn Núi Nhỏ.",
+    "tags": [
+      "Cà phê",
+      "Ngoài trời",
+      "View đẹp"
+    ],
+    "address": "80 Hạ Long",
+    "open": "06:00",
+    "close": "23:00",
+    "min": 30,
+    "max": 60
+  },
+  "da-nang-27": {
+    "source": "https://www.danangcafes.com/cafe/zi-coffee-roastery-ml96cazay83",
+    "description": "Quầy pha chế sáng màu, nhiều ánh sáng tự nhiên và các loại hạt rang xay trên đường Lê Quang Đạo.",
+    "tags": [
+      "Cà phê",
+      "Trong nhà",
+      "Minimalist"
+    ],
+    "address": "34 Lê Quang Đạo",
+    "open": "06:30",
+    "close": "22:30"
+  },
+  "da-nang-7": {
+    "source": "https://thelocalbeans.com/",
+    "description": "Địa chỉ khởi đầu của The Local Beans vào năm 2013. Hãy xem trang thương hiệu để kiểm tra các cơ sở đang hoạt động.",
+    "tags": [
+      "Cà phê"
+    ],
+    "address": "72 Lê Đình Dương",
+    "links": [
+      "https://thelocalbeans.com/"
+    ]
+  },
+  "vung-tau-9": {
+    "source": "https://vietnam.com.co/listing/nha-hang-ganh-hao-mui-da",
+    "description": "Gành Hào Mũi Đá kết hợp điểm tâm và nhà hàng hướng biển. Phù hợp để ghé buổi sáng trên đường Hạ Long.",
+    "tags": [
+      "Cà phê",
+      "View đẹp",
+      "Gặp gỡ"
+    ],
+    "address": "09 Hạ Long"
+  },
+  "vung-tau-26": {
+    "source": "https://www.foody.vn/vung-tau/uno-coffee",
+    "description": "Điểm dừng bên tuyến đường ven biển Hạ Long. Nên xác nhận tình trạng hoạt động trước khi ghé.",
+    "tags": [
+      "Cà phê"
+    ],
+    "address": "48–50 Hạ Long",
+    "open": "07:00",
+    "close": "22:00"
+  },
+  "vung-tau-16": {
+    "source": "https://diadiem247.com/ba-ria-vung-tau/bamboo-garden-cafe-l48432.html",
+    "description": "Quán trong khu trung tâm gần Bãi Trước. Thông tin theo danh bạ cũ, nên kiểm tra lại trước khi đi.",
+    "tags": [
+      "Cà phê"
+    ],
+    "address": "06 Hoàng Diệu",
+    "open": "08:30",
+    "close": "22:30"
+  },
+  "vung-tau-34": {
+    "source": "https://www.viet-biz.com/urban-coffee-bar_2J-0254-3577-610",
+    "description": "Quán cà phê tại khu trung tâm thương mại Phường 7. Đối chiếu số lô 14K2 khi tìm lối vào.",
+    "tags": [
+      "Cà phê"
+    ],
+    "address": "14K2 Trung tâm thương mại, Phường 7",
+    "open": "06:00",
+    "close": "22:00"
+  },
+  "vung-tau-36": {
+    "source": "https://shopeefood.vn/vung-tau/merastis-coffee-truong-cong-dinh",
+    "description": "Quán nằm trên tầng cao của tòa nhà Merastis, lối vào từ đường Trương Công Định.",
+    "tags": [
+      "Cà phê",
+      "Trong nhà"
+    ],
+    "address": "Tầng 10, 356–358 Trương Công Định"
+  },
+  "vung-tau-19": {
+    "source": "https://www.viet-biz.com/ph%E1%BB%91-coffee_13x-096-807-79-72",
+    "description": "Địa chỉ theo danh bạ trên đường Thống Nhất cũ. Hãy xác nhận lịch phục vụ trước khi ghé.",
+    "tags": [
+      "Cà phê"
+    ],
+    "address": "04 Thống Nhất cũ, Phường 1"
+  }
+}

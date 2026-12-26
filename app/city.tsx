@@ -3,7 +3,8 @@ import { brand, coast, region, slug, regions } from "./region";
 import { Bridge, Lighthouse, Boat } from "./coast-art";
 import { Album, CoffeeCup } from "./coffee-art";
 import { Phin, Cherries, Longhouse, Plateau } from "./ban-me";
-import { Highlands } from "./highlands";
+import { ScenicTitle } from "./scenic-title";
+
 import { Taste } from "./taste";
 import { useEffect, useState, useMemo } from "react";
 import {
@@ -286,7 +287,7 @@ function Header({ city, area }: { city: () => void; area: string }) {
         >
           <img
             alt=""
-            src={t.avatar || (coast ? "./" + slug + ".svg" : "/hills.svg")}
+            src={t.avatar || (coast ? "./" + slug + ".webp" : "/hills.svg")}
           />
           <ChevronDown size={16} />
         </button>
@@ -688,11 +689,22 @@ function Home() {
                 (!t.hideart && !t.art && !a.list ? " landscape" : "")
               }
             >
-              {!t.hideart && !t.art && !a.list && <Highlands city={explore} />}
-              <div className="heroTitle">
-                {!a.list && <span className="eyebrow">{t.city}</span>}
-                <h1>{title}</h1>
-              </div>
+              {!t.hideart && !t.art && !a.list ? (
+                <h1 className="cityCover">
+                  <ScenicTitle
+                    id={slug}
+                    name={coast ? t.city : region.name}
+                    caption={(coast ? "" : t.city + " · ") + title}
+                  />
+                </h1>
+              ) : (
+                <>
+                  <div className="heroTitle">
+                    {!a.list && <span className="eyebrow">{t.city}</span>}
+                    <h1>{title}</h1>
+                  </div>
+                </>
+              )}
               {!t.hideart && t.art && <img src={t.art} alt="" />}
             </div>
             {explore && (

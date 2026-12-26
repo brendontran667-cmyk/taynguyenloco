@@ -144,7 +144,20 @@ for (const slug of ["tay-nguyen", "da-nang", "vung-tau"]) {
       Buffer.from(built.outputFiles[0].contents).toString("base64")
   );
   const byId = new Map(city.coastalCafes.map((c) => [c.id, c]));
-  assert.equal(byId.size, 24);
+  assert.equal(byId.size, slug === "da-nang" ? 30 : 32);
+  assert.equal(byId.size, city.coastalCafes.length);
+  for (const c of city.coastalCafes) {
+    assert(c.description && c.source.startsWith("https://"));
+    const media = photographs[c.id];
+    if (Number(c.id.split("-")[2]) >= 100)
+      assert(media?.urls.length && c.address);
+    if (!media) continue;
+    assert.equal(media.urls.length, media.sources.length);
+    for (const url of media.urls)
+      assert(
+        (await readFile("docs/" + url)).toString("ascii", 8, 12) === "WEBP",
+      );
+  }
   assert(
     city.coastalCafes.every((c) => city.within(c) && !c.rating && !c.count),
   );

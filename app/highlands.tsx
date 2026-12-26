@@ -173,7 +173,7 @@ export function Highlands({ city = false }: { city?: boolean } = {}) {
           </g>
         ))}
         <image
-          href="/branch.svg"
+          href="./branch.svg"
           width="171"
           height="81"
           x="323"

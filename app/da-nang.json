@@ -8,6 +8,56 @@
     "dist": 20
   },
   {
+    "id": "da-nang-105",
+    "name": "Cloud Garden",
+    "lat": 16.074537,
+    "lng": 108.243533,
+    "street": "Lê Mạnh Trinh"
+  },
+  {
+    "id": "da-nang-17",
+    "name": "Brewman",
+    "lat": 16.0643,
+    "lng": 108.222987,
+    "street": "Kiệt 27 Thái Phiên",
+    "dist": 13
+  },
+  {
+    "id": "da-nang-104",
+    "name": "Út Tịch Café",
+    "lat": 16.068924,
+    "lng": 108.224929,
+    "street": "Bạch Đằng"
+  },
+  {
+    "id": "da-nang-101",
+    "name": "IKIGAI Garden Cafe",
+    "lat": 16.073692,
+    "lng": 108.220739,
+    "street": "Nguyễn Chí Thanh"
+  },
+  {
+    "id": "da-nang-102",
+    "name": "Outta Da Blue",
+    "lat": 16.069723,
+    "lng": 108.217741,
+    "street": "Pasteur"
+  },
+  {
+    "id": "da-nang-106",
+    "name": "Brewing Hood",
+    "lat": 16.050428,
+    "lng": 108.243168,
+    "street": "An Thượng 40"
+  },
+  {
+    "id": "da-nang-107",
+    "name": "Six On Six",
+    "lat": 16.043298,
+    "lng": 108.244187,
+    "street": "Bà Huyện Thanh Quan"
+  },
+  {
     "id": "da-nang-12",
     "name": "Cộng Cà Phê",
     "lat": 16.069027,
@@ -54,14 +104,6 @@
     "lng": 108.221587,
     "street": "Phạm Hồng Thái",
     "dist": 10
-  },
-  {
-    "id": "da-nang-17",
-    "name": "Brewman",
-    "lat": 16.0643,
-    "lng": 108.222987,
-    "street": "Kiệt 27 Thái Phiên",
-    "dist": 13
   },
   {
     "id": "da-nang-18",
@@ -112,14 +154,6 @@
     "dist": 12
   },
   {
-    "id": "da-nang-31",
-    "name": "KATE Coffee & Tea",
-    "lat": 16.042236,
-    "lng": 108.246928,
-    "street": "Trần Văn Dư",
-    "dist": 10
-  },
-  {
     "id": "da-nang-23",
     "name": "Me Coffee Roastery",
     "lat": 16.04687,
@@ -142,14 +176,6 @@
     "lng": 108.204507,
     "street": "Trường Thi 6",
     "dist": 7
-  },
-  {
-    "id": "da-nang-7",
-    "name": "The Local Bean",
-    "lat": 16.061496,
-    "lng": 108.219425,
-    "street": "Lê Đình Dương",
-    "dist": 20
   },
   {
     "id": "da-nang-11",
@@ -176,19 +202,35 @@
     "dist": 11
   },
   {
-    "id": "da-nang-2",
-    "name": "Angles Coffee Bar",
-    "lat": 16.064027,
-    "lng": 108.208278,
-    "street": "Phan Thanh",
-    "dist": 5
-  },
-  {
     "id": "da-nang-5",
     "name": "1981 Coffee & Tea",
     "lat": 16.059145,
     "lng": 108.205708,
     "street": "Nguyễn Tri Phương",
     "dist": 11
+  },
+  {
+    "id": "da-nang-31",
+    "name": "KATE Coffee & Tea",
+    "lat": 16.042236,
+    "lng": 108.246928,
+    "street": "Trần Văn Dư",
+    "dist": 10
+  },
+  {
+    "id": "da-nang-7",
+    "name": "The Local Bean",
+    "lat": 16.061496,
+    "lng": 108.219425,
+    "street": "Lê Đình Dương",
+    "dist": 20
+  },
+  {
+    "id": "da-nang-2",
+    "name": "Angles Coffee Bar",
+    "lat": 16.064027,
+    "lng": 108.208278,
+    "street": "Phan Thanh",
+    "dist": 5
   }
 ]

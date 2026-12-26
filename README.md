@@ -3,7 +3,9 @@
 Trang gốc mở bản đồ địa hình 3D minh họa. Ba trang riêng dùng chung bộ giao diện, tài khoản Firebase và quyền quản trị. Ứng dụng lọc dữ liệu theo vùng ở phía trình duyệt. Các liên kết dạng `#detail/…` cũ tại trang gốc được chuyển về `tay-nguyen/`.
 
 - `tay-nguyen/` có 84 quán ở Buôn Ma Thuột.
-- `da-nang/` và `vung-tau/` mỗi trang có 24 địa điểm ban đầu. Đường gần nhất là gợi ý vị trí, giờ và giá chưa rõ được để trống. Các ảnh đại diện minh họa có chú thích. Hai nguồn bổ sung là [XLIII](https://xliiicoffee.com/location/xliii-coffee-da-nang/) và [Lightroom](https://ghienvungtau.com/quan-cafe-lightroom-vung-tau/).
+- `da-nang/` có 30 điểm và `vung-tau/` có 32 điểm. Trong 62 địa điểm, 52 có hồ sơ bổ sung ngoài bản đồ, 44 có ảnh với nguồn tại `app/coastal-photos.json`, 18 còn thiếu ảnh. Tọa độ và giờ mở cửa chỉ là thông tin tham khảo. Không nhập điểm của dịch vụ khác. Thẻ nổi bật là lựa chọn biên tập.
+- Ảnh nền địa danh và giấy phép tương ứng được liệt kê tại [Nguồn ảnh](public/credits.html). Ảnh quán lấy từ các trang giới thiệu công khai. Quyền ảnh thuộc chủ sở hữu tương ứng, chưa xác minh giấy phép tái sử dụng của từng ảnh quán. Cormorant Garamond theo SIL OFL.
+- Bề mặt địa hình `public/relief.webp` là lớp tô bóng tính từ ô độ cao Mapzen z8, phủ theo tọa độ của lưới 3D.
 
 Dữ liệu đường và địa điểm ven biển từ [OpenFreeMap](https://openfreemap.org/) và OpenMapTiles, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Các cơ sở dữ liệu dẫn xuất trong `app/{da-nang,vung-tau}.json` và `public/{da-nang,vung-tau}.json` được chia sẻ theo ODbL. Tâm bản đồ và màu sắc đặt tại `app/region.ts`.
 

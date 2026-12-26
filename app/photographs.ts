@@ -1,3 +1,4 @@
+import coastal from "./coastal-photos.json";
 // Source pages follow photo order.
 export const photographs: Record<
   string,
@@ -242,3 +243,7 @@ export const photographs: Record<
   "bmt-31960": { urls: ["/cafes/illustration.svg"], sources: [] },
   "bmt-31963": { urls: ["/cafes/illustration.svg"], sources: [] },
 };
+
+for (const [id, group] of Object.entries(coastal)) {
+  photographs[id] = { ...group, urls: group.urls.map((path) => "." + path) };
+}

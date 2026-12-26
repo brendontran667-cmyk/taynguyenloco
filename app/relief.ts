@@ -1,41 +1,74 @@
 import { pts, rings, faces } from "./terrain.json";
 import { regions, type Region } from "./region";
 
-const surface = faces.map(([a, b, c]) => {
-  const [x, y, h] = pts[a],
-    [u, v, s] = pts[b],
-    [p, q, t] = pts[c];
-  const det = (u - x) * (q - y) - (p - x) * (v - y) || 1;
-  const east = ((s - h) * (q - y) - (t - h) * (v - y)) / det / 10;
-  const south = ((u - x) * (t - h) - (p - x) * (s - h)) / det / 10;
-  const light = Math.max(
-    -0.4,
-    Math.min(
-      0.4,
-      (east * 0.55 + south * 0.65) / Math.sqrt(1 + east * east + south * south),
-    ),
-  );
-  const z = (h + s + t) / 30;
-  const base =
-    z < 1
-      ? [183, 197, 121]
-      : z < 3
-        ? [137, 175, 104]
-        : z < 6
-          ? [96, 151, 94]
-          : z < 12
-            ? [66, 125, 87]
-            : z < 20
-              ? [54, 100, 76]
-              : [98, 127, 94];
-  return {
-    a,
-    b,
-    c,
-    color:
-      "rgb(" + base.map((n) => Math.round(n * (1 + light))).join(",") + ")",
+// The texture covers x = -150..150, y = -300..300 in mesh coordinates.
+let pixels: Uint32Array | undefined;
+let buffer: HTMLCanvasElement | undefined;
+export function loadRelief(ready: () => void) {
+  const image = new Image();
+  image.onload = () => {
+    const source = document.createElement("canvas");
+    source.width = 900;
+    source.height = 1800;
+    const ctx = source.getContext("2d")!;
+    ctx.drawImage(image, 0, 0);
+    pixels = new Uint32Array(ctx.getImageData(0, 0, 900, 1800).data.buffer);
+    ready();
   };
-});
+  image.src = "./relief.webp";
+  return () => {
+    image.onload = null;
+  };
+}
+
+// Interpolate texture coordinates over projected triangles in one shared
+// pixel buffer. Canvas clip paths per triangle leave antialiased seams.
+function terrainSurface(
+  ctx: CanvasRenderingContext2D,
+  points: ReadonlyArray<readonly [number, number]>,
+  density: number,
+) {
+  if (!pixels) return;
+  const size = Math.min(3, Math.max(1, density));
+  const width = Math.ceil(540 * size),
+    height = Math.ceil(780 * size);
+  buffer ??= document.createElement("canvas");
+  if (buffer.width !== width || buffer.height !== height) {
+    buffer.width = width;
+    buffer.height = height;
+  }
+  const off = buffer.getContext("2d")!,
+    frame = off.createImageData(width, height);
+  const data = new Uint32Array(frame.data.buffer);
+  const screen = points.map(([x, y]) => [(x + 270) * size, (y + 390) * size]);
+  for (const [a, b, c] of faces) {
+    const [ax, ay] = screen[a],
+      [bx, by] = screen[b],
+      [cx, cy] = screen[c];
+    const det = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+    if (Math.abs(det) < 0.001) continue;
+    const x0 = Math.max(0, Math.ceil(Math.min(ax, bx, cx))),
+      x1 = Math.min(width - 1, Math.max(ax, bx, cx));
+    const y0 = Math.max(0, Math.ceil(Math.min(ay, by, cy))),
+      y1 = Math.min(height - 1, Math.max(ay, by, cy));
+    const [u, v] = pts[c],
+      du = pts[a][0] - u,
+      dv = pts[a][1] - v,
+      eu = pts[b][0] - u,
+      ev = pts[b][1] - v;
+    for (let y = y0; y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const s = ((by - cy) * (x - cx) + (cx - bx) * (y - cy)) / det,
+          t = ((cy - ay) * (x - cx) + (ax - cx) * (y - cy)) / det;
+        if (s < -0.00001 || t < -0.00001 || s + t > 1.00001) continue;
+        const i = Math.floor((150 + u + s * du + t * eu) * 3),
+          j = Math.floor((300 + v + s * dv + t * ev) * 3);
+        data[y * width + x] = pixels[j * 900 + i];
+      }
+  }
+  off.putImageData(frame, 0, 0);
+  ctx.drawImage(buffer, -270, -390, width / size, height / size);
+}
 export function drawTerrain(
   canvas: HTMLCanvasElement,
   turn: number,
@@ -76,7 +109,7 @@ export function drawTerrain(
   }
   ctx.lineJoin = "round";
   for (const ring of rings) {
-    trace(ring, -29);
+    trace(ring, -15);
     ctx.shadowColor = "#123e3a66";
     ctx.shadowBlur = 18 * scale * ratio;
     ctx.shadowOffsetY = 10 * scale * ratio;
@@ -84,16 +117,16 @@ export function drawTerrain(
     ctx.fill();
     ctx.shadowColor = "transparent";
     ctx.shadowOffsetY = 0;
-    for (let d = -29; d < 0; d += 2) {
+    for (let d = -15; d < 0; d += 2) {
       trace(ring, d);
       ctx.fillStyle =
-        d < -23
+        d < -11
           ? "#264b42"
-          : d < -18
+          : d < -9
             ? "#54755b"
-            : d < -12
+            : d < -6
               ? "#987345"
-              : d < -6
+              : d < -3
                 ? "#c29a5d"
                 : "#ebca88";
       ctx.fill();
@@ -105,22 +138,12 @@ export function drawTerrain(
   ctx.save();
   trace(rings[1], 0);
   ctx.clip();
-  const points = pts.map(([x, y, h]) => project(x, y, h / 10));
-  ctx.lineWidth = 0.65;
-  for (const { a, b, c, color } of surface) {
-    ctx.beginPath();
-    ctx.moveTo(...points[a]);
-    ctx.lineTo(...points[b]);
-    ctx.lineTo(...points[c]);
-    ctx.closePath();
-    ctx.strokeStyle = ctx.fillStyle = color;
-    ctx.fill();
-    ctx.stroke();
-  }
+  const points = pts.map(([x, y, h]) => project(x, y, h / 32));
+  terrainSurface(ctx, points, scale * ratio * 1.35);
   ctx.restore();
   trace(rings[1], 0);
-  ctx.strokeStyle = "#fff2b2";
-  ctx.lineWidth = 1.35;
+  ctx.strokeStyle = "#fff5d6";
+  ctx.lineWidth = 1;
   ctx.stroke();
   const locate = (lng: number, lat: number, z = 0) => {
     const [x, y] = project((lng - 106) * 38, (16 - lat) * 40, z);

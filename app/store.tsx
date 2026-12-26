@@ -242,9 +242,9 @@ export function useAppState() {
           c.id,
           {
             ...c,
-            photos: coast
-              ? ["./cafes/" + slug + "-" + (i % 3) + "-illustration.svg"]
-              : photographs[c.id]?.urls || [],
+            photos:
+              photographs[c.id]?.urls ||
+              (coast ? ["./cafes/" + slug + "-illustration.svg"] : []),
             featured: i < 4,
             created: places.length - i,
           },

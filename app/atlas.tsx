@@ -9,9 +9,9 @@ import {
   MapPinned,
 } from "lucide-react";
 import { regions, type Region } from "./region";
-import { drawTerrain } from "./relief";
-import { Highlands } from "./highlands";
-import { CoastArt } from "./coast-art";
+import { drawTerrain, loadRelief } from "./relief";
+import { ScenicTitle } from "./scenic-title";
+
 const ids: Region[] = ["da-nang", "tay-nguyen", "vung-tau"];
 const start = { turn: -0.09, tilt: 0.46, zoom: 1 };
 export default function Atlas() {
@@ -44,9 +44,11 @@ export default function Atlas() {
       if (!frame) frame = requestAnimationFrame(paint);
     };
     const observer = new ResizeObserver(wake.current);
+    const clear = loadRelief(wake.current);
     observer.observe(node);
     wake.current();
     return () => {
+      clear();
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
@@ -88,17 +90,7 @@ export default function Atlas() {
               {...events(id)}
               style={{ "--accent": regions[id].green } as React.CSSProperties}
             >
-              <span className="postmark">
-                {id === "tay-nguyen" ? (
-                  <Highlands city />
-                ) : (
-                  <CoastArt city={id} />
-                )}
-              </span>
-              <span>
-                <b>{regions[id].name}</b>
-                <small>{regions[id].intro}</small>
-              </span>
+              <ScenicTitle id={id} />
               <ArrowUpRight />
             </a>
           ))}
@@ -206,6 +198,7 @@ export default function Atlas() {
         <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">
           Mapzen
         </a>
+        · <a href="./credits.html">Ảnh</a>
       </footer>
     </main>
   );
