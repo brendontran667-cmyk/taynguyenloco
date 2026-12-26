@@ -73,9 +73,6 @@ export default function Atlas() {
     <main className="atlas">
       <section className="atlasCopy">
         <div className="atlasBrand">
-          <div className="atlasKicker">
-            <i /> Bản đồ cà phê Việt Nam
-          </div>
           <Wordmark preview={active} />
           <p>Chọn một vùng, khám phá một gu cà phê.</p>
         </div>

@@ -3,6 +3,7 @@ import { brand, coast, region, slug, regions } from "./region";
 import { Bridge, Lighthouse, Boat } from "./coast-art";
 import { Album, CoffeeCup } from "./coffee-art";
 import { Phin, Cherries, Longhouse, Plateau } from "./ban-me";
+import { RegionalLogo } from "./regional-logo";
 import { ScenicTitle } from "./scenic-title";
 
 import { Taste } from "./taste";
@@ -233,16 +234,13 @@ function Header({ city, area }: { city: () => void; area: string }) {
           ) : t.brand !== brand ? (
             <span>{t.brand}</span>
           ) : (
-            <>
-              <span>{region.name}</span>
-              <b>Lô Cồ</b>
-            </>
+            <RegionalLogo />
           )}
         </a>
         <span className="bar" />
         <button onClick={city} className="city">
           <MapPin size={20} />
-          {area || t.city}
+          <span>{area || t.city}</span>
           <ChevronDown size={16} />
         </button>
       </div>
