@@ -4674,45 +4674,6 @@ main.atlas {
     0 100%
   );
 }
-.sceneTitle.vung-tau {
-  --offset: -43%;
-  --center: 43%;
-  --clip: polygon(
-    0 16%,
-    12% 19%,
-    20% 24%,
-    25% 37%,
-    32% 46%,
-    40% 48%,
-    49% 51%,
-    56% 48%,
-    62% 51%,
-    67% 61%,
-    85% 68%,
-    100% 72%,
-    100% 100%,
-    0 100%
-  );
-}
-.sceneTitle.tay-nguyen {
-  --offset: -47%;
-  --center: 47%;
-  --clip: polygon(
-    0 65%,
-    10% 60%,
-    16% 54%,
-    22% 55%,
-    31% 54%,
-    38% 52%,
-    45% 54%,
-    53% 58%,
-    75% 57%,
-    85% 51%,
-    100% 45%,
-    100% 100%,
-    0 100%
-  );
-}
 .sceneTitle .backdrop {
   filter: brightness(0.64) saturate(1.3);
 }
@@ -4760,8 +4721,8 @@ main.atlas {
   z-index: 1;
   text-shadow: 0 1px 4px #0006;
 }
-.hot .sceneTitle img,
-.cityCover:hover img {
+.hot .sceneTitle > img,
+.cityCover:hover .sceneTitle > img {
   scale: 1.06;
 }
 .hot .sceneType,
@@ -4826,28 +4787,6 @@ main.atlas {
 }
 .sceneTitle.da-nang .sceneType {
   font-size: min(14cqw, 57cqh);
-  translate: 0 -4cqh;
-}
-.sceneTitle.vung-tau {
-  --offset: -37%;
-  --center: 37%;
-}
-.sceneTitle.vung-tau .foreground {
-  mask-image: linear-gradient(to bottom, transparent 36%, #000 41%);
-}
-.sceneTitle.vung-tau .sceneType {
-  margin-left: 6%;
-  font-size: min(13cqw, 55cqh);
-}
-.sceneTitle.tay-nguyen {
-  --offset: -52%;
-  --center: 52%;
-}
-.sceneTitle.tay-nguyen .foreground {
-  mask-image: linear-gradient(to bottom, transparent 49%, #000 54%);
-}
-.sceneTitle.tay-nguyen .sceneType {
-  font-size: min(10.8cqw, 53cqh);
   translate: 0 -4cqh;
 }
 .sceneTitle .sceneType {
@@ -4940,5 +4879,142 @@ main.atlas {
 @media (max-width: 760px) and (min-height: 591px) {
   main:not(.tour):not(.list) .headline.landscape {
     height: clamp(89px, 13.8dvh, 135px);
+  }
+}
+
+.sceneTitle.vung-tau {
+  --offset: -52%;
+  --center: 52%;
+  background: #0c4052;
+}
+.sceneTitle.vung-tau .backdrop {
+  filter: saturate(1.5) brightness(0.67);
+  opacity: 0.88;
+}
+.vung-tau .sceneType {
+  font-size: min(14.4cqw, 54cqh);
+  word-spacing: 0.37em;
+  translate: 0 -4cqh;
+}
+.sceneTitle .lighthouse,
+.sceneTitle .coffeeSprig {
+  position: absolute;
+  pointer-events: none;
+  transition: transform 0.8s cubic-bezier(0.2, 0.6, 0.3, 1);
+}
+.sceneTitle .lighthouse {
+  height: min(108cqh, 34cqw);
+  aspect-ratio: 400/601;
+  top: calc(50% - min(56cqh, 17cqw));
+  left: calc(50% + min(5cqw, 18cqh));
+  translate: -47% 0;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(2px 4px 5px #04172577);
+}
+.sceneTitle .lighthouse img,
+.sceneTitle .coffeeSprig img {
+  top: 0;
+  translate: none;
+  left: 0;
+  width: 100%;
+}
+.sceneTitle .lighthouse img {
+  mask: url(./den-mask.svg) center/100% 100%;
+  filter: sepia(0.23) brightness(1.24) contrast(1.05);
+}
+.sceneTitle .lighthouse:before {
+  content: "";
+  position: absolute;
+  top: 25%;
+  left: 48%;
+  width: 50cqw;
+  height: 27%;
+  transform-origin: left center;
+  translate: 0 -50%;
+  rotate: -5deg;
+  background: linear-gradient(90deg, #ffe6a699, #ffedb91a 68%, transparent);
+  clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 60%);
+  mask-image: linear-gradient(transparent, #000 45%, #000 55%, transparent);
+  animation: panLight 7s alternate infinite ease-in-out;
+}
+.sceneTitle .lighthouse i {
+  position: absolute;
+  left: 48%;
+  top: 24%;
+  translate: -50% -50%;
+  width: 6%;
+  aspect-ratio: 1;
+  background: #fffee3;
+  box-shadow:
+    0 0 5px 2px #ffc154,
+    0 0 13px 5px #ffb13caa;
+  border-radius: 50%;
+}
+@keyframes panLight {
+  to {
+    rotate: 5deg;
+    opacity: 0.5;
+  }
+}
+.sceneTitle.tay-nguyen {
+  --offset: -48%;
+  --center: 48%;
+  background: linear-gradient(165deg, #133526, #d39050);
+}
+.sceneTitle.tay-nguyen .backdrop {
+  mix-blend-mode: luminosity;
+  opacity: 0.82;
+  filter: brightness(0.55) contrast(1.26);
+}
+.tay-nguyen .sceneType {
+  font-size: min(11.1cqw, 51cqh);
+  translate: 0 -4cqh;
+}
+.sceneTitle .coffeeSprig {
+  width: 47%;
+  aspect-ratio: 800/503;
+  left: -8%;
+  top: 62%;
+  translate: 0 -28%;
+  transform: rotate(-14deg) scaleX(-1);
+  filter: drop-shadow(1px 3px 3px #08170999);
+}
+.sceneTitle .coffeeSprig img {
+  clip-path: inset(1px);
+  mask: url(./ca-mask.svg) center/100% 100%;
+  filter: saturate(1.23) brightness(0.79);
+}
+:is(.hot, .cityCover:hover) .coffeeSprig {
+  transform: translateY(-3%) rotate(-11deg) scaleX(-1.06) scaleY(1.06);
+}
+:is(.hot, .cityCover:hover) .lighthouse {
+  transform: scale(1.05);
+}
+.sceneTitle:not(.da-nang) .sceneType {
+  margin-right: 0;
+}
+:is(.hot, .cityCover:hover) .sceneTitle:not(.da-nang) .sceneType {
+  letter-spacing: 0.029em;
+  translate: 0 -6cqh;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sceneTitle .lighthouse:before {
+    animation: none;
+  }
+}
+
+.sceneTitle:not(.da-nang) small {
+  text-shadow:
+    0 1px 3px #001c20,
+    0 1px 8px #000;
+}
+@media (min-width: 761px) {
+  .destinations .sceneTitle.vung-tau .sceneType,
+  .destinations .sceneTitle.vung-tau .lighthouse {
+    margin-left: -2.6cqw;
+  }
+  .destinations .sceneTitle.vung-tau .sceneType {
+    margin-right: 2.6cqw;
+    font-size: min(13.5cqw, 54cqh);
   }
 }

@@ -12,7 +12,19 @@ export function ScenicTitle({
     <span className={"sceneTitle " + id}>
       <img alt="" className="backdrop" src={"./" + id + ".webp"} />
       <span className="sceneType">{name || regions[id].name}</span>
-      <img alt="" className="foreground" src={"./" + id + ".webp"} />
+      {id === "da-nang" ? (
+        <img alt="" className="foreground" src="./da-nang.webp" />
+      ) : id === "vung-tau" ? (
+        <span className="lighthouse" aria-hidden="true">
+          <img alt="" src="./hai-dang.webp" />
+          <i />
+        </span>
+      ) : (
+        <span className="coffeeSprig" aria-hidden="true">
+          <img alt="" src="./ca-phe.webp" />
+        </span>
+      )}
+
       <small>{caption || regions[id].intro}</small>
     </span>
   );
