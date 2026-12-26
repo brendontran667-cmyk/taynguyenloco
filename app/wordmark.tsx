@@ -97,7 +97,7 @@ export function Wordmark({ preview }: { preview?: Region }) {
                 <img
                   alt=""
                   className="wordAccent"
-                  src={id === "da-nang" ? "./da-nang.webp" : "./ca-phe.webp"}
+                  src={id === "da-nang" ? "./da-nang.webp" : "./coffee-sprig.svg"}
                 />
               )}
             </span>

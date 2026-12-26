@@ -21,7 +21,7 @@ export function ScenicTitle({
         </span>
       ) : (
         <span className="coffeeSprig" aria-hidden="true">
-          <img alt="" src="./ca-phe.webp" />
+          <img alt="" src="./coffee-sprig.svg" />
         </span>
       )}
 

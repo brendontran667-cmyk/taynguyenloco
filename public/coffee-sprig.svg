@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 132">
+ <defs>
+  <linearGradient id="canopy" x1="0" y1="0" x2=".3" y2="1">
+   <stop stop-color="#abbd52"/><stop offset=".27" stop-color="#69963d"/>
+   <stop offset=".62" stop-color="#357339"/><stop offset="1" stop-color="#153e29"/>
+  </linearGradient>
+  <linearGradient id="shade" x2=".8" y2=".3"><stop stop-color="#0e402d"/><stop offset=".58" stop-color="#35743a"/><stop offset="1" stop-color="#6c8e34"/></linearGradient>
+  <radialGradient id="cherry" cx=".34" cy=".25" r=".77">
+   <stop stop-color="#ff9471"/><stop offset=".24" stop-color="#ef4b30"/><stop offset=".57" stop-color="#bf2220"/><stop offset=".9" stop-color="#801617"/><stop offset="1" stop-color="#561e16"/>
+  </radialGradient>
+  <radialGradient id="ripe" cx=".34" cy=".24" r=".8">
+   <stop stop-color="#ffad89"/><stop offset=".3" stop-color="#d23529"/><stop offset=".65" stop-color="#a41524"/><stop offset="1" stop-color="#52101c"/>
+  </radialGradient>
+  <g id="leaf">
+   <path fill="url(#canopy)" d="M0 0Q7-16 20-19Q34-29 48-26Q63-31 81-24Q95-24 111-14Q128-9 141-3Q123 2 110 11Q100 19 84 20Q69 27 54 24Q39 26 26 18Q9 14 0 0"/>
+   <path fill="url(#shade)" d="M0 0Q66-10 141-3Q123 2 110 11Q100 19 84 20Q69 27 54 24Q39 26 26 18Q9 14 0 0"/>
+   <path d="M1 0Q58-11 137-3Q62-8 1 2" fill="#c9d67b"/>
+   <g fill="none" stroke="#b6d076" stroke-width="1.25" stroke-linecap="round" opacity=".7">
+    <path d="M16-2Q20-11 32-19M32-4Q40-18 53-23M51-5Q61-19 74-23M71-6Q83-17 93-18M93-5L109-12"/>
+    <path d="M15 0Q20 10 31 15M31-2Q43 14 55 20M51-4Q60 12 77 18M71-4Q82 7 95 12M92-4Q103 3 112 5"/>
+   </g>
+   <path d="M8-5Q40-35 84-21Q47-22 8-5" fill="#fffcc1" opacity=".18"/>
+  </g>
+  <g id="berry">
+   <ellipse rx="15" ry="17"/>
+   <path d="M-10-5Q-9-13 0-13Q-7-11-10-5" fill="#ffe5b9"/>
+   <ellipse cx="3" cy="12" rx="3" ry="1.6" fill="#59161c" opacity=".72"/>
+  </g>
+ </defs>
+ <path d="M78 71Q129 89 190 47M136 71L140 101M163 61L175 87" stroke="#6f5329" stroke-width="6" stroke-linecap="round" fill="none"/>
+ <use href="#leaf" transform="translate(125 72) rotate(187) scale(.84 .96)"/>
+ <use href="#leaf" transform="translate(172 58) rotate(-21) scale(.86 .84)"/>
+ <use href="#leaf" transform="translate(168 61) rotate(21) scale(1.09 1.28)"/>
+ <g fill="url(#ripe)">
+  <use href="#berry" transform="translate(124 59) rotate(-20)"/>
+  <use href="#berry" transform="translate(145 45) rotate(5) scale(.92)"/>
+  <use href="#berry" transform="translate(159 72) rotate(-11)"/>
+  <use href="#berry" transform="translate(136 104) rotate(16) scale(.95)"/>
+ </g>
+ <g fill="url(#cherry)">
+  <use href="#berry" transform="translate(168 47) rotate(20) scale(.87)"/>
+  <use href="#berry" transform="translate(118 86) rotate(-19)"/>
+  <use href="#berry" transform="translate(156 99) rotate(19) scale(.9)"/>
+  <use href="#berry" transform="translate(140 73) rotate(13) scale(1.06)"/>
+ </g>
+</svg>

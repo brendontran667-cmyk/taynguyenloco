@@ -4939,21 +4939,16 @@ main.atlas {
   translate: 0 -4cqh;
 }
 .sceneTitle .coffeeSprig {
-  width: 47%;
-  aspect-ratio: 800/503;
-  left: -8%;
-  top: 62%;
-  translate: 0 -28%;
-  transform: rotate(-14deg) scaleX(-1);
-  filter: drop-shadow(1px 3px 3px #08170999);
-}
-.sceneTitle .coffeeSprig img {
-  clip-path: inset(1px);
-  mask: url(./ca-mask.svg) center/100% 100%;
-  filter: saturate(1.23) brightness(0.79);
+  width: min(29cqw, 102cqh);
+  aspect-ratio: 320/132;
+  left: 1%;
+  top: 67%;
+  translate: 0 -50%;
+  transform: rotate(-10deg);
+  filter: drop-shadow(1px 3px 3px #08170980);
 }
 :is(.hot, .cityCover:hover) .coffeeSprig {
-  transform: translateY(-3%) rotate(-11deg) scaleX(-1.06) scaleY(1.06);
+  transform: translateY(-4%) rotate(-6deg) scale(1.03);
 }
 :is(.hot, .cityCover:hover) .lighthouse {
   transform: scale(1.05);
@@ -5079,13 +5074,13 @@ main.atlas {
   translate: 0 0;
 }
 .tay-nguyen .wordAccent {
-  width: 33%;
-  top: 48%;
-  left: 30%;
-  mask: url(./word-leaf.svg) center/100% 100% no-repeat;
-  transform: scaleX(-1) rotate(22deg);
-  filter: saturate(1.08) brightness(0.85);
-  transform-origin: 32% 46%;
+  translate: 0 1cqw;
+  width: 36%;
+  top: 49%;
+  left: 32%;
+  transform: rotate(-6deg);
+  transform-origin: 46% 55%;
+  filter: drop-shadow(0 1px 1px #29331426);
 }
 .da-nang .wordAccent {
   width: 146%;
@@ -5180,9 +5175,7 @@ main.atlas {
   animation: landscapeDrift 12s ease-in-out infinite alternate;
 }
 .letterScene.tay-nguyen[data-visible="true"] .wordAccent {
-  animation:
-    leafWind 5s ease-in-out infinite,
-    revealAccent 1.1s cubic-bezier(0.25, 0.7, 0.34, 1) both;
+  animation: leafWind 5s ease-in-out infinite;
 }
 .letterScene.da-nang[data-visible="true"] .wordAccent {
   animation:
@@ -5229,55 +5222,70 @@ main.atlas {
 
 /* Regional signature */
 .regionalSignature {
-  --gilt: #ffd08a;
-  display: flex;
-  align-items: center;
-  gap: 0.23em;
+  --fruitInk: #ffb374;
+  display: grid;
+  position: relative;
+  width: 3.65em;
   font-size: 36px;
+  justify-items: center;
+  padding-right: 0.62em;
+  color: inherit;
+}
+[data-region="da-nang"] .regionalSignature {
+  --fruitInk: #ffc660;
+}
+[data-region="vung-tau"] .regionalSignature {
+  --fruitInk: #ff9579;
 }
 .lightHeader .regionalSignature {
-  --gilt: #9d4a24;
+  --fruitInk: var(--clay);
 }
-.regionalSignature svg {
-  height: 1.48em;
-  width: auto;
-  overflow: visible;
-  flex: none;
+.regionalSignature small {
+  color: inherit;
+  color: color-mix(in srgb, currentColor 68%, var(--fruitInk));
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.62em;
+  width: 100%;
+  font:
+    700 0.292em/1.3 Arial,
+    sans-serif;
+  letter-spacing: 0.155em;
+  padding-left: 0.155em;
+  text-transform: uppercase;
 }
-.regionalSignature > span {
-  display: grid;
-  justify-items: center;
-  gap: 0.09em;
+.regionalSignature small:before,
+.regionalSignature small:after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: currentColor;
+  opacity: 0.65;
 }
 header .regionalSignature b {
   font:
-    650 1em/1.03 Locoserif,
+    700 1.2em/1 Locoserif,
     Georgia,
     serif;
-  letter-spacing: -0.055em;
-  text-transform: uppercase;
+  letter-spacing: -0.032em;
+  padding-right: 0.032em;
+  margin-top: 0;
 }
-.regionalSignature small {
-  font:
-    600 0.273em/1.24 Arial,
-    sans-serif;
-  text-transform: uppercase;
-  letter-spacing: 0.17em;
-  padding-left: 0.17em;
-  color: var(--gilt);
+.regionalSignature svg {
+  position: absolute;
+  width: 0.94em;
+  right: -0.21em;
+  top: 0.46em;
+  transform: rotate(8deg);
+  overflow: visible;
 }
-.regionalSignature svg path,
-.regionalSignature svg circle {
-  transition: transform 0.55s ease;
+.coffeeLeaves {
+  transform-origin: 6px 33px;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.localLogo:hover .sealSun {
-  transform: translateY(-2px);
-}
-.sealRay {
-  transform-origin: 26px 15px;
-}
-.localLogo:hover .sealRay {
-  transform: rotate(-12deg);
+.localLogo:hover .coffeeLeaves {
+  transform: rotate(-16deg);
 }
 header .identity,
 header .city,
