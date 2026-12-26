@@ -1,4 +1,6 @@
 "use client";
+import { region } from "./region";
+
 import { Trail, Album } from "./coffee-art";
 import { useState } from "react";
 import {
@@ -274,7 +276,9 @@ export function GroupForm({
             maxLength={90}
             value={g.title}
             onChange={(e) => update({ ...g, title: e.target.value })}
-            placeholder={tour ? "Một ngày ở Ban Mê" : "Quán mình muốn ghé"}
+            placeholder={
+              tour ? "Một ngày ở " + region.city : "Quán mình muốn ghé"
+            }
           />
         </label>
         {tour &&

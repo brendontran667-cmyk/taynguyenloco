@@ -1,14 +1,16 @@
+import { region, slug } from "./region";
 import type { Coords } from "./model";
 export type Point = [number, number];
 export type Line = [string, string, number[], string];
 export type View = { x: number; y: number; s: number };
 export const project = ({ lat, lng }: Coords): Point => [
-  ((lng / 180 + 1) * 8192 - 13109) * 4096,
-  ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) * 8192 - 7610) *
+  ((lng / 180 + 1) * 8192 - region.x) * 4096,
+  ((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) * 8192 -
+    region.y) *
     4096,
 ];
 export const initial = (): View => {
-  const [x, y] = project({ lng: 108.0468, lat: 12.68345 });
+  const [x, y] = project({ lng: region.lng, lat: region.lat });
   return { x, y, s: 0.1 };
 };
 export const limit = (n: number, min: number, max: number) =>
@@ -84,20 +86,35 @@ const land: Record<string, string> = {
   retail: "#eae1d1",
   building: "#ded8cc",
 };
-const landmarks: [string, number, number, string][] = [
-  ["Buôn Ma Thuột", 108.044668, 12.679703, "city"],
-  ["Hồ Ea Tam", 108.055773, 12.67426, "water"],
-  ["Hồ Ông Giám", 108.07303, 12.673213, "water"],
-  ["Công viên Phù Đổng", 108.065225, 12.694325, "park"],
-  ["Công viên Thành Nhất", 108.00773, 12.685, "park"],
-  ["Công viên Lạng Sơn", 108.02614, 12.68286, "park"],
-  ["Công viên Sơn La", 108.03327, 12.6648, "park"],
-  ["Công viên Nguyễn Tất Thành", 108.05583, 12.68637, "park"],
-  ["Bảo tàng Đắk Lắk", 108.04212, 12.67604, "landmark"],
-  ["Lâm viên Buôn Ma Thuột", 108.068824, 12.705765, "park"],
-  ["Hoa viên Đinh Tiên Hoàng", 108.04658, 12.68072, "park"],
-  ["Ngã Sáu", 108.044658, 12.679808, "landmark"],
-];
+const landmarks: [string, number, number, string][] =
+  slug === "da-nang"
+    ? [
+        ["Đà Nẵng", 108.219, 16.066, "city"],
+        ["Sông Hàn", 108.228, 16.071, "water"],
+        ["Mỹ Khê", 108.249, 16.061, "water"],
+        ["Cầu Rồng", 108.227, 16.061, "landmark"],
+      ]
+    : slug === "vung-tau"
+      ? [
+          ["Vũng Tàu", 107.083, 10.353, "city"],
+          ["Bãi Trước", 107.07, 10.345, "water"],
+          ["Bãi Sau", 107.096, 10.342, "water"],
+          ["Núi Nhỏ", 107.08, 10.336, "landmark"],
+        ]
+      : [
+          ["Buôn Ma Thuột", 108.044668, 12.679703, "city"],
+          ["Hồ Ea Tam", 108.055773, 12.67426, "water"],
+          ["Hồ Ông Giám", 108.07303, 12.673213, "water"],
+          ["Công viên Phù Đổng", 108.065225, 12.694325, "park"],
+          ["Công viên Thành Nhất", 108.00773, 12.685, "park"],
+          ["Công viên Lạng Sơn", 108.02614, 12.68286, "park"],
+          ["Công viên Sơn La", 108.03327, 12.6648, "park"],
+          ["Công viên Nguyễn Tất Thành", 108.05583, 12.68637, "park"],
+          ["Bảo tàng Đắk Lắk", 108.04212, 12.67604, "landmark"],
+          ["Lâm viên Buôn Ma Thuột", 108.068824, 12.705765, "park"],
+          ["Hoa viên Đinh Tiên Hoàng", 108.04658, 12.68072, "park"],
+          ["Ngã Sáu", 108.044658, 12.679808, "landmark"],
+        ];
 type Feature = {
   p: Path2D;
   k: string;

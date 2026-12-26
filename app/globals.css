@@ -4035,3 +4035,555 @@ header .user img {
     transform: none;
   }
 }
+
+/* Regional identity */
+header .localLogo {
+  flex-direction: column;
+  gap: 0;
+  font:
+    700 18px/0.95 Display,
+    sans-serif;
+  color: inherit;
+  white-space: nowrap;
+  transition: transform 0.25s;
+}
+.localLogo b {
+  font:
+    700 31px/0.98 Display,
+    sans-serif;
+}
+.localLogo:hover {
+  transform: rotate(-4deg) scale(1.05);
+}
+.localLogo img {
+  max-height: 54px;
+  max-width: 105px;
+}
+.regionLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+.regionLinks a {
+  padding: 9px 12px;
+  background: var(--milk);
+  border-radius: 20px;
+  font-weight: bold;
+  color: var(--green);
+  font-size: 13px;
+  transition: 0.2s;
+}
+.regionLinks a:hover,
+.regionLinks a[aria-current] {
+  background: var(--green);
+  color: white;
+}
+[data-region="da-nang"] {
+  --coastal: url(/waves.svg);
+}
+[data-region="vung-tau"] {
+  --coastal: url(/tide.svg);
+}
+:is([data-region="da-nang"], [data-region="vung-tau"]) header::after,
+:is([data-region="da-nang"], [data-region="vung-tau"]) .modalTop::before,
+:is([data-region="da-nang"], [data-region="vung-tau"]) .result .cover::after {
+  background-image: var(--coastal);
+}
+.seaStamp {
+  display: grid;
+  place-items: center;
+  color: var(--green);
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--milk);
+  transition: transform 0.3s;
+}
+.seaStamp svg {
+  width: 28px;
+  height: 28px;
+}
+button:hover .seaStamp {
+  transform: translateY(-3px) rotate(-7deg);
+}
+.seaScene ~ .heroTitle {
+  color: var(--green);
+}
+[data-region="da-nang"] .landscape .bridgeScene {
+  transform: translateX(100px) scaleX(0.79);
+}
+[data-region="da-nang"] .landscape {
+  background: #e1f4f8;
+}
+.surf {
+  animation: drift 4s ease-in-out infinite alternate;
+}
+.scales {
+  animation: glint 5s linear infinite;
+}
+.beacon {
+  animation: beam 3s ease-in-out infinite alternate;
+  transform-origin: 383px 32px;
+}
+@keyframes drift {
+  to {
+    transform: translate(9px, -2px);
+  }
+}
+@keyframes glint {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+@keyframes beam {
+  to {
+    opacity: 0.2;
+    transform: rotate(-14deg);
+  }
+}
+@media (max-width: 760px) {
+  header .localLogo {
+    font-size: 15px;
+  }
+  .localLogo b {
+    font-size: 25px;
+  }
+  .localLogo img {
+    max-width: 68px;
+  }
+}
+
+/* Lô Cồ atlas */
+main.atlas {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3vw;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  overflow: auto;
+  background:
+    linear-gradient(107deg, #fffaf0 8%, #f6f3e6 36%, transparent 75%),
+    radial-gradient(#679e9729 0.8px, transparent 1px) 0 0/18px 18px,
+    linear-gradient(145deg, #e4eee1, #addee1);
+  color: #263f34;
+  isolation: isolate;
+}
+.atlasCopy {
+  width: clamp(345px, 32vw, 450px);
+  z-index: 1;
+  padding-bottom: 20px;
+}
+.atlasKicker {
+  font: bold 12px Arial;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+  color: #a64f30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.atlasKicker i {
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  transform: rotate(45deg);
+  outline: 1px solid;
+  outline-offset: 2px;
+  margin-left: 4px;
+}
+.atlas h1 {
+  position: relative;
+  width: max-content;
+  font:
+    700 clamp(112px, 10.5vw, 158px) / 1.1 Display,
+    sans-serif;
+  letter-spacing: -0.035em;
+  color: #244735;
+  margin: 2px 0 10px;
+}
+.atlas h1 img {
+  width: 0.94em;
+  position: absolute;
+  right: -0.91em;
+  bottom: 0.04em;
+  transform: rotate(-12deg);
+  transition: transform 0.5s;
+}
+.atlasBrand:hover img {
+  transform: rotate(2deg);
+}
+.atlasBrand p {
+  color: #615f50;
+  font:
+    italic clamp(16px, 1.36vw, 20px) Georgia,
+    serif;
+}
+.destinations {
+  display: grid;
+  gap: 14px;
+  margin-top: 36px;
+}
+.destinations a {
+  color: var(--accent);
+  justify-content: start;
+  padding: 8px 18px 8px 8px;
+  background: #fffdf6f0;
+  border: 1px solid #877e612c;
+  box-shadow:
+    0 4px 2px #64491804,
+    0 7px 22px #55432d0c;
+  border-radius: 20px;
+  gap: 18px;
+  transition: 0.28s;
+  animation: atlasIn 0.6s backwards;
+}
+.destinations a:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.destinations a:nth-child(3) {
+  animation-delay: 0.2s;
+}
+.postmark {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 29%;
+  height: clamp(66px, 5.6vw, 84px);
+  border-radius: 13px;
+}
+.postmark .highlands {
+  width: 190%;
+  left: auto;
+  right: 0;
+  transition: scale 0.5s;
+}
+.destinations b {
+  font:
+    700 27px/1.15 Display,
+    sans-serif;
+}
+.destinations small {
+  display: block;
+  color: #696e62;
+  font-size: 13px;
+  margin-top: 4px;
+}
+.destinations a > svg {
+  margin-left: auto;
+  border-radius: 50%;
+  background: #f2f1e7;
+  padding: 8px;
+  width: 36px;
+  height: 36px;
+  transition: 0.3s;
+}
+.destinations .hot {
+  border-color: var(--accent);
+  transform: translateX(6px);
+  box-shadow: 0 12px 32px #304a3820;
+}
+.destinations .hot > svg,
+.terrain .hot b,
+.viewTools button:hover {
+  background: var(--accent, #254936);
+  color: white;
+}
+.hot .postmark .highlands {
+  scale: 1.09;
+}
+.atlas a:not([data-point]):active,
+.viewTools button:active {
+  scale: 0.96;
+}
+.atlas :focus-visible {
+  outline: 2px solid #ac4814;
+  outline-offset: 3px;
+}
+.atlas footer,
+.dragTip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #48645b;
+  font-size: 12px;
+  position: absolute;
+  bottom: 24px;
+}
+.atlas footer {
+  left: max(
+    4vw,
+    calc((100% - min(52vw, 840px) - clamp(345px, 32vw, 450px) - 3vw) / 2)
+  );
+}
+.atlas footer a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.atlas footer a:hover {
+  color: var(--clay);
+}
+.terrain {
+  width: min(52vw, 840px);
+  height: min(100%, 1100px);
+  position: relative;
+}
+.terrain canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.terrain canvas:active {
+  cursor: grabbing;
+}
+.rose {
+  position: absolute;
+  right: 3%;
+  top: 7%;
+  font: bold 12px Georgia;
+  text-align: center;
+  color: #366c68;
+  pointer-events: none;
+}
+.rose svg {
+  display: block;
+  width: 68px;
+}
+.dragTip {
+  left: 46%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.viewTools {
+  position: absolute;
+  bottom: 12%;
+  left: 3%;
+  padding: 4px;
+  background: #fffdf4e8;
+  border-radius: 23px;
+  box-shadow: 0 4px 18px #15433520;
+}
+.viewTools button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  transition: 0.25s;
+}
+.terrain a {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  color: var(--accent);
+  gap: 0;
+}
+.terrain a i {
+  position: absolute;
+  width: 21px;
+  height: 21px;
+  border: 4px solid #fffae9;
+  background: var(--accent);
+  border-radius: 100%;
+  box-shadow: 0 2px 5px #0005;
+  transition: 0.3s;
+}
+.terrain a i:before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid white;
+  animation: radiate 2.6s infinite;
+}
+.terrain a b {
+  position: absolute;
+  left: 26px;
+  white-space: nowrap;
+  background: #fffdf4;
+  padding: 9px 16px;
+  font-size: 15px;
+  box-shadow: 0 4px 12px #1739252b;
+  border-radius: 22px;
+  transition: 0.24s;
+}
+.terrain a b:before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 18px;
+  height: 1px;
+  background: var(--accent);
+}
+.terrain :is([data-point="tay-nguyen"], .flip) b {
+  left: auto;
+  right: 26px;
+}
+.terrain :is([data-point="tay-nguyen"], .flip) b:before {
+  right: auto;
+  left: 100%;
+}
+.terrain .hot i,
+.terrain .hot b {
+  scale: 1.1;
+}
+@keyframes atlasIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes radiate {
+  to {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@media (min-width: 761px) and (max-height: 680px) {
+  main.atlas {
+    align-items: flex-start;
+  }
+  .atlasCopy {
+    padding: 22px 0 55px;
+  }
+  .atlas h1 {
+    font-size: 90px;
+  }
+  .destinations {
+    margin-top: 22px;
+    gap: 8px;
+  }
+  .postmark {
+    height: 56px;
+  }
+  .atlas footer {
+    bottom: auto;
+    top: 510px;
+  }
+  .terrain {
+    min-height: 550px;
+  }
+}
+@media (max-width: 760px) {
+  main.atlas {
+    flex-direction: column;
+    justify-content: start;
+    gap: 0;
+    background: linear-gradient(#fff9e9, #daeeea 40%, #c3e6e6 73%, #f9f1df);
+  }
+  .atlasCopy {
+    display: contents;
+  }
+  .atlasBrand {
+    text-align: center;
+    padding-top: 26px;
+    order: 1;
+  }
+  .atlasKicker {
+    font-size: 10px;
+    letter-spacing: 1.6px;
+    justify-content: center;
+  }
+  .atlas h1 {
+    font-size: 68px;
+    margin: 3px auto 6px;
+    left: -20px;
+  }
+  .atlasBrand p {
+    font-size: 15px;
+  }
+  .terrain {
+    order: 2;
+    width: min(100%, 510px);
+    height: clamp(355px, 53dvh, 550px);
+    flex: none;
+    overflow: hidden;
+  }
+  .rose {
+    right: 5%;
+    font-size: 10px;
+  }
+  .rose svg {
+    width: 40px;
+  }
+  .terrain a b {
+    font-size: 12px;
+    padding: 7px 10px;
+    left: 17px;
+  }
+  .terrain a b:before {
+    width: 10px;
+  }
+  .terrain :is([data-point="tay-nguyen"], .flip) b {
+    right: 17px;
+  }
+  .terrain a i {
+    width: 17px;
+    height: 17px;
+    border-width: 3px;
+  }
+  .viewTools {
+    right: auto;
+    left: 3%;
+    bottom: 11%;
+  }
+  .viewTools button {
+    width: 33px;
+    height: 33px;
+  }
+  .dragTip {
+    bottom: 2px;
+    left: 50%;
+  }
+  .destinations {
+    order: 3;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    width: min(96%, 520px);
+    margin: 15px auto;
+  }
+  .destinations a {
+    padding: 5px 5px 10px;
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
+    border-radius: 14px;
+  }
+  .destinations .hot {
+    transform: translateY(-3px);
+  }
+  .destinations a > svg,
+  .destinations small {
+    display: none;
+  }
+  .postmark {
+    width: 100%;
+    height: 62px;
+    border-radius: 10px;
+  }
+  .destinations b {
+    font-size: 21px;
+  }
+  .atlas footer {
+    order: 4;
+    position: static;
+    font-size: 11px;
+    padding: 6px 0 20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas *,
+  .atlas *::before,
+  .seaScene * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

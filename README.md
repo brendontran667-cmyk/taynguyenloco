@@ -1,6 +1,13 @@
-# Tây Nguyên Lô Cồ
+# Lô Cồ · Bản đồ cà phê Việt Nam
 
-Bản đồ cà phê Buôn Ma Thuột. Danh bạ có 84 địa điểm. Các quán chưa có ảnh thật sử dụng hình minh họa. Ứng dụng dùng React, TypeScript và bản đồ vector vẽ bằng Canvas.
+Trang gốc mở bản đồ địa hình 3D minh họa. Ba trang riêng dùng chung bộ giao diện, tài khoản Firebase và quyền quản trị. Ứng dụng lọc dữ liệu theo vùng ở phía trình duyệt. Các liên kết dạng `#detail/…` cũ tại trang gốc được chuyển về `tay-nguyen/`.
+
+- `tay-nguyen/` có 84 quán ở Buôn Ma Thuột.
+- `da-nang/` và `vung-tau/` mỗi trang có 24 địa điểm ban đầu. Đường gần nhất là gợi ý vị trí, giờ và giá chưa rõ được để trống. Các ảnh đại diện minh họa có chú thích. Hai nguồn bổ sung là [XLIII](https://xliiicoffee.com/location/xliii-coffee-da-nang/) và [Lightroom](https://ghienvungtau.com/quan-cafe-lightroom-vung-tau/).
+
+Dữ liệu đường và địa điểm ven biển từ [OpenFreeMap](https://openfreemap.org/) và OpenMapTiles, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Các cơ sở dữ liệu dẫn xuất trong `app/{da-nang,vung-tau}.json` và `public/{da-nang,vung-tau}.json` được chia sẻ theo ODbL. Tâm bản đồ và màu sắc đặt tại `app/region.ts`.
+
+Mô hình trong `app/terrain.json` dùng đường bờ [Natural Earth](https://www.naturalearthdata.com/) và độ cao [Mapzen Terrain Tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). Độ cao được phóng đại, các cụm đảo được biểu diễn bằng ký hiệu. Chỉ dùng để chọn vùng.
 
 ## GitHub Pages
 

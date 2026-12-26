@@ -118,3 +118,49 @@ assert.equal(api.localScore([make("tea", 5, { coffee: false })]).tasteCount, 0);
 console.log(
   "Verified independent scoring, duplicate accounts, owner exclusion, invalid and unverified ratings, coffee-only taste.",
 );
+
+assert.match(await readFile("docs/index.html", "utf8"), /atlas\.js/);
+for (const slug of ["tay-nguyen", "da-nang", "vung-tau"]) {
+  const html = await readFile("docs/" + slug + "/index.html", "utf8");
+  assert(
+    html.includes('data-region="' + slug + '"') &&
+      html.includes('<base href="../">'),
+  );
+  if (slug === "tay-nguyen") continue;
+  const built = await build({
+    stdin: {
+      contents:
+        "export * from './app/coastal-cafes';export * from './app/region';export * from './app/paths'",
+      resolveDir: process.cwd(),
+    },
+    bundle: true,
+    platform: "node",
+    format: "esm",
+    write: false,
+    banner: { js: 'const location={pathname:"/taynguyenloco/' + slug + '/"};' },
+  });
+  const city = await import(
+    "data:text/javascript;base64," +
+      Buffer.from(built.outputFiles[0].contents).toString("base64")
+  );
+  const byId = new Map(city.coastalCafes.map((c) => [c.id, c]));
+  assert.equal(byId.size, 24);
+  assert(
+    city.coastalCafes.every((c) => city.within(c) && !c.rating && !c.count),
+  );
+  globalThis.fetch = async (url) => ({
+    json: async () => JSON.parse(await readFile("docs/" + url, "utf8")),
+  });
+  for (const [, ...ids] of city.coastalTours) {
+    const stops = ids.map((n) => byId.get(slug + "-" + n));
+    assert(stops.every(Boolean));
+    for (let i = 1; i < stops.length; i++) {
+      const route = await city.pathBetween(stops[i - 1], stops[i]);
+      assert(route.km > 0 && route.km < 25);
+    }
+  }
+  console.log(
+    "Verified regional catalog, local map and suggested routes for",
+    slug,
+  );
+}

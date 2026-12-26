@@ -1,3 +1,4 @@
+import { region, coast, brand } from "./region";
 import { useEffect, useState } from "react";
 import { useApp } from "./store";
 export const colors: Record<string, string[]> = {
@@ -31,8 +32,8 @@ export const colors: Record<string, string[]> = {
   street: ["Tên đường", "#65594d"],
 };
 const labels: Record<string, string[]> = {
-  brand: ["Tên thương hiệu", "Tây Nguyên Lô Cồ"],
-  city: ["Địa danh", "Buôn Ma Thuột"],
+  brand: ["Tên thương hiệu", brand],
+  city: ["Địa danh", region.city],
   heading: ["Tiêu đề khám phá", "Khám phá cà phê"],
   explore: ["Khám phá", "Khám phá"],
   tour: ["Hành trình", "Hành trình"],
@@ -80,6 +81,27 @@ export const defaults: Theme = {
   ...Object.fromEntries(
     Object.entries({ ...colors, ...labels }).map(([k, v]) => [k, v[1]]),
   ),
+  ...(coast
+    ? {
+        green: region.green,
+        clay: region.clay,
+        brown: region.brown,
+        water: region.water,
+        park: region.park,
+        land: region.land,
+        major: region.major,
+        sage: region.sage,
+        light: region.light,
+        milk: region.milk,
+        pin: region.green,
+        path: region.clay,
+        selected: region.milk,
+        tag: region.milk,
+        search: region.light,
+        building: region.milk,
+        residential: region.land,
+      }
+    : {}),
   size: "16",
   radius: "14",
   font: "Display",

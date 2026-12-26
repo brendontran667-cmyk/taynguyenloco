@@ -1,3 +1,4 @@
+import { region } from "./region";
 import {
   Eye,
   EyeOff,
@@ -355,7 +356,7 @@ export function Ranking() {
     )
     .slice(0, 10);
   return (
-    <Modal title="Top quán Buôn Ma Thuột">
+    <Modal title={"Top quán " + region.city}>
       <div className="stack">
         <div className="line wrap">
           {[

@@ -1,3 +1,4 @@
+import { region } from "./region";
 export type Coords = { lat: number; lng: number };
 export type Cafe = Coords & {
   id: string;
@@ -110,9 +111,7 @@ export function isOpen(c: Cafe, now: number) {
     : t >= c.open || t < c.close;
 }
 export const target = (c: Cafe) =>
-  c.approx
-    ? [c.name, c.address, "Buôn Ma Thuột"].join(", ")
-    : c.lat + "," + c.lng;
+  c.approx ? [c.name, c.address, region.city].join(", ") : c.lat + "," + c.lng;
 export function google(
   cafes: Cafe[],
   mode: "driving" | "walking" | "bicycling" = "driving",

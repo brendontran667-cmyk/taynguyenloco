@@ -1,0 +1,194 @@
+[
+  {
+    "id": "vung-tau-10",
+    "name": "Lightroom",
+    "lat": 10.336979,
+    "lng": 107.072309,
+    "street": "Hạ Long",
+    "dist": 87
+  },
+  {
+    "id": "vung-tau-9",
+    "name": "Mũi Đá",
+    "lat": 10.339201,
+    "lng": 107.070978,
+    "street": "Hạ Long",
+    "dist": 90
+  },
+  {
+    "id": "vung-tau-26",
+    "name": "UNO coffee",
+    "lat": 10.329443,
+    "lng": 107.077968,
+    "street": "Hạ Long",
+    "dist": 17
+  },
+  {
+    "id": "vung-tau-1",
+    "name": "Oasis Sea",
+    "lat": 10.355254,
+    "lng": 107.061371,
+    "street": "Trần Phú",
+    "dist": 22
+  },
+  {
+    "id": "vung-tau-11",
+    "name": "Gazebo",
+    "lat": 10.334583,
+    "lng": 107.072212,
+    "street": "Hạ Long",
+    "dist": 35
+  },
+  {
+    "id": "vung-tau-12",
+    "name": "Ô Cấp 1",
+    "lat": 10.335058,
+    "lng": 107.071933,
+    "street": "Hạ Long",
+    "dist": 26
+  },
+  {
+    "id": "vung-tau-15",
+    "name": "Mary Book Coffee",
+    "lat": 10.347808,
+    "lng": 107.073821,
+    "street": "Ba Cu",
+    "dist": 13
+  },
+  {
+    "id": "vung-tau-16",
+    "name": "Bamboo Garden",
+    "lat": 10.350231,
+    "lng": 107.07314,
+    "street": "Hoàng Diệu",
+    "dist": 9
+  },
+  {
+    "id": "vung-tau-17",
+    "name": "The Station Coffee",
+    "lat": 10.34861,
+    "lng": 107.073215,
+    "street": "Lê Quý Đôn",
+    "dist": 11
+  },
+  {
+    "id": "vung-tau-20",
+    "name": "Phương Nam Book Coffee",
+    "lat": 10.347328,
+    "lng": 107.073172,
+    "street": "Ba Cu",
+    "dist": 18
+  },
+  {
+    "id": "vung-tau-24",
+    "name": "Cà phê Hải Đăng",
+    "lat": 10.338309,
+    "lng": 107.07674,
+    "street": "Hải Đăng",
+    "dist": 85
+  },
+  {
+    "id": "vung-tau-25",
+    "name": "Cafe Ô Cấp",
+    "lat": 10.332425,
+    "lng": 107.073355,
+    "street": "Hạ Long",
+    "dist": 15
+  },
+  {
+    "id": "vung-tau-28",
+    "name": "Cà Phê Ông Già",
+    "lat": 10.358542,
+    "lng": 107.078918,
+    "street": "Nguyễn Văn Trỗi",
+    "dist": 5
+  },
+  {
+    "id": "vung-tau-32",
+    "name": "Cần Coffee",
+    "lat": 10.356072,
+    "lng": 107.083649,
+    "street": "Lê Hồng Phong",
+    "dist": 16
+  },
+  {
+    "id": "vung-tau-34",
+    "name": "Urban Coffee Bar",
+    "lat": 10.364331,
+    "lng": 107.083869,
+    "street": "Nguyễn Kiệm",
+    "dist": 10
+  },
+  {
+    "id": "vung-tau-35",
+    "name": "Mộc Nhiên",
+    "lat": 10.368958,
+    "lng": 107.08904,
+    "street": "Lương Thế Vinh",
+    "dist": 13
+  },
+  {
+    "id": "vung-tau-36",
+    "name": "Cafe Merastis",
+    "lat": 10.357302,
+    "lng": 107.086444,
+    "street": "Trương Công Định",
+    "dist": 30
+  },
+  {
+    "id": "vung-tau-43",
+    "name": "Cafe Cam Ép",
+    "lat": 10.337359,
+    "lng": 107.08057,
+    "street": "Lương Văn Can",
+    "dist": 9
+  },
+  {
+    "id": "vung-tau-44",
+    "name": "Cariban Coffee",
+    "lat": 10.337613,
+    "lng": 107.085382,
+    "street": "Hoàng Hoa Thám",
+    "dist": 15
+  },
+  {
+    "id": "vung-tau-46",
+    "name": "Cà phê Lan Rừng",
+    "lat": 10.326915,
+    "lng": 107.080902,
+    "street": "Hạ Long",
+    "dist": 35
+  },
+  {
+    "id": "vung-tau-22",
+    "name": "H Coffee & tea",
+    "lat": 10.34718,
+    "lng": 107.07446,
+    "street": "Lý Tự Trọng",
+    "dist": 14
+  },
+  {
+    "id": "vung-tau-13",
+    "name": "Garden 1",
+    "lat": 10.349909,
+    "lng": 107.073006,
+    "street": "Hoàng Diệu",
+    "dist": 19
+  },
+  {
+    "id": "vung-tau-18",
+    "name": "You & Me Coffee",
+    "lat": 10.345381,
+    "lng": 107.076879,
+    "street": "Trần Hưng Đạo",
+    "dist": 27
+  },
+  {
+    "id": "vung-tau-19",
+    "name": "Phố Coffee",
+    "lat": 10.345602,
+    "lng": 107.076997,
+    "street": "Thống Nhất",
+    "dist": 18
+  }
+]

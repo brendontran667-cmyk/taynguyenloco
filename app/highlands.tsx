@@ -1,8 +1,13 @@
+import { coast, slug } from "./region";
+import { CoastArt } from "./coast-art";
 import { Museum } from "./ban-me";
 import { useId } from "react";
 // Original landscape. Separate layers keep the sun, swifts and coffee branch independent.
 export function Highlands({ city = false }: { city?: boolean } = {}) {
   const prefix = useId();
+  const ref =
+    typeof location === "undefined" ? "" : location.pathname + location.search;
+  if (coast) return <CoastArt city={slug} />;
   return (
     <svg
       className="highlands"
@@ -51,7 +56,7 @@ export function Highlands({ city = false }: { city?: boolean } = {}) {
           />
           <path
             d="M-7-14L9-40Q38-35 76-40L67-14Z"
-            fill={"url(#" + prefix + "thatch)"}
+            fill={"url(" + ref + "#" + prefix + "thatch)"}
             stroke="#632f21"
             strokeWidth="1.5"
           />
@@ -66,7 +71,10 @@ export function Highlands({ city = false }: { city?: boolean } = {}) {
           <path d="M73 0l7 12h7L80 0z" fill="#e1aa6c" stroke="#532d21" />
         </g>
       </defs>
-      <path fill={"url(#" + prefix + "daybreak)"} d="M0 0H480V140H0z" />
+      <path
+        fill={"url(" + ref + "#" + prefix + "daybreak)"}
+        d="M0 0H480V140H0z"
+      />
       <g className="sunrise">
         <circle
           cx={city ? "328" : "351"}
@@ -108,7 +116,7 @@ export function Highlands({ city = false }: { city?: boolean } = {}) {
         ].map((x, i) => (
           <use
             key={x}
-            href={"#" + prefix + "pine"}
+            href={ref + "#" + prefix + "pine"}
             transform={`translate(${x} ${99 - (i % 4) * 6 - i * 2}) scale(${0.45 + i * 0.045})`}
           />
         ))}
@@ -125,10 +133,13 @@ export function Highlands({ city = false }: { city?: boolean } = {}) {
       ) : (
         <>
           <use
-            href={"#" + prefix + "house"}
+            href={ref + "#" + prefix + "house"}
             transform="translate(293 103) scale(.56)"
           />
-          <use href={"#" + prefix + "house"} transform="translate(345 96)" />
+          <use
+            href={ref + "#" + prefix + "house"}
+            transform="translate(345 96)"
+          />
         </>
       )}
       <path

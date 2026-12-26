@@ -1,3 +1,4 @@
+import { region, slug, coast, regionalKey } from "./region";
 import { initializeApp } from "firebase/app";
 import {
   getAuth,
@@ -35,6 +36,9 @@ import {
 import config from "./firebase-config.json";
 import type { Data, Entry } from "./model";
 import { z } from "zod";
+import { places } from "./places";
+import { coastalCafes } from "./coastal-cafes";
+const baseIds = (coast ? coastalCafes : places).map((c) => c.id);
 const app = initializeApp(config),
   db = getFirestore(app),
   auth = getAuth(app);
@@ -42,7 +46,8 @@ export const logout = () => signOut(auth);
 auth.languageCode = "vi";
 export const verify = () =>
   sendEmailVerification(auth.currentUser!, {
-    url: "https://brendontran667-cmyk.github.io/taynguyenloco/#user",
+    url:
+      "https://brendontran667-cmyk.github.io/taynguyenloco/" + slug + "/#user",
   });
 export async function refreshVerification() {
   const user = auth.currentUser;
@@ -78,6 +83,12 @@ export async function facebookLogin() {
   const { user } = await signInWithPopup(auth, new FacebookAuthProvider());
   await ensureProfile(user);
 }
+function readMetric(key: string) {
+  const match = key.match(/^(view|search):(?:(da-nang|vung-tau):)?(.*)$/);
+  return match && (match[2] || "tay-nguyen") === slug
+    ? match[1] + ":" + match[3]
+    : "";
+}
 export async function analytics(days: number) {
   const start = new Date(Date.now() + 7 * 3600000);
   start.setUTCHours(0, 0, 0, 0);
@@ -93,10 +104,10 @@ export async function analytics(days: number) {
   return {
     rows: result.docs
       .map((d) => ({
-        key: String(d.data().key),
+        key: readMetric(String(d.data().key)),
         created: d.data().created?.toMillis() as number,
       }))
-      .filter((d) => d.created),
+      .filter((d) => d.created && d.key),
     limited: result.size === 5000,
   };
 }
@@ -133,14 +144,15 @@ const group = z.object({
   ids: strings,
   times: strings,
   shared: z.boolean(),
+  city: z.string().optional(),
 });
 const cafe = z.object({
   name: z.string(),
   short: z.string(),
   address: z.string(),
   area: z.string(),
-  lat: z.number().min(12.59).max(12.76),
-  lng: z.number().min(107.98).max(108.14),
+  lat: z.number().min(region.south).max(region.north),
+  lng: z.number().min(region.west).max(region.east),
   approx: z.boolean(),
   min: z.number(),
   max: z.number(),
@@ -180,13 +192,28 @@ const schemas: Record<string, z.ZodType> = {
   profile: z.object({ name: z.string(), bio: z.string() }),
 };
 function parse(s: QueryDocumentSnapshot): Entry[] {
-  const d = s.data(),
-    schema = schemas[d.kind];
+  const d = s.data();
+  if (
+    ["theme", "category"].includes(d.kind) &&
+    s.id !== regionalKey(d.kind === "theme" ? "theme" : "categories")
+  )
+    return [];
+  if (
+    ["collection", "tour"].includes(d.kind) &&
+    (d.body?.city || "tay-nguyen") !== slug
+  )
+    return [];
+  const schema = schemas[d.kind];
   const body = schema ? schema.safeParse(d.body).data : d.body;
   if (body === undefined) return [];
   return [
     {
-      id: s.id,
+      id:
+        d.kind === "theme"
+          ? "theme"
+          : d.kind === "category"
+            ? "categories"
+            : s.id,
       author: d.author,
       kind: d.kind,
       ref: d.ref,
@@ -224,36 +251,67 @@ export function watch(update: (data: Data) => void, fail: () => void) {
     const parts: Record<string, Entry[]> = {};
     let stats: Data["stats"] = [];
     function emit() {
-      if (current === generation)
+      if (current === generation) {
+        const rows = Object.values(parts).flat();
+        const ids = new Set([
+          ...baseIds,
+          ...(parts.base?.[0]?.body || []).map((c: { id: string }) => c.id),
+          ...rows.filter((e) => e.kind === "cafe").map((e) => e.ref),
+        ]);
+        const related = new Set(
+          rows
+            .filter((e) => e.kind === "review" && ids.has(e.ref))
+            .map((e) => e.id),
+        );
         update({
           me,
-          entries: Object.values(parts)
-            .flat()
+          entries: rows
+            .filter((e) =>
+              [
+                "review",
+                "check",
+                "owner",
+                "claim",
+                "correction",
+                "pendingReview",
+                "feature",
+                "deleted",
+                "places",
+                "favorite",
+                "visited",
+              ].includes(e.kind)
+                ? ids.has(e.ref)
+                : ["response", "like", "report", "hidden"].includes(e.kind)
+                  ? related.has(e.ref)
+                  : true,
+            )
             .sort((a, b) => b.created - a.created),
           stats,
         });
+      }
     }
     emit();
-    clean.push(
-      onSnapshot(
-        doc(db, "catalog/base"),
-        (s) => {
-          if (s.exists())
-            parts.base = [
-              {
-                id: "catalog",
-                kind: "base",
-                ref: "",
-                author: "",
-                created: 0,
-                body: JSON.parse(s.data().json),
-              },
-            ];
-          emit();
-        },
-        fail,
-      ),
-    );
+    if (!coast)
+      clean.push(
+        onSnapshot(
+          doc(db, "catalog/base"),
+          (s) => {
+            if (s.exists())
+              parts.base = [
+                {
+                  id: "catalog",
+                  kind: "base",
+                  ref: "",
+                  author: "",
+                  created: 0,
+                  body: JSON.parse(s.data().json),
+                },
+              ];
+            emit();
+          },
+          fail,
+        ),
+      );
     const sources = [query(collection(db, "public"))];
     if (uid) {
       sources.push(
@@ -299,7 +357,8 @@ export function watch(update: (data: Data) => void, fail: () => void) {
           (s) => {
             const counts = new Map<string, number>();
             for (const d of s.docs) {
-              const k = d.data().key;
+              const k = readMetric(d.data().key);
+              if (!k) continue;
               counts.set(k, (counts.get(k) || 0) + 1);
             }
             stats = Array.from(counts, ([key, hits]) => ({ key, hits })).sort(
@@ -318,7 +377,7 @@ export function watch(update: (data: Data) => void, fail: () => void) {
 }
 export function metric(key: string) {
   void setDoc(doc(collection(db, "metrics")), {
-    key: key.slice(0, 100),
+    key: key.replace(":", ":" + regionalKey("")).slice(0, 100),
     created: serverTimestamp(),
   }).catch(() => {});
 }
@@ -362,7 +421,12 @@ export async function write(
     case "tour":
     case "collection":
       if (item && body.shared !== item.body.shared) remove(item);
-      put(op, "", body, ref || op + ":" + uid + ":" + crypto.randomUUID());
+      put(
+        op,
+        "",
+        { ...body, city: slug },
+        ref || op + ":" + uid + ":" + crypto.randomUUID(),
+      );
       break;
     case "correction":
     case "pendingReview":
@@ -465,10 +529,10 @@ export async function write(
       batch.delete(doc(db, "public", "owner:" + ref));
       break;
     case "category":
-      put(op, "", body, "categories");
+      put(op, "", body, regionalKey("categories"));
       break;
     case "theme":
-      put(op, "", body, "theme");
+      put(op, "", body, regionalKey("theme"));
       break;
     case "delete":
       put("deleted", ref, true);

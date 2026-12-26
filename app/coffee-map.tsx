@@ -1,4 +1,6 @@
 "use client";
+import { slug, coast } from "./region";
+import { Lighthouse, Bridge } from "./coast-art";
 import { Phin, CityStops } from "./ban-me";
 import { Taste } from "./taste";
 import { useDesign } from "./design";
@@ -285,6 +287,12 @@ export default function CoffeeMap({
                 event.currentTarget.parentElement?.classList.add("imageFailed");
               }}
             />
+          ) : coast ? (
+            slug === "da-nang" ? (
+              <Bridge />
+            ) : (
+              <Lighthouse />
+            )
           ) : (
             <Phin />
           )}

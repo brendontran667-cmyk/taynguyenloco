@@ -1,4 +1,6 @@
 "use client";
+import { region, brand } from "./region";
+
 import { CoffeeCup, Album } from "./coffee-art";
 import { Taste } from "./taste";
 import { useState } from "react";
@@ -312,7 +314,7 @@ function Detail({ c, onMap }: { c: Cafe; onMap: (id: string) => void }) {
         <button className="text" onClick={() => onMap(c.id)}>
           <MapPin size={18} />
           {c.address}, {c.area}
-          {c.area === "Buôn Ma Thuột" ? "" : ", Buôn Ma Thuột"}
+          {c.area === region.city ? "" : ", " + region.city}
         </button>
         <div className="line wrap">
           <Clock3 size={18} />
@@ -731,7 +733,7 @@ function Feed({ person, mine = false }: { person?: string; mine?: boolean }) {
         {!person && (
           <div className="gather">
             <div>
-              <span className="eyebrow">Tây Nguyên Lô Cồ</span>
+              <span className="eyebrow">{brand}</span>
               <h3>Chuyện bên ly cà phê</h3>
               <small>
                 {a.of("check").length} check-in · {a.reviews().length} đánh giá

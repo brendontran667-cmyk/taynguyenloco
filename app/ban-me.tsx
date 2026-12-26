@@ -1,3 +1,5 @@
+import { coast, slug } from "./region";
+import { Boat, Bridge, Lighthouse } from "./coast-art";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import type { Cafe } from "./model";
 
@@ -193,7 +195,21 @@ export function CityStops({
   expanded: boolean;
   setOpen: (open: boolean) => void;
 }) {
-  const options = stops.flatMap(([id, top, name], index) => {
+  const choices =
+    slug === "da-nang"
+      ? [
+          ["da-nang-12", "Bạch Đằng", "Cộng"],
+          ["da-nang-16", "Hải Châu", "Nam House"],
+          ["da-nang-28", "Mỹ An", "XLIII"],
+        ]
+      : slug === "vung-tau"
+        ? [
+            ["vung-tau-10", "Hải Đăng", "Lightroom"],
+            ["vung-tau-9", "Hạ Long", "Mũi Đá"],
+            ["vung-tau-1", "Trần Phú", "Oasis Sea"],
+          ]
+        : stops;
+  const options = choices.flatMap(([id, top, name], index) => {
     const c = cafes.find((c) => c.id === id);
     return c
       ? [
@@ -206,7 +222,19 @@ export function CityStops({
               setOpen(false);
             }}
           >
-            <Stamp index={index} />
+            {coast ? (
+              <i className="seaStamp">
+                {index === 1 ? (
+                  <Boat />
+                ) : slug === "da-nang" ? (
+                  <Bridge />
+                ) : (
+                  <Lighthouse />
+                )}
+              </i>
+            ) : (
+              <Stamp index={index} />
+            )}
             <span>
               <small>{top}</small>
               {name}
@@ -223,8 +251,8 @@ export function CityStops({
         aria-expanded={expanded}
         onClick={() => setOpen(!expanded)}
       >
-        <Plateau />
-        Dấu ấn Ban Mê
+        {coast ? <Boat /> : <Plateau />}
+        {coast ? "Cà phê phố biển" : "Dấu ấn Ban Mê"}
         {expanded ? <ChevronDown size={15} /> : <ChevronUp size={15} />}
       </button>
       {expanded && <div className="stopChoices">{options}</div>}

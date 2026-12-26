@@ -1,10 +1,13 @@
+import { region, slug, coast } from "./region";
 import { project, type Line, type Point } from "./geo";
 import { dist, type Coords } from "./model";
 type Node = { pt: Point; edges: Map<Node, number> };
 let network: Node[] = [];
 let pending: Promise<Line[]> | undefined;
 export const tiles = () =>
-  (pending ||= fetch("/map.json").then((r) => r.json()));
+  (pending ||= fetch(coast ? "./" + slug + ".json" : "/map.json").then((r) =>
+    r.json(),
+  ));
 function graph(lines: Line[]) {
   const vertices = new Map<string, Node>();
   for (const [kind, c, xy] of lines) {
@@ -91,7 +94,7 @@ export async function pathBetween(a: Coords, b: Coords) {
         points: pts.reverse(),
         km:
           (weights.get(end)! + gap(start.pt, from) + gap(end.pt, to)) *
-          0.0005825,
+          ((40075.017 * Math.cos((region.lat * Math.PI) / 180)) / 67108864),
         direct: false,
       };
       cache.set(key, data);

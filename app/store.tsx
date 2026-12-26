@@ -1,4 +1,6 @@
 "use client";
+import { slug, coast, brand, within } from "./region";
+
 import {
   createContext,
   useContext,
@@ -17,6 +19,7 @@ import {
   parseLink,
   snapshotLink,
 } from "./device";
+import { coastalCafes, coastalTours } from "./coastal-cafes";
 import { places } from "./places";
 import { photographs } from "./photographs";
 import {
@@ -234,15 +237,19 @@ export function useAppState() {
     );
   const cafes = useMemo(() => {
     const map = new Map(
-      ((entry("catalog")?.body || places) as Cafe[]).map((c, i) => [
-        c.id,
-        {
-          ...c,
-          photos: photographs[c.id]?.urls || [],
-          featured: i < 4,
-          created: places.length - i,
-        },
-      ]),
+      ((coast ? coastalCafes : entry("catalog")?.body || places) as Cafe[]).map(
+        (c, i) => [
+          c.id,
+          {
+            ...c,
+            photos: coast
+              ? ["./cafes/" + slug + "-" + (i % 3) + "-illustration.svg"]
+              : photographs[c.id]?.urls || [],
+            featured: i < 4,
+            created: places.length - i,
+          },
+        ],
+      ),
     );
     for (const e of of("cafe")) {
       const orig = map.get(e.ref);
@@ -272,11 +279,12 @@ export function useAppState() {
     }) as Cafe[];
   }, [entries]);
   const find = (id?: string) => cafes.find((c) => c.id === id);
-  const getPins = (k: string) => (me ? mine(k).map((e) => e.ref) : local[k]);
+  const getPins = (k: string) =>
+    me ? mine(k).map((e) => e.ref) : (local[k] || []).filter(find);
   const saved = getPins("favorite"),
     visited = getPins("visited");
   function toggle(c: Cafe, k = "favorite") {
-    const prev = getPins(k),
+    const prev = me ? getPins(k) : local[k] || [],
       active = prev.includes(c.id);
     const msg =
       k === "favorite"
@@ -298,34 +306,51 @@ export function useAppState() {
     }
   }
   const savedTours: Entry<Group>[] = mine("tour");
-  const suggested: Entry<Group>[] = [
-    {
-      id: "day",
-      author: "",
-      kind: "tour",
-      ref: "",
-      created: 0,
-      body: {
-        title: "Một ngày ở Buôn Ma Thuột",
-        ids: ["trung-nguyen", "bao-tang", "nha-tren-doi", "soul"],
-        times: ["08:00", "10:00", "14:00", "16:00"],
-        shared: true,
-      },
-    },
-    {
-      id: "slow",
-      author: "",
-      kind: "tour",
-      ref: "",
-      created: 0,
-      body: {
-        title: "Sáng chậm giữa lòng phố",
-        ids: ["daklac", "bo-la", "kaf"],
-        times: ["07:30", "09:00", "10:30"],
-        shared: true,
-      },
-    },
-  ].map((e) => ({ ...e, body: { ...e.body, ids: e.body.ids.filter(find) } }));
+  const suggested: Entry<Group>[] = coast
+    ? coastalTours.map(([title, ...ids], i) => ({
+        id: slug + "-tour-" + i,
+        kind: "tour",
+        author: "",
+        ref: "",
+        created: 0,
+        body: {
+          title,
+          ids: ids.map((id) => slug + "-" + id).filter(find),
+          times: ["07:30", "09:00", "10:30"],
+          shared: true,
+        },
+      }))
+    : [
+        {
+          id: "day",
+          author: "",
+          kind: "tour",
+          ref: "",
+          created: 0,
+          body: {
+            title: "Một ngày ở Buôn Ma Thuột",
+            ids: ["trung-nguyen", "bao-tang", "nha-tren-doi", "soul"],
+            times: ["08:00", "10:00", "14:00", "16:00"],
+            shared: true,
+          },
+        },
+        {
+          id: "slow",
+          author: "",
+          kind: "tour",
+          ref: "",
+          created: 0,
+          body: {
+            title: "Sáng chậm giữa lòng phố",
+            ids: ["daklac", "bo-la", "kaf"],
+            times: ["07:30", "09:00", "10:30"],
+            shared: true,
+          },
+        },
+      ].map((e) => ({
+        ...e,
+        body: { ...e.body, ids: e.body.ids.filter(find) },
+      }));
   const tours = [...savedTours, ...suggested];
   function share(key: string, id: string) {
     const e = entry(id);
@@ -347,7 +372,7 @@ export function useAppState() {
       ({ coords }) => {
         const { latitude: lat, longitude: lng } = coords;
         setLoc({ lat, lng });
-        if (Math.abs(lat - 12.68) > 0.08 || Math.abs(lng - 108.05) > 0.07)
+        if (!within({ lat, lng }))
           toast(
             "Bạn đang ở ngoài bản đồ. Khoảng cách vẫn tính từ vị trí của bạn.",
           );
@@ -498,7 +523,7 @@ export function Modal({
           <div className="dialogTitle">
             {scenery && (
               <span className="eyebrow">
-                {a.entry("theme")?.body.brand || "Tây Nguyên Lô Cồ"}
+                {a.entry("theme")?.body.brand || brand}
               </span>
             )}
             <h2 key={title}>{title}</h2>

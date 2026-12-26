@@ -1,4 +1,6 @@
 "use client";
+import { region, slug, coast } from "./region";
+
 import { normalize, type Cafe } from "./model";
 import { CoffeeCup } from "./coffee-art";
 import {
@@ -124,8 +126,18 @@ function CafeForm({ id, submit }: { id: string; submit: boolean }) {
           )}
           {fields("address", "Địa chỉ", c?.address)}
           {fields("area", "Phường / khu vực", c?.area)}
-          {fields("lat", "Vĩ độ (12.59 – 12.76)", c?.lat, "number")}
-          {fields("lng", "Kinh độ (107.98 – 108.14)", c?.lng, "number")}
+          {fields(
+            "lat",
+            "Vĩ độ (" + region.south + " – " + region.north + ")",
+            c?.lat,
+            "number",
+          )}
+          {fields(
+            "lng",
+            "Kinh độ (" + region.west + " – " + region.east + ")",
+            c?.lng,
+            "number",
+          )}
           {fields("open", "Mở cửa", c?.open, "time", "60", !firebaseMode)}
           {fields("close", "Đóng cửa", c?.close, "time", "60", !firebaseMode)}
           {fields("min", "Giá từ (nghìn đồng)", c?.min, "number")}
@@ -491,8 +503,11 @@ function Admin() {
             <>
               <div className="adminWelcome">
                 <span className="eyebrow">Tổng quan</span>
-                <h3>Buôn Ma Thuột</h3>
-                <img alt="" src="/branch.svg" />
+                <h3>{region.city}</h3>
+                <img
+                  alt=""
+                  src={coast ? "./" + slug + ".svg" : "/branch.svg"}
+                />
               </div>
               <div className="adminMetrics">
                 {[

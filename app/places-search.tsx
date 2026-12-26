@@ -1,3 +1,4 @@
+import { region } from "./region";
 import { useState } from "react";
 import { useApp } from "./store";
 type Result = {
@@ -72,7 +73,7 @@ export function PlacesSearch() {
           try {
             const { Place } = await load(key.trim());
             const { places } = await Place.searchByText({
-              textQuery: q.trim() + ", Buôn Ma Thuột, Đắk Lắk, Việt Nam",
+              textQuery: q.trim() + ", " + region.city + ", Việt Nam",
               language: "vi",
               region: "vn",
               fields: [
@@ -85,10 +86,10 @@ export function PlacesSearch() {
               ],
               maxResultCount: 12,
               locationRestriction: {
-                north: 12.76,
-                south: 12.59,
-                west: 107.98,
-                east: 108.14,
+                north: region.north,
+                south: region.south,
+                west: region.west,
+                east: region.east,
               },
             });
             show(places);

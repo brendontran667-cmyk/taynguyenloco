@@ -6,7 +6,7 @@ await cp("public", out, { recursive: true });
 await build({
   stdin: {
     contents:
-      "import {createRoot} from 'react-dom/client'; import Page from './app/page'; createRoot(document.getElementById('root')).render(<Page/>);",
+      "import {createRoot} from 'react-dom/client'; import Page from './app/city'; createRoot(document.getElementById('root')).render(<Page/>);",
     resolveDir: process.cwd(),
     loader: "tsx",
   },
@@ -41,12 +41,37 @@ const css = (await readFile("app/globals.css", "utf8")).replace(
 );
 await writeFile(out + "/site.css", css);
 await writeFile(out + "/.nojekyll", "");
-await writeFile(
-  out + "/index.html",
-  `<!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tây Nguyên Lô Cồ · Bản đồ cà phê Buôn Ma Thuột</title>
-<meta name="theme-color" content="#354936"><meta name="description" content="Tìm quán, lưu những góc cà phê yêu thích và lên lịch trình khám phá Buôn Ma Thuột.">
-<link rel="icon" href="./favicon.svg"><link rel="stylesheet" href="./site.css"><script defer src="./site.js"></script></head>
+await build({
+  stdin: {
+    contents:
+      "import {createRoot} from 'react-dom/client'; import Atlas from './app/atlas'; createRoot(document.getElementById('root')).render(<Atlas/>);",
+    resolveDir: process.cwd(),
+    loader: "tsx",
+  },
+  define: { "process.env.NODE_ENV": '"production"' },
+  jsx: "automatic",
+  bundle: true,
+  minify: true,
+  platform: "browser",
+  target: "es2022",
+  outfile: out + "/atlas.js",
+});
+for (const [slug, title, color] of [
+  ["", "Lô Cồ · Bản đồ cà phê Việt Nam", "#354936"],
+  ["tay-nguyen", "Tây Nguyên Lô Cồ · Bản đồ cà phê Buôn Ma Thuột", "#354936"],
+  ["da-nang", "Đà Nẵng Lô Cồ · Bản đồ cà phê Đà Nẵng", "#123f63"],
+  ["vung-tau", "Vũng Tàu Lô Cồ · Bản đồ cà phê Vũng Tàu", "#12504e"],
+]) {
+  const dir = slug ? out + "/" + slug : out;
+  await mkdir(dir, { recursive: true });
+  await writeFile(
+    dir + "/index.html",
+    `<!doctype html>
+<html lang="vi" data-region="${slug}"><head><meta charset="utf-8">${slug ? '<base href="../">' : '<script>function legacy(){if(location.hash)location.replace("./tay-nguyen/"+location.search+location.hash)}legacy();addEventListener("hashchange",legacy)</script>'}
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${title}</title>
+<meta name="theme-color" content="${color}"><meta name="description" content="${title}. Tìm quán, lưu những góc cà phê yêu thích và lên lịch trình khám phá.">
+<link rel="icon" href="./favicon.svg"><link rel="stylesheet" href="./site.css"><script defer src="./${slug ? "site" : "atlas"}.js"></script></head>
 <body><div id="root"></div><noscript>Hãy bật JavaScript để mở bản đồ cà phê.</noscript></body></html>`,
-);
+  );
+}
