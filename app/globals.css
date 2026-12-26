@@ -2475,3 +2475,608 @@ main:not(.list) .top {
     padding-top: 6px;
   }
 }
+
+/* Coffee journal */
+.coffeeCup {
+  width: 118px;
+  height: auto;
+  flex: none;
+}
+.detail,
+.feed,
+.journey,
+.sharedAlbum {
+  overflow-wrap: anywhere;
+}
+.detail .mainPhoto,
+.journey .postcard {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--radius);
+}
+.detail .mainPhoto:after,
+.postcard:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(transparent 58%, #172618aa);
+}
+.mainPhoto span {
+  position: absolute;
+  z-index: 1;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: white;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.photoArea {
+  left: 17px;
+}
+.photoCount {
+  right: 15px;
+  background: #192719a8;
+  border-radius: 24px;
+  padding: 5px 10px;
+}
+.gallery .round {
+  top: calc(50% - 34px);
+}
+.thumbs {
+  scroll-snap-type: x proximity;
+}
+.thumbs button {
+  scroll-snap-align: center;
+  flex: none;
+  opacity: 0.7;
+}
+.thumbs button.current,
+.thumbs button:hover {
+  opacity: 1;
+  border-color: var(--clay);
+}
+.detail .coffeeScore,
+.gather,
+.feed > .section,
+.feed > .review,
+.sharedAlbum > .tile,
+.waypoint > .tile {
+  padding: 15px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--light);
+  margin: 0;
+}
+.coffeeScore > .between {
+  align-items: flex-start;
+  gap: 10px;
+}
+.coffeeScore > .between > .line:first-child {
+  gap: 5px 10px;
+  color: var(--green);
+}
+.coffeeScore .taste {
+  margin: 12px 0;
+  font-size: 0.91rem;
+}
+.coffeeScore .tasteTrack {
+  height: 8px;
+  margin-top: 7px;
+  background: color-mix(in srgb, var(--brown) 13%, var(--paper, white));
+}
+.coffeeScore summary {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.detail h3,
+.journey h3 {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.detail h3:before,
+.journey h3:before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  flex: none;
+  rotate: 45deg;
+  background: var(--clay);
+  border: 2px solid var(--milk);
+  outline: 1px solid var(--clay);
+  margin-left: 3px;
+}
+.detail .story p {
+  line-height: 1.65;
+}
+.detail > .text svg,
+.detail > .line > svg {
+  color: var(--clay);
+}
+.detail .section {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.detail .tags span {
+  background: var(--milk);
+  color: var(--brown);
+}
+.journey .postcard {
+  padding: 17px;
+  min-height: 138px;
+  align-items: flex-end;
+  color: white;
+  background: var(--green);
+  flex: none;
+  border: 1px solid #33280d18;
+}
+.postcard:after {
+  background: linear-gradient(180deg, #15251745, #15251730 20%, #102519e8 100%);
+}
+.postcard > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  z-index: -1;
+}
+.postcard > span,
+.postcard > svg {
+  z-index: 1;
+}
+.postcard small {
+  color: #fff4d9;
+  margin-top: 5px;
+}
+.postcard b {
+  font-size: 1.6rem;
+  line-height: 1.1;
+  text-shadow: 0 1px 4px #13231488;
+}
+.trailArt {
+  width: 90px;
+  flex-shrink: 1;
+}
+.postcard .trailArt {
+  position: absolute;
+  top: 9px;
+  right: 16px;
+  filter: drop-shadow(0 1px 3px #182318);
+}
+.vehicles,
+.feedTabs {
+  display: flex;
+  gap: 4px;
+  background: var(--milk);
+  padding: 4px;
+  border-radius: var(--radius);
+}
+.vehicles button,
+.feedTabs button.chip {
+  flex: 1;
+  gap: 6px;
+  padding: 5px 2px;
+  min-height: 37px;
+  font-size: 0.85rem;
+  color: var(--green);
+  border: 0;
+  border-radius: calc(var(--radius) * 0.76);
+  background: transparent;
+}
+.vehicles button[aria-pressed="true"],
+.feedTabs button.chosen {
+  background: var(--green);
+  color: var(--contrast, white);
+  font-weight: 600;
+}
+.tripStats,
+.itinerary > .between {
+  font-size: 0.9rem;
+  color: var(--brown);
+}
+.itinerary > .between button {
+  gap: 4px;
+}
+.itinerary {
+  gap: 12px;
+}
+.waypoint .tile {
+  width: 100%;
+  padding: 10px;
+  gap: 11px;
+}
+.waypoint img {
+  width: 60px;
+  height: 66px;
+}
+.waypoint .tile small:first-child {
+  font-weight: bold;
+  color: var(--clay);
+}
+.waypoint .leg {
+  margin: 6px 0 -6px 25px;
+  padding-left: 14px;
+}
+.itinerary details .chip {
+  white-space: normal;
+  height: auto;
+  padding: 9px 12px;
+  margin-top: 6px;
+}
+.waypoint .number {
+  box-shadow: 0 0 0 3px var(--milk);
+}
+.shelf {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 0 3px;
+  scrollbar-width: thin;
+  scroll-snap-type: x proximity;
+}
+.shelf button {
+  flex: none;
+  padding: 9px 12px;
+  color: var(--green);
+  background: var(--light);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 0.86rem;
+  min-height: 55px;
+  font-weight: bold;
+  text-align: left;
+  scroll-snap-align: start;
+}
+.shelf button > span:first-of-type {
+  max-width: 135px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.shelf button > svg {
+  width: 18px;
+}
+.shelf small {
+  display: block;
+  color: inherit;
+  font-weight: 400;
+  font-size: 0.74rem;
+  margin-top: 2px;
+}
+.shelf button[aria-pressed="true"],
+.editAlbum {
+  background: var(--green);
+  color: var(--contrast, white);
+}
+.shelf .newAlbum {
+  border: 1px dashed var(--clay);
+  color: var(--clay);
+  font-size: 0.81rem;
+}
+.album,
+.tile > .album {
+  display: flex;
+  flex: none;
+  padding: 3px;
+}
+.album img,
+.tile .album img {
+  width: 34px;
+  height: 40px;
+  border-radius: 6px;
+  border: 2px solid #fff6df;
+  box-shadow: 0 2px 4px #38251e30;
+  rotate: -7deg;
+}
+.album img + img {
+  margin-left: -21px;
+  rotate: 6deg;
+}
+.album img:nth-child(3) {
+  rotate: 13deg;
+}
+.editAlbum {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 17px;
+  border-radius: var(--radius);
+  font-size: 0.93rem;
+}
+.editAlbum > svg {
+  margin-left: auto;
+}
+.saved .empty {
+  padding: 25px 4px;
+  gap: 10px;
+}
+.saved .empty h3 {
+  font-size: 1.3rem;
+}
+.saved .summary button {
+  color: var(--clay);
+  font-size: 0.86rem;
+}
+.gather {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  background: linear-gradient(120deg, var(--light), var(--milk));
+  overflow: hidden;
+}
+.gather h3 {
+  font-size: 1.72rem;
+  margin-bottom: 7px;
+}
+.feedKinds {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.feedKinds button {
+  font-size: 0.8rem;
+  border-radius: 24px;
+  padding: 7px 10px;
+  background: var(--light);
+  color: var(--brown);
+}
+.feedKinds button[aria-pressed="true"] {
+  background: var(--clay);
+  color: var(--contrast, white);
+}
+.feed > .section,
+.feed > .review {
+  gap: 10px;
+}
+.feed .tile {
+  background: var(--paper, white);
+  padding: 10px;
+  width: 100%;
+}
+.feed .tile span {
+  font-size: 0.85rem;
+}
+.feed .tile b {
+  margin-top: 4px;
+}
+.feed .avatar,
+.detail .avatar {
+  background: var(--green);
+  color: #ffedcc;
+  box-shadow: 0 0 0 2px var(--milk);
+}
+.feed .between,
+.review .between {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.feedEmpty {
+  text-align: center;
+  padding: 23px;
+}
+.feedEmpty .outline {
+  margin: 15px auto 0;
+}
+.feed summary {
+  font-weight: bold;
+}
+@media (max-width: 760px) {
+  .saved .empty {
+    padding-top: 9px;
+  }
+  .saved .empty .coffeeCup {
+    width: 75px;
+  }
+  .saved:not(.full):not(.list):has(.empty) {
+    grid-template-rows: auto min(27dvh, 225px) auto minmax(0, 1fr);
+  }
+  .shelf button {
+    padding: 7px 9px;
+    gap: 6px;
+    font-size: 0.8rem;
+  }
+  .shelf .album {
+    display: none;
+  }
+  .saved.list .shelf {
+    padding-top: 4px;
+  }
+  .gather .coffeeCup {
+    width: 26%;
+  }
+  .gather h3 {
+    font-size: 1.45rem;
+  }
+  .feedKinds button {
+    font-size: 0.77rem;
+    padding: 7px 9px;
+  }
+  .detail .coffeeScore,
+  .feed > .section,
+  .feed > .review {
+    padding: 12px;
+  }
+  .coffeeScore > .between {
+    flex-wrap: wrap;
+  }
+  .coffeeScore > .between > .line:first-child {
+    flex: 1;
+    font-size: 0.9rem;
+  }
+  .coffeeScore > .between > .line:last-child {
+    gap: 5px;
+  }
+  .detail .gallery .mainPhoto img {
+    height: clamp(175px, 28dvh, 285px);
+  }
+  .thumbs img {
+    width: 54px;
+    height: 40px;
+  }
+  .gallery .round {
+    top: calc(50% - 29px);
+  }
+  .tripStats,
+  .itinerary > .between,
+  .vehicles button {
+    font-size: 0.81rem;
+  }
+  .waypoint > .tile {
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes steamRise {
+    0% {
+      translate: 0 5px;
+      opacity: 0;
+    }
+    40% {
+      opacity: 0.85;
+    }
+    100% {
+      translate: 3px -8px;
+      opacity: 0;
+    }
+  }
+  @keyframes trailRun {
+    to {
+      stroke-dashoffset: -35;
+    }
+  }
+  @keyframes develop {
+    from {
+      opacity: 0.5;
+      scale: 1.055;
+    }
+  }
+  @keyframes dropStamp {
+    from {
+      opacity: 0;
+      scale: 1.3;
+      rotate: -12deg;
+    }
+  }
+  @keyframes connect {
+    from {
+      scale: 1 0;
+      opacity: 0.3;
+    }
+  }
+  .steam {
+    animation: steamRise 2.5s ease-in-out infinite;
+  }
+  .trailArt path {
+    animation: trailRun 3s linear 2;
+  }
+  .trailArt circle,
+  .waypoint .number,
+  .shelf button[aria-pressed="true"] > svg,
+  .approved {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: dropStamp 0.4s ease-out backwards;
+  }
+  .waypoint .leg {
+    transform-origin: top;
+    animation: connect 0.45s ease-out backwards;
+    animation-delay: inherit;
+  }
+  .waypoint,
+  .tripStats,
+  .feed > .section,
+  .feed > .review,
+  .feedEmpty,
+  .stop,
+  .coffeeScore,
+  .sharedAlbum > .tile {
+    animation: arrival 0.35s ease-out backwards;
+  }
+  .waypoint > .tile {
+    animation: none;
+  }
+  .gallery .mainPhoto img {
+    animation: develop 0.48s ease-out;
+  }
+  .thumbs button,
+  .shelf button,
+  .album img,
+  .postcard img,
+  .vehicles button,
+  .feedKinds button {
+    transition:
+      scale 0.3s,
+      rotate 0.3s,
+      opacity 0.25s,
+      background-color 0.22s,
+      color 0.22s;
+  }
+  .postcard:hover img,
+  .shelf button:hover .album img,
+  .thumbs button.current img {
+    scale: 1.045;
+  }
+  .shelf button:hover .album img:first-child {
+    rotate: -16deg;
+  }
+  .shelf button:hover .album img:last-child {
+    rotate: 15deg;
+  }
+  .feedKinds button:active,
+  .vehicles button:active,
+  .shelf button:active {
+    scale: 0.96;
+  }
+}
+@media (max-width: 760px) {
+  .tour:not(.full) .journey {
+    margin-bottom: 62px;
+    padding-bottom: 14px;
+  }
+  .tour:not(.full) .mobileToggle {
+    bottom: calc(10px + var(--foot));
+    width: calc(100% - 2 * var(--gutter));
+    border-radius: var(--radius);
+    box-shadow: 0 0 0 10px var(--paper, white);
+  }
+  .feedKinds button {
+    flex: 1 0 auto;
+  }
+  .saved .shelf button:not(.newAlbum):has(.album) > svg {
+    display: none;
+  }
+  .saved .shelf .album {
+    display: flex;
+  }
+  .shelf .album img {
+    width: 26px;
+    height: 31px;
+  }
+  .shelf .album img + img {
+    margin-left: -18px;
+  }
+  .saved .shelf {
+    scrollbar-width: thin;
+  }
+  .detail > .line.wrap:has(.solid),
+  .detail > .line.wrap.cafeActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .detail > .line.wrap:has(.solid) > :nth-child(3),
+  .detail > .cafeActions > :last-child {
+    grid-column: 1/-1;
+  }
+  .detail > .line.wrap > .chip {
+    white-space: normal;
+    min-height: 36px;
+    height: auto;
+    padding: 7px;
+  }
+}

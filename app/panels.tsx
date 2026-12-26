@@ -1,4 +1,5 @@
 "use client";
+import { CoffeeCup, Album } from "./coffee-art";
 import { Taste } from "./taste";
 import { useState } from "react";
 import {
@@ -47,7 +48,7 @@ const date = (n: number) =>
   new Date(n).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
 function Gallery({ c }: { c: Cafe }) {
   const a = useApp(),
-    [slide, set] = useState(0);
+    [index, set] = useState(0);
   const community = a
     .reviews(c.id)
     .filter((e) => e.body.approved)
@@ -59,11 +60,26 @@ function Gallery({ c }: { c: Cafe }) {
     ...community,
   ];
   const photos = gallery.length ? gallery : ["/favicon.svg"];
+  const slide = index % photos.length;
   const next = (n: number) => set((slide + n + photos.length) % photos.length);
   return (
     <div className="gallery">
-      <button onClick={() => a.push("photo", photos[slide])}>
-        <img src={photos[slide]} alt={c.name} />
+      <button
+        className="mainPhoto"
+        aria-label={"Phóng to ảnh " + (slide + 1)}
+        onClick={() => a.push("photo", photos[slide])}
+      >
+        <img key={slide} src={photos[slide]} alt={c.name} />
+        <span className="photoArea">
+          <MapPin size={15} />
+          {c.area}
+        </span>
+        {photos.length > 1 && (
+          <span className="photoCount" aria-live="polite">
+            <Image size={15} />
+            {slide + 1} / {photos.length}
+          </span>
+        )}
       </button>
       {photos.length > 1 && (
         <>
@@ -84,7 +100,8 @@ function Gallery({ c }: { c: Cafe }) {
           <div className="thumbs">
             {photos.map((u, i) => (
               <button
-                key={u}
+                key={i}
+                aria-pressed={slide === i}
                 className={slide === i ? "current" : ""}
                 onClick={() => set(i)}
               >
@@ -235,43 +252,45 @@ function Detail({ c, onMap }: { c: Cafe; onMap: (id: string) => void }) {
     <Modal title={c.name} wide>
       <div className="stack detail">
         <Gallery c={c} />
-        <div className="between">
-          <div className="line wrap">
-            <b>Điểm Lô Cồ</b>
-            {c.rating ? <Stars n={c.rating} /> : <span>—</span>}
-            <small>({c.count.toLocaleString("vi")} đánh giá)</small>
-            <b>
-              {c.max ? c.min + ".000 – " + c.max + ".000 đ" : "Chưa rõ giá"}
-            </b>
+        <section className="coffeeScore">
+          <div className="between">
+            <div className="line wrap">
+              <b>Điểm Lô Cồ</b>
+              {c.rating ? <Stars n={c.rating} /> : <span>—</span>}
+              <small>({c.count.toLocaleString("vi")} đánh giá)</small>
+              <b>
+                {c.max ? c.min + ".000 – " + c.max + ".000 đ" : "Chưa rõ giá"}
+              </b>
+            </div>
+            <div className="line">
+              <button
+                className={"round " + (saved ? "liked" : "")}
+                onClick={() => a.toggle(c)}
+                title="Lưu quán"
+              >
+                <Heart fill={saved ? "currentColor" : "none"} />
+              </button>
+              <button
+                title="Chia sẻ quán"
+                className="round"
+                onClick={() => a.share("detail", c.id)}
+              >
+                <Share2 />
+              </button>
+            </div>
           </div>
-          <div className="line">
-            <button
-              className={"round " + (saved ? "liked" : "")}
-              onClick={() => a.toggle(c)}
-              title="Lưu quán"
-            >
-              <Heart fill={saved ? "currentColor" : "none"} />
-            </button>
-            <button
-              title="Chia sẻ quán"
-              className="round"
-              onClick={() => a.share("detail", c.id)}
-            >
-              <Share2 />
-            </button>
-          </div>
-        </div>
-        <Taste c={c} />
-        <details>
-          <summary>Cách tính điểm</summary>
-          <p>
-            Điểm Lô Cồ là trung bình 5 tiêu chí của mỗi khách, sau đó lấy trung
-            bình các khách. Thanh vị cà phê chỉ dùng điểm vị của món cà phê trên
-            hóa đơn đã được quản trị viên đối chiếu. Mỗi tài khoản có một lượt
-            cho mỗi quán. Không tính chủ quán, tài khoản bị khóa hoặc nhận xét
-            bị ẩn.
-          </p>
-        </details>
+          <Taste c={c} />
+          <details>
+            <summary>Cách tính điểm</summary>
+            <p>
+              Điểm Lô Cồ là trung bình 5 tiêu chí của mỗi khách, sau đó lấy
+              trung bình các khách. Thanh vị cà phê chỉ dùng điểm vị của món cà
+              phê trên hóa đơn đã được quản trị viên đối chiếu. Mỗi tài khoản có
+              một lượt cho mỗi quán. Không tính chủ quán, tài khoản bị khóa hoặc
+              nhận xét bị ẩn.
+            </p>
+          </details>
+        </section>
         {a.entry("owner:" + c.id) && (
           <b className="approved">Đã xác minh chủ quán</b>
         )}
@@ -332,7 +351,7 @@ function Detail({ c, onMap }: { c: Cafe; onMap: (id: string) => void }) {
             Thêm vào hành trình
           </button>
         </div>
-        <div className="line wrap">
+        <div className="line wrap cafeActions">
           <button
             className="chip"
             onClick={() => a.auth() && a.push("add-collection", c.id)}
@@ -375,7 +394,12 @@ function Detail({ c, onMap }: { c: Cafe; onMap: (id: string) => void }) {
                 : "Check-in công khai"}
           </button>
         </div>
-        <p>{c.description}</p>
+        {c.description && (
+          <section className="story">
+            <h3>Về quán</h3>
+            <p>{c.description}</p>
+          </section>
+        )}
         {c.menu && (
           <details>
             <summary>Thực đơn và giá</summary>
@@ -680,10 +704,12 @@ function ReviewForm({ id }: { id: string }) {
 }
 function Feed({ person, mine = false }: { person?: string; mine?: boolean }) {
   const a = useApp(),
-    [following, set] = useState(false);
+    [following, set] = useState(false),
+    [kind, filter] = useState("");
   const records = a.entries.filter(
     (e) =>
       (!person || e.author === person) &&
+      (!kind || kind === e.kind) &&
       (!following || a.has("follow", e.author)) &&
       ((["check", "review", "cafe"].includes(e.kind) &&
         !a.entry("hidden:" + e.id) &&
@@ -701,7 +727,19 @@ function Feed({ person, mine = false }: { person?: string; mine?: boolean }) {
         mine ? "Đóng góp của tôi" : person ? "Hồ sơ thành viên" : "Cộng đồng"
       }
     >
-      <div className="stack">
+      <div className="stack feed">
+        {!person && (
+          <div className="gather">
+            <div>
+              <span className="eyebrow">Tây Nguyên Lô Cồ</span>
+              <h3>Chuyện bên ly cà phê</h3>
+              <small>
+                {a.of("check").length} check-in · {a.reviews().length} đánh giá
+              </small>
+            </div>
+            <CoffeeCup />
+          </div>
+        )}
         {deviceMode && (
           <p className="note">
             Trên GitHub Pages, chỉ bạn thấy hoạt động lưu trong trình duyệt này.
@@ -715,7 +753,7 @@ function Feed({ person, mine = false }: { person?: string; mine?: boolean }) {
           </>
         ) : (
           <>
-            <div className="line" hidden={deviceMode}>
+            <div className="feedTabs" hidden={deviceMode}>
               <button
                 className={"chip " + (!following ? "chosen" : "")}
                 onClick={() => set(false)}
@@ -728,6 +766,23 @@ function Feed({ person, mine = false }: { person?: string; mine?: boolean }) {
               >
                 Đang theo dõi
               </button>
+            </div>
+            <div className="feedKinds" aria-label="Loại hoạt động">
+              {[
+                ["", "Tất cả"],
+                ["review", "Đánh giá"],
+                ["check", "Check-in"],
+                ["tour", "Hành trình"],
+                ["collection", "Bộ sưu tập"],
+              ].map(([key, label]) => (
+                <button
+                  key={key}
+                  aria-pressed={key === kind}
+                  onClick={() => filter(key)}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
             {!!people.length && (
               <details>
@@ -742,19 +797,27 @@ function Feed({ person, mine = false }: { person?: string; mine?: boolean }) {
           </>
         )}
         {!records.length && (
-          <div className="note">
+          <div className="note feedEmpty" key={kind + following}>
             <p>
-              {following
-                ? "Chưa có hoạt động từ người bạn theo dõi."
-                : "Chưa có hoạt động. Bạn có thể đóng góp một quán hoặc chia sẻ trải nghiệm sau khi ghé."}
+              {kind
+                ? "Chưa có hoạt động thuộc nhóm này."
+                : following
+                  ? "Chưa có hoạt động từ người bạn theo dõi."
+                  : "Chưa có hoạt động. Bạn có thể đóng góp một quán hoặc chia sẻ trải nghiệm sau khi ghé."}
             </p>
-            <button
-              className="outline pad"
-              onClick={() => a.auth() && a.push("submit")}
-            >
-              <Plus />
-              Thêm quán
-            </button>
+            {kind ? (
+              <button className="outline pad" onClick={() => filter("")}>
+                Xem tất cả
+              </button>
+            ) : (
+              <button
+                className="outline pad"
+                onClick={() => a.auth() && a.push("submit")}
+              >
+                <Plus />
+                Thêm quán
+              </button>
+            )}
           </div>
         )}
         {records.map((e) =>
@@ -765,9 +828,16 @@ function Feed({ person, mine = false }: { person?: string; mine?: boolean }) {
               <Reviewer id={e.author} />
               <small>{date(e.created)}</small>
               {["collection", "tour"].includes(e.kind) ? (
-                <button className="text" onClick={() => a.push("shared", e.id)}>
-                  Đã chia sẻ {e.kind === "tour" ? "hành trình" : "bộ sưu tập"}{" "}
-                  {e.body.title}
+                <button
+                  className="tile sharedLink"
+                  onClick={() => a.push("shared", e.id)}
+                >
+                  <Album ids={e.body.ids} />
+                  <span>
+                    Đã chia sẻ {e.kind === "tour" ? "hành trình" : "bộ sưu tập"}{" "}
+                    <b>{e.body.title}</b>
+                  </span>
+                  <ChevronRight size={16} />
                 </button>
               ) : [
                   "submission",
@@ -813,7 +883,13 @@ export function Panels({ onMap }: { onMap: (id: string) => void }) {
     );
   if (key === "shared") return <Shared id={id} />;
   if (key === "community" || key === "mine" || key === "person")
-    return <Feed person={key === "mine" ? a.uid : id} mine={key === "mine"} />;
+    return (
+      <Feed
+        key={key + id}
+        person={key === "mine" ? a.uid : id}
+        mine={key === "mine"}
+      />
+    );
   if (key === "login")
     return (
       <Modal title="Chào bạn đến với Lô Cồ">

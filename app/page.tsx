@@ -1,4 +1,5 @@
 "use client";
+import { Album, CoffeeCup } from "./coffee-art";
 import { Highlands } from "./highlands";
 import { Taste } from "./taste";
 import { useEffect, useState, useMemo } from "react";
@@ -736,22 +737,42 @@ function Home() {
               </>
             )}
             {saved && (
-              <div className="quick">
+              <div className="quick shelf">
                 {[
-                  ["favorite", "Yêu thích"],
-                  ["visited", "Đã ghé"],
-                  ...a.mine("collection").map((e) => [e.id, e.body.title]),
-                ].map(([id, label]) => (
+                  { id: "favorite", label: "Yêu thích", ids: a.saved },
+                  { id: "visited", label: "Đã ghé", ids: a.visited },
+                  ...a
+                    .mine("collection")
+                    .map((e) => ({
+                      id: e.id,
+                      label: e.body.title,
+                      ids: e.body.ids as string[],
+                    })),
+                ].map(({ id, label, ids }) => (
                   <button
                     key={id}
-                    className={"chip " + (a.collection === id ? "chosen" : "")}
-                    onClick={() => a.setCollection(id)}
+                    aria-pressed={a.collection === id}
+                    onClick={() => {
+                      a.setCollection(id);
+                      a.setPin("");
+                    }}
                   >
-                    {label}
+                    {id === "favorite" ? (
+                      <Heart />
+                    ) : id === "visited" ? (
+                      <MapPinCheck />
+                    ) : (
+                      <Bookmark />
+                    )}
+                    <span>
+                      {label}
+                      <small>{ids.filter(a.find).length} quán</small>
+                    </span>
+                    <Album ids={ids} />
                   </button>
                 ))}
                 <button
-                  className="chip"
+                  className="newAlbum"
                   onClick={() => a.auth() && a.push("collection")}
                 >
                   <Plus />
@@ -798,17 +819,24 @@ function Home() {
                   </button>
                 )}
               </div>
-              <div className="results" key={mapKey}>
+              <div
+                className="results"
+                key={saved ? a.collection + mapKey : mapKey}
+              >
                 {filtered.map((c) => (
                   <Result key={c.id} c={c} now={now} hover={highlight} />
                 ))}
                 {!filtered.length && (
                   <div className="empty">
-                    <Coffee size={38} />
+                    {saved ? <CoffeeCup /> : <Coffee size={38} />}
                     <h3>
                       {explore
                         ? "Không tìm thấy quán phù hợp"
-                        : "Chưa có quán nào"}
+                        : a.collection === "favorite"
+                          ? "Chạm vào trái tim để lưu quán"
+                          : a.collection === "visited"
+                            ? "Đánh dấu quán đã ghé trong trang chi tiết"
+                            : "Bộ sưu tập chưa có quán"}
                     </h3>
                     <button
                       className="outline"

@@ -1,7 +1,13 @@
 "use client";
+import { Trail, Album } from "./coffee-art";
 import { useState } from "react";
 import {
   ChevronUp,
+  ChevronRight,
+  ChevronLeft,
+  Car,
+  Footprints,
+  Bike,
   ChevronDown,
   Clock3,
   Route,
@@ -36,13 +42,14 @@ export function Journeys({
   const tile = (t: G) => (
     <button
       key={t.id}
-      className="tile"
+      className="tile postcard"
       onClick={() => {
         a.setPin("");
         a.setRoute(t.id);
       }}
     >
       <img src={a.find(t.body.ids[0])?.photos?.[0] || "/hills.svg"} alt="" />
+      <Trail />
       <span>
         <b>{t.body.title}</b>
         <small>
@@ -50,11 +57,12 @@ export function Journeys({
           {t.body.times[0] ? " · " + t.body.times[0] : ""}
         </small>
       </span>
+      <ChevronRight />
     </button>
   );
   if (!trip)
     return (
-      <div className="scroll stack journey">
+      <div className="scroll stack journey" key="index">
         <button className="solid" onClick={() => a.auth() && a.push("tour")}>
           <Plus />
           Tạo hành trình
@@ -72,7 +80,7 @@ export function Journeys({
   const cafes = trip.body.ids.map(a.find).filter(Boolean) as Cafe[];
   const suggested = trip.author === "";
   return (
-    <div className="scroll stack journey">
+    <div className="scroll stack journey itinerary" key={trip.id}>
       <div className="between">
         <button
           onClick={() => {
@@ -80,6 +88,7 @@ export function Journeys({
             a.setPin("");
           }}
         >
+          <ChevronLeft size={16} />
           Tất cả hành trình
         </button>
         <button
@@ -91,24 +100,35 @@ export function Journeys({
         </button>
       </div>
       <h2>{trip.body.title}</h2>
-      <label>
-        Phương tiện
-        <select
-          value={mode}
-          onChange={(e) => setMode(e.target.value as typeof mode)}
-        >
-          <option value="driving">Xe cơ giới</option>
-          <option value="walking">Đi bộ</option>
-          <option value="bicycling">Xe đạp</option>
-        </select>
-      </label>
-      <div className="line muted">
+      <div className="vehicles" role="group" aria-label="Phương tiện">
+        {(
+          [
+            ["driving", "Xe cơ giới", Car],
+            ["walking", "Đi bộ", Footprints],
+            ["bicycling", "Xe đạp", Bike],
+          ] as const
+        ).map(([id, label, Icon]) => (
+          <button
+            key={id}
+            aria-pressed={mode === id}
+            onClick={() => setMode(id)}
+          >
+            <Icon size={16} />
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="line tripStats" aria-live="polite" key={mode}>
         <Route size={18} />
         {cafes.length} điểm · {distance(km)} ·{" "}
         {legs.reduce((s, l) => s + mins(l.km), 0)} phút dự kiến
       </div>
       {cafes.map((c, i) => (
-        <div key={c.id}>
+        <div
+          className="waypoint"
+          key={c.id}
+          style={{ animationDelay: i * 65 + "ms" }}
+        >
           <button className="tile" onClick={() => a.details(c.id)}>
             <strong className="number">{i + 1}</strong>
             <img src={c.photos?.[0] || "/favicon.svg"} alt="" />
@@ -240,6 +260,13 @@ export function GroupForm({
           }
         }}
       >
+        <div className="editAlbum">
+          <Album ids={g.ids} />
+          <b>
+            {g.ids.length} {tour ? "điểm dừng" : "quán đã chọn"}
+          </b>
+          {tour ? <Trail /> : <Bookmark />}
+        </div>
         <label>
           Tên {noun}
           <input
@@ -458,7 +485,14 @@ export function Shared({ id }: { id: string }) {
   const cafes = g.body.ids.map(a.find).filter(Boolean) as Cafe[];
   return (
     <Modal title={g.body.title}>
-      <div className="stack">
+      <div className="stack sharedAlbum">
+        <div className="editAlbum">
+          <Album ids={g.body.ids} />
+          <b>
+            {cafes.length} {tour ? "điểm dừng" : "quán cà phê"}
+          </b>
+          {tour ? <Trail /> : <Bookmark />}
+        </div>
         {cafes.map((c) => (
           <button className="tile" key={c.id} onClick={() => a.details(c.id)}>
             <img src={c.photos?.[0] || "/favicon.svg"} alt="" />
