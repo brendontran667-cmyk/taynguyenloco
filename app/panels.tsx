@@ -232,12 +232,14 @@ export function ReviewCard({
     </div>
   );
 }
+import { gpsNotice, missingPin } from "./gps";
 import { LiveSection } from "./discovery-ui";
 function Detail({ c, onMap }: { c: Cafe; onMap: (id: string) => void }) {
   const a = useApp(),
     saved = a.saved.includes(c.id),
     visited = a.visited.includes(c.id),
     checked = a.has("check", c.id);
+  const [checking, checkBusy] = useState(false);
   const [s, sort] = useState("Mới nhất");
   const reviews = a
     .reviews(c.id)
@@ -372,30 +374,48 @@ function Detail({ c, onMap }: { c: Cafe; onMap: (id: string) => void }) {
           </button>
           <button
             className={"chip " + (checked ? "chosen" : "")}
+            disabled={checking}
             onClick={async () => {
-              if (
-                (await a.post(
-                  "check",
-                  c.id,
-                  !checked,
-                  checked
-                    ? "Đã gỡ check-in"
-                    : deviceMode
-                      ? "Đã check-in"
-                      : "Đã check-in công khai",
-                )) &&
-                !visited &&
-                !checked
-              )
-                a.toggle(c, "visited");
+              if (firebaseMode && !checked) {
+                if (c.approx) return a.toast(missingPin);
+                if (
+                  !a.auth() ||
+                  !window.confirm(gpsNotice + " Tiếp tục check-in GPS?")
+                )
+                  return;
+              }
+              checkBusy(true);
+              try {
+                if (
+                  (await a.post(
+                    "check",
+                    c.id,
+                    !checked,
+                    checked
+                      ? "Đã gỡ check-in"
+                      : deviceMode
+                        ? "Đã check-in"
+                        : "Đã check-in công khai",
+                  )) &&
+                  !visited &&
+                  !checked
+                )
+                  a.toggle(c, "visited");
+              } finally {
+                checkBusy(false);
+              }
             }}
           >
             <Camera />
-            {checked
-              ? "Gỡ check-in"
-              : deviceMode
-                ? "Check-in"
-                : "Check-in công khai"}
+            {checking
+              ? "Đang xác thực…"
+              : checked
+                ? "Gỡ check-in"
+                : deviceMode
+                  ? "Check-in"
+                  : firebaseMode
+                    ? "Check-in GPS"
+                    : "Check-in công khai"}
           </button>
         </div>
         {c.description && (

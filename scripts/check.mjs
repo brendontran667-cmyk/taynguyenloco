@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const { outputFiles } = await build({
   stdin: {
     contents:
-      "export * from './app/discovery';export * from './app/model';export * from './app/paths';export * from './app/places';export * from './app/photographs';export * from './app/device'",
+      "export * from './app/gps';export * from './app/discovery';export * from './app/model';export * from './app/paths';export * from './app/places';export * from './app/photographs';export * from './app/device'",
     resolveDir: process.cwd(),
   },
   bundle: true,
@@ -198,4 +198,18 @@ for (const slug of ["tay-nguyen", "da-nang", "vung-tau"]) {
  assert.equal(api.liveIndex([live,{id:'owner:a',body:'u'}],100).get('a').owner,true)
  assert.equal(api.liveIndex([live,check,{...live,created:110}],111).get('a').created,110)
  console.log('Discovery OK')
+}
+
+{
+ const c=places.find(c=>c.id==="soul")
+ const coords={latitude:c.lat,longitude:c.lng,accuracy:10}
+ const fix={timestamp:100000,coords}
+ assert.equal(api.validateFix(c,fix,100000).lat,12.695)
+ for(const patch of [{latitude:12.70},{accuracy:31},{accuracy:0},{longitude:NaN}]){
+   assert.throws(()=>api.validateFix(c,{...fix,coords:{...coords,...patch}},100000),api.LocationError)
+ }
+ assert.throws(()=>api.validateFix({...c,approx:true},fix,100000),api.LocationError)
+ assert.throws(()=>api.validateFix(c,fix,130001),api.LocationError)
+ assert.throws(()=>api.validateFix(c,fix,94999),api.LocationError)
+ console.log("GPS checks OK")
 }

@@ -1,3 +1,5 @@
+import { locateForPost, LocationError } from "./gps";
+import type { Cafe } from "./model";
 import { ttl } from "./discovery";
 import { region, slug, coast, regionalKey } from "./region";
 import { initializeApp } from "firebase/app";
@@ -18,6 +20,8 @@ import {
 } from "firebase/auth";
 import {
   getFirestore,
+  GeoPoint,
+  deleteDoc,
   collection,
   doc,
   getDoc,
@@ -43,6 +47,24 @@ const baseIds = (coast ? coastalCafes : places).map((c) => c.id);
 const app = initializeApp(config),
   db = getFirestore(app),
   auth = getAuth(app);
+// Remember only that cleanup is due. Never put coordinates in browser storage.
+function cleanPresence(uid: string, retry = false) {
+  const key = "cleanup-presence:" + uid;
+  if (retry) {
+    try {
+      if (!localStorage.getItem(key)) return;
+    } catch {
+      return;
+    }
+  }
+  void deleteDoc(doc(db, "presence", uid))
+    .then(() => {
+      try {
+        localStorage.removeItem(key);
+      } catch {}
+    })
+    .catch(() => {});
+}
 export const logout = () => signOut(auth);
 auth.languageCode = "vi";
 export const verify = () =>
@@ -205,7 +227,10 @@ function parse(s: QueryDocumentSnapshot): Entry[] {
   const d = s.data();
   if (
     d.kind === "live" &&
-    (s.ref.parent.id !== "live" || s.metadata.hasPendingWrites || !d.created)
+    (d.gps !== true ||
+      s.ref.parent.id !== "live" ||
+      s.metadata.hasPendingWrites ||
+      !d.created)
   )
     return [];
   if (
@@ -251,6 +276,7 @@ export function watch(update: (data: Data) => void, fail: () => void) {
     clear();
     const current = generation,
       uid = user?.uid;
+    if (uid) cleanPresence(uid, true);
     let admin = false;
     if (user?.emailVerified)
       try {
@@ -410,6 +436,8 @@ export async function write(
   ref: string,
   body: any,
   entries: Entry[],
+  place?: Cafe,
+  isAdmin = false,
 ) {
   const uid = auth.currentUser!.uid,
     batch = writeBatch(db),
@@ -438,13 +466,33 @@ export async function write(
     batch.delete(doc(db, path(e.kind, e.body), e.id));
   }
   const unique = op + ":" + uid + ":" + ref;
+  // Each report refreshes the public check-in and needs its own one-use fix.
+  const proof = doc(db, "presence", uid);
+  const verifying = !!body && (op === "live" || op === "check");
+  if (verifying) {
+    const fix = await locateForPost(place);
+    if (auth.currentUser?.uid !== uid)
+      throw new LocationError("Tài khoản đã thay đổi. Hãy thử lại.");
+    batch.set(proof, {
+      ref,
+      point: new GeoPoint(fix.lat, fix.lng),
+      accuracy: fix.accuracy,
+      at: Timestamp.fromMillis(fix.at),
+      created: serverTimestamp(),
+    });
+    put("check", ref, true, "check:" + uid + ":" + ref);
+  }
   switch (op) {
+    case "check":
+      if (!body) batch.delete(doc(db, "public", unique));
+      break;
     case "live": {
       const target = doc(db, "live", uid + ":" + ref);
       if (body)
         batch.set(target, {
           author: uid,
           kind: "live",
+          gps: true,
           ref,
           body: schemas.live.parse(body),
           created: serverTimestamp(),
@@ -477,7 +525,6 @@ export async function write(
     case "favorite":
     case "visited":
     case "follow":
-    case "check":
     case "like":
       if (body) put(op, ref, true, unique);
       else batch.delete(doc(db, path(op, body), unique));
@@ -558,7 +605,8 @@ export async function write(
         });
         return;
       }
-      if (body && item?.kind === "submission") put("cafe", ref, item.body);
+      if (body && item?.kind === "submission")
+        put("cafe", ref, { ...item.body, approx: true });
       if (body && item?.kind === "claim") put("owner", item.ref, item.author);
       remove(item!);
       break;
@@ -575,7 +623,16 @@ export async function write(
       put("deleted", ref, true);
       break;
     case "cafe":
-      put(op, ref || crypto.randomUUID(), body);
+      {
+        const id = ref || crypto.randomUUID();
+        put(op, id, body);
+        if (isAdmin)
+          put(
+            "gps",
+            id,
+            body.approx ? false : { lat: body.lat, lng: body.lng },
+          );
+      }
       break;
     case "block":
     case "hidden":
@@ -593,5 +650,20 @@ export async function write(
     default:
       throw Error("operation");
   }
-  await batch.commit();
+  if (verifying) {
+    try {
+      localStorage.setItem("cleanup-presence:" + uid, "1");
+    } catch {}
+  }
+  try {
+    await batch.commit();
+  } catch (err) {
+    if (verifying && (err as { code?: string }).code === "permission-denied")
+      throw new LocationError(
+        "Không xác nhận được check-in. Kiểm tra vị trí, giờ thiết bị và quyền đăng rồi thử lại.",
+      );
+    throw err;
+  } finally {
+    if (verifying) cleanPresence(uid);
+  }
 }

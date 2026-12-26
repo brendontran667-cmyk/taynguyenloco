@@ -1,5 +1,8 @@
 // live/{uid}:{cafeId} is a public, replaceable report (no GPS or free text).
-// Only a confirmed owner or the author of a recent public check-in can post.
+// presence/{uid}: private, write-only GPS fix, rounded by the client, removed after commit.
+// The check-in and Live report need a fix from the same batch, even for owners.
+// GPS coordinates are supplied by the device, not hardware-attested.
+// public/gps:{ref}: admin-reviewed pin or false. Fallback: exact bundled pins only.
 // Server timestamps mark the last report. Clients show it for 45 minutes.
 rules_version = '2';
 service cloud.firestore {
@@ -15,7 +18,7 @@ service cloud.firestore {
     return get(/databases/$(database)/documents/public/$("owner:"+ref)).data.body == uid();
   }
   function valid(d) {
-    return d.keys().hasOnly(['kind','author','ref','body','created']) &&
+    return d.keys().hasOnly(d.kind=='live'?['kind','author','ref','body','created','gps']:['kind','author','ref','body','created']) &&
       d.author == uid() && d.created == request.time &&
       d.ref is string && d.ref.matches('[a-zA-Z0-9_:-]{0,150}') &&
       d.kind is string && d.body != null;
@@ -54,7 +57,7 @@ service cloud.firestore {
   function standard(d,id){
     let b=d.body;
     return (d.kind=='profile' && id=='profile:'+uid() && text(b.name,55) && b.bio is string && b.bio.size()<=250)
-      || (d.kind in ['like','follow','check'] && id==d.kind+':'+uid()+':'+d.ref && b==true)
+      || (d.kind in ['like','follow','check'] && (d.kind!='check'||hasFix(d.ref)) && id==d.kind+':'+uid()+':'+d.ref && b==true)
       || group(d,id,true)
       || (d.kind=='cafe' && id=='cafe:'+d.ref && owner(d.ref) && text(b.name,100) && b.lat is number && b.lng is number)
       || (d.kind=='response' && id=='response:'+d.ref && text(b,1300) &&
@@ -64,9 +67,9 @@ service cloud.firestore {
   match /catalog/base {allow get: if true;}
   match /public/{id} {
     allow read: if true;
-    allow create: if (admin() && (request.resource.data.kind!='review' || approval(request.resource.data,id))) || (active() && valid(request.resource.data) &&
+    allow create: if (admin() && request.resource.data.kind!='check' && (request.resource.data.kind!='review' || approval(request.resource.data,id))) || (active() && valid(request.resource.data) &&
       standard(request.resource.data,id));
-    allow update: if (admin() && resource.data.kind!='review' && request.resource.data.kind!='review') || (active() && valid(request.resource.data) &&
+    allow update: if (admin() && request.resource.data.kind!='check' && resource.data.kind!='review' && request.resource.data.kind!='review') || (active() && valid(request.resource.data) &&
       resource.data.kind==request.resource.data.kind && standard(request.resource.data,id));
     allow delete: if admin() || (active() && resource.data.author==uid() &&
       resource.data.kind in ['review','like','follow','check','tour','collection']);
@@ -83,13 +86,86 @@ service cloud.firestore {
        (request.resource.data.kind in ['report','claim','correction'] && (request.resource.data.kind!='claim'||request.auth.token.email_verified==true) && id==request.resource.data.kind+':'+uid()+':'+request.resource.data.ref && text(request.resource.data.body,800)));
   }
   match /receipts/{id} {allow get,create: if admin();}
-  function checkedIn(ref) {
-    let visit = get(/databases/$(database)/documents/public/$("check:"+uid()+":"+ref)).data;
-    return visit.kind=='check' && visit.author==uid() && visit.ref==ref &&
-      visit.body==true && visit.created > request.time-duration.value(45,'m');
+  function basePin(ref) {
+    return {
+      // BEGIN PIN DATA
+      'soul':{'lat':12.694976299999999,'lng':108.0482814},
+      'trung-nguyen':{'lat':12.70115,'lng':108.061008},
+      'daklac':{'lat':12.6839152,'lng':108.0436277},
+      'bo-la':{'lat':12.6689178,'lng':108.04502319999999},
+      'bao-tang':{'lat':12.6909534,'lng':108.0446832},
+      'kaf':{'lat':12.688325599999999,'lng':108.0537111},
+      'b-house':{'lat':12.6791582,'lng':108.05818719999999},
+      'la':{'lat':12.666796399999999,'lng':108.0261665},
+      'lao-hoang':{'lat':12.6703122,'lng':108.0431828},
+      'lung-chung':{'lat':12.6674995,'lng':108.0503306},
+      'nha-tren-doi':{'lat':12.6672414,'lng':108.05187459999999},
+      'nap':{'lat':12.683146299999999,'lng':108.04362119999999},
+      'augot':{'lat':12.682319999999999,'lng':108.03635229999999},
+      'quan':{'lat':12.6637325,'lng':108.034075},
+      'gen-c':{'lat':12.696428,'lng':108.04968},
+      'arul':{'lat':12.697231,'lng':108.047785},
+      'mind':{'lat':12.6821775,'lng':108.05447079999999},
+      'chill':{'lat':12.682756399999999,'lng':108.0443567},
+      'mun':{'lat':12.6685736,'lng':108.0428499},
+      'atrani':{'lat':12.6905447,'lng':108.0529421},
+      'nhim':{'lat':12.6663081,'lng':108.05443819999999},
+      'an-thai':{'lat':12.668452799999999,'lng':108.043831},
+      'van':{'lat':12.6730792,'lng':108.0453155},
+      'talk':{'lat':12.666039,'lng':108.0586719},
+      'ruylong':{'lat':12.6837929,'lng':108.0434313},
+      'it-coffee':{'lat':12.685549799999999,'lng':108.0558236},
+      'la-mo':{'lat':12.6759804,'lng':108.0394781},
+      'shan-moc':{'lat':12.667159999999999,'lng':108.0523084},
+      'bec':{'lat':12.692784,'lng':108.0498087},
+      'coffee-shop':{'lat':12.6857445,'lng':108.0453478},
+      'drip':{'lat':12.6766226,'lng':108.0296692},
+      'budin':{'lat':12.682411499999999,'lng':108.0413318},
+      'bmt-31946':{'lat':12.6851028,'lng':108.0448435},
+      'bmt-31935':{'lat':12.6922287,'lng':108.0499965},
+      'bmt-30354':{'lat':12.6890697,'lng':108.0536633},
+      'bmt-31959':{'lat':12.6951388,'lng':108.0507567},
+      'bmt-31949':{'lat':12.6849048,'lng':108.0446971},
+      'bmt-36306':{'lat':12.6838518,'lng':108.041484},
+      'bmt-27883':{'lat':12.6507679,'lng':108.033468},
+      'bmt-31929':{'lat':12.6848635,'lng':108.0450369},
+      'bmt-31955':{'lat':12.6826876,'lng':108.0412835},
+      'bmt-1915':{'lat':12.6830903,'lng':108.046774},
+      'bmt-31960':{'lat':12.6956763,'lng':108.0518189},
+      'bmt-31963':{'lat':12.6810333,'lng':108.0398014}
+      // END PIN DATA
+    }.get(ref,false);
   }
-  function canReport(ref) {
-    return (exists(/databases/$(database)/documents/public/$("owner:"+ref)) && owner(ref)) || checkedIn(ref);
+  function nearPin(f) {
+    let ref=f.ref;
+    let override=/databases/$(database)/documents/public/$("gps:"+ref);
+    let current=/databases/$(database)/documents/public/$("cafe:"+ref);
+    let pin=exists(override)?get(override).data.body:basePin(ref);
+    let cafe=exists(current)?get(current).data.body:{};
+    return pin is map && !exists(/databases/$(database)/documents/public/$("deleted:"+ref)) &&
+      (!exists(current) || (cafe.approx==false && cafe.lat==pin.lat && cafe.lng==pin.lng)) &&
+      f.point.distance(latlng.value(pin.lat,pin.lng))+f.accuracy<=75;
+  }
+  function checkNow(ref) {
+    let visit=getAfter(/databases/$(database)/documents/public/$("check:"+uid()+":"+ref)).data;
+    return visit.kind=='check' && visit.author==uid() && visit.ref==ref &&
+      visit.body==true && visit.created==request.time;
+  }
+  function hasFix(ref) {
+    let fix=getAfter(/databases/$(database)/documents/presence/$(uid())).data;
+    return fix.created==request.time && fix.ref==ref;
+  }
+  function validFix(f) {
+    return f.keys().hasOnly(['ref','created','at','accuracy','point']) &&
+      f.ref is string && f.ref.matches('[a-zA-Z0-9_:-]{1,150}') &&
+      f.created==request.time && f.point is latlng && f.at is timestamp &&
+      f.at>=request.time-duration.value(30,'s') && f.at<=request.time+duration.value(5,'s') &&
+      f.accuracy is number && f.accuracy>0 && f.accuracy<=30 &&
+      checkNow(f.ref) && nearPin(f);
+  }
+  match /presence/{user} {
+    allow create,update: if active() && user==uid() && validFix(request.resource.data);
+    allow delete: if signed() && user==uid();
   }
   function liveReport(d,id) {
     let b=d.body;
@@ -98,7 +174,7 @@ service cloud.firestore {
       b.keys().hasOnly(['seats','sound','wifi','power','parking']) &&
       b.seats in ['many','busy','full'] && b.sound in ['quiet','normal','noisy','unknown'] &&
       b.wifi in ['good','weak','unknown'] && b.power in ['yes','no','unknown'] &&
-      b.parking in ['yes','no','unknown'] && canReport(d.ref);
+      b.parking in ['yes','no','unknown'] && d.gps==true && hasFix(d.ref) && checkNow(d.ref);
   }
   match /live/{id} {
     allow read: if true;

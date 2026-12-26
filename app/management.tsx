@@ -168,8 +168,16 @@ function CafeForm({ id, submit }: { id: string; submit: boolean }) {
           </>
         )}
         <label className="inline">
-          <input type="checkbox" name="approx" defaultChecked={c?.approx} />
-          Tọa độ gần đúng
+          <input
+            type="checkbox"
+            name="approx"
+            defaultChecked={c?.approx ?? true}
+          />
+          Tọa độ gần đúng{" "}
+          {firebaseMode &&
+            a.me?.admin &&
+            !submit &&
+            "· Chỉ bỏ chọn khi đã xác nhận đúng điểm quán để bật check-in GPS và Live."}
         </label>
         <label>
           Giới thiệu

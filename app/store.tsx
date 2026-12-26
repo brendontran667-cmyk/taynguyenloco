@@ -1,4 +1,5 @@
 "use client";
+import { LocationError } from "./gps";
 import { liveIndex } from "./discovery";
 import { slug, coast, brand, within } from "./region";
 
@@ -122,7 +123,7 @@ export function useAppState() {
     const commit = async (): Promise<void> => {
       try {
         if (firebaseMode) {
-          await cloud.write(op, ref, body, entries);
+          await cloud.write(op, ref, body, entries, find(ref), me?.admin);
           result = true;
           if (success) toast(success);
           return;
@@ -147,6 +148,7 @@ export function useAppState() {
         result = true;
         if (success) toast(success);
       } catch (err) {
+        if (err instanceof LocationError) return toast(err.message);
         if (err instanceof Error && err.message === "duplicate")
           return toast(
             "Hóa đơn đã được duyệt trước đó hoặc tài khoản đã đánh giá quán.",

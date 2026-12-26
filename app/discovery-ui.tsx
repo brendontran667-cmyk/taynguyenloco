@@ -23,7 +23,6 @@ import {
   eligible,
   sample,
   signals,
-  ttl,
   type Preferences,
   type Report,
 } from "./discovery";
@@ -349,8 +348,8 @@ export function LivePanel() {
             : "Chưa có tin trong 45 phút qua"}
         </h3>
         <p>
-          Chọn quán bạn đang ngồi để chia sẻ tình hình bàn trống, tiếng ồn và
-          tiện ích với mọi người.
+          Chọn quán có tọa độ đã xác nhận để check-in GPS và chia sẻ tình hình
+          bàn trống, tiếng ồn và tiện ích với mọi người.
         </p>
         <input
           type="search"
@@ -368,7 +367,10 @@ export function LivePanel() {
               onClick={() => a.details(c.id)}
             >
               <b>{c.name}</b>
-              <small>{c.address}</small>
+              <small>
+                {c.address}
+                {c.approx ? " · Chờ xác nhận tọa độ" : " · Có check-in GPS"}
+              </small>
               <LiveBadge c={c} />
             </button>
           ))}
@@ -384,14 +386,12 @@ const titles = {
   power: "Ổ cắm",
   parking: "Đỗ xe",
 };
+import { gpsNotice, missingPin } from "./gps";
 const keys = Object.keys(titles) as (keyof Report)[];
 export function LiveSection({ c }: { c: Cafe }) {
   const a = useApp(),
     e = a.live.get(c.id),
     own = a.mine("live").find((x) => x.ref === c.id);
-  const owner = !!a.uid && a.entry("owner:" + c.id)?.body === a.uid;
-  const visit = a.mine("check").find((x) => x.ref === c.id);
-  const recent = visit && a.clock - visit.created < ttl;
   const [open, toggle] = useState(false),
     [busy, wait] = useState(false);
   const [form, set] = useState<Partial<Report>>({
@@ -401,24 +401,19 @@ export function LiveSection({ c }: { c: Cafe }) {
     parking: "unknown",
   });
   if (!firebaseMode) return null;
-  async function send(op: string, body: unknown) {
+  async function send(body: unknown) {
     wait(true);
     try {
       if (
         await a.post(
-          op,
+          "live",
           c.id,
           body,
-          op === "check"
-            ? "Đã check-in công khai"
-            : body
-              ? "Đã đăng tin Live"
-              : "Đã gỡ tin Live",
+          body ? "Đã check-in GPS và đăng tin Live" : "Đã gỡ tin Live",
         )
       ) {
-        if (op === "check") {
-          if (!a.visited.includes(c.id)) a.toggle(c, "visited");
-        } else toggle(false);
+        if (body && !a.visited.includes(c.id)) a.toggle(c, "visited");
+        toggle(false);
       }
     } finally {
       wait(false);
@@ -434,7 +429,7 @@ export function LiveSection({ c }: { c: Cafe }) {
         <>
           <LiveBadge c={c} />
           <p>
-            {e.owner ? "Chủ quán" : "Khách check-in"} ·{" "}
+            {e.owner ? "Chủ quán" : "Khách check-in GPS"} ·{" "}
             {keys
               .slice(1)
               .map((k) => (signals[k] as Record<string, string>)[e.body[k]])
@@ -450,16 +445,14 @@ export function LiveSection({ c }: { c: Cafe }) {
           <p>
             Tin công khai hiển thị 45 phút. Chỉ chọn những gì bạn quan sát được.
           </p>
-          {!owner && !recent ? (
-            <button
-              className="solid"
-              disabled={busy}
-              onClick={() => send("check", true)}
-            >
-              Tôi đang ở đây · Check-in công khai
-            </button>
+          {c.approx ? (
+            <p>{missingPin}</p>
           ) : (
             <>
+              <p>
+                {gpsNotice} Bán kính 75 m tính cả sai số, độ chính xác tối đa 30
+                m.
+              </p>
               {keys.map((k) => (
                 <div key={k}>
                   <b>
@@ -492,28 +485,39 @@ export function LiveSection({ c }: { c: Cafe }) {
                   !form.seats ||
                   (!!own && a.clock - own.created < 30000)
                 }
-                onClick={() => send("live", form)}
+                onClick={() => send(form)}
               >
-                {own && a.clock - own.created < 30000
-                  ? "Chờ 30 giây giữa hai lần đăng"
-                  : "Đăng cập nhật"}
+                {busy
+                  ? "Đang xác thực vị trí…"
+                  : own && a.clock - own.created < 30000
+                    ? "Chờ 30 giây giữa hai lần đăng"
+                    : "Check-in GPS và đăng tin"}
               </button>
             </>
           )}
-          <button className="text" onClick={() => toggle(false)}>
+          <button
+            className="text"
+            disabled={busy}
+            onClick={() => toggle(false)}
+          >
             Hủy
           </button>
         </div>
       ) : (
         <div className="line wrap">
-          <button className="chip" onClick={() => a.auth() && toggle(true)}>
-            {a.me ? "Cập nhật tình hình" : "Đăng nhập để cập nhật"}
-          </button>
+          {c.approx ? (
+            <p>{missingPin}</p>
+          ) : (
+            <button className="chip" onClick={() => a.auth() && toggle(true)}>
+              <MapPin />
+              {a.me ? "Cập nhật bằng GPS" : "Đăng nhập để check-in GPS"}
+            </button>
+          )}
           {own && (
             <button
               className="text"
               disabled={busy}
-              onClick={() => send("live", false)}
+              onClick={() => send(false)}
             >
               Gỡ tin của tôi
             </button>
