@@ -88,13 +88,43 @@ export default function CoffeeMap({
     [cluster, setCluster] = useState<Cafe[]>([]);
   const previous = useRef(""),
     pointers = useRef(new Map<number, Point>());
-  const center = (v: View) => setView(constrain(v, w, h));
+  const frame = useRef(0);
+  const stopMotion = () => cancelAnimationFrame(frame.current);
+  useEffect(() => stopMotion, []);
+  function center(v: View, animate = false) {
+    stopMotion();
+    const target = constrain(v, w, h);
+    if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setView(target);
+      return;
+    }
+    const start = performance.now();
+    function step(time: number) {
+      const progress = Math.min(1, Math.max(0, (time - start) / 350));
+      const t = 1 - (1 - progress) ** 3;
+      const s = view.s * (target.s / view.s) ** t;
+      setView(
+        constrain(
+          {
+            x: view.x + (target.x - view.x) * t,
+            y: view.y + (target.y - view.y) * t,
+            s,
+          },
+          w,
+          h,
+        ),
+      );
+      if (progress < 1) frame.current = requestAnimationFrame(step);
+    }
+    frame.current = requestAnimationFrame(step);
+  }
   const close = () => {
     setFocus("");
     setLayers(false);
     setCluster([]);
   };
   function zoom(factor: number, px = w / 2, py = h / 2) {
+    stopMotion();
     setView((v) => {
       const s = constrain({ ...v, s: v.s * factor }, w, h).s;
       return constrain(
@@ -204,7 +234,9 @@ export default function CoffeeMap({
       group = members.length > 1,
       active = members.some((e) => e.id === focus || e.id === hover);
     const cover = photos
-      ? c.photos?.find((url) => !url.includes("illustration.svg"))
+      ? members
+          .flatMap((item) => item.photos || [])
+          .find((url) => !url.includes("illustration.svg"))
       : undefined;
     return (
       <button
@@ -214,7 +246,7 @@ export default function CoffeeMap({
           "marker " +
           (active ? "on " : "") +
           (group ? "cluster " : "") +
-          (cover && !group && !routeMode ? "photoPin" : "")
+          (cover && !routeMode ? (group ? "clusterPhoto" : "photoPin") : "")
         }
         style={{ left: x, top: y }}
         aria-label={group ? members.length + " quán gần nhau" : c.name}
@@ -222,13 +254,23 @@ export default function CoffeeMap({
           close();
           if (group) {
             if (view.s > 1.3) setCluster(members);
-            else center(fitGroup(members, view.s, w, h));
+            else center(fitGroup(members, view.s, w, h), true);
           } else setFocus(c.id === focus ? "" : c.id);
         }}
       >
         <span className="pin">
           {group ? (
-            <b>{members.length}</b>
+            cover && !routeMode ? (
+              <img
+                src={cover}
+                alt=""
+                onError={(e) => {
+                  e.currentTarget.hidden = true;
+                }}
+              />
+            ) : (
+              <b>{members.length}</b>
+            )
           ) : routeMode ? (
             <b>{m.idx}</b>
           ) : cover ? (
@@ -244,6 +286,9 @@ export default function CoffeeMap({
             <Coffee size={22} strokeWidth={2.2} />
           )}
         </span>
+        {group && cover && !routeMode && (
+          <b className="groupNumber">{members.length}</b>
+        )}
         {!routeMode && !group && c.rating > 0 && (
           <span className="badge">
             <Star size={11} fill="currentColor" />
@@ -273,6 +318,7 @@ export default function CoffeeMap({
           zoom(1.6, e.clientX - b.left, e.clientY - b.top);
         }}
         onPointerDown={(e) => {
+          stopMotion();
           e.currentTarget.setPointerCapture(e.pointerId);
           pointers.current.set(e.pointerId, [e.clientX, e.clientY]);
           close();
@@ -335,7 +381,7 @@ export default function CoffeeMap({
           className="float square"
           onClick={() => {
             close();
-            center(fit(routeMode ? cafes : [], w, h));
+            center(fit(routeMode ? cafes : [], w, h), true);
           }}
           title="Về trung tâm"
         >

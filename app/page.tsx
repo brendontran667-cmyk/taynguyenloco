@@ -1,4 +1,5 @@
 "use client";
+import { Highlands } from "./highlands";
 import { Taste } from "./taste";
 import { useEffect, useState, useMemo } from "react";
 import {
@@ -30,6 +31,8 @@ import {
   LogIn,
   Flame,
   Award,
+  Camera,
+  ChevronRight,
 } from "lucide-react";
 import { Design, useDesign } from "./design";
 import { logout } from "./cloud";
@@ -367,6 +370,7 @@ export function Result({
     >
       <div className="cover">
         <img
+          key={slide}
           src={c.photos?.[slide] || "/favicon.svg"}
           alt={c.name}
           loading="lazy"
@@ -402,8 +406,14 @@ export function Result({
           </button>
         </div>
         <div className="meta">
-          <b>Lô Cồ</b>
-          {c.rating ? <Stars n={c.rating} /> : <span>—</span>}
+          {c.rating ? (
+            <>
+              <b>Lô Cồ</b>
+              <Stars n={c.rating} />
+            </>
+          ) : (
+            <span className="unrated">Chưa có đánh giá</span>
+          )}
           {c.count > 0 && <span>({c.count.toLocaleString("vi")})</span>}
           <i />{" "}
           <span>{c.max ? c.min + "k – " + c.max + "k" : "Chưa rõ giá"}</span>
@@ -432,6 +442,38 @@ export function Result({
         </div>
       </div>
     </article>
+  );
+}
+function QuickFilters({ children }: { children: React.ReactNode }) {
+  const [end, setEnd] = useState(false);
+  if (useDesign().hidequick) return null;
+  return (
+    <div className="filterRail">
+      <div
+        className="quick"
+        onScroll={(e) => {
+          const rail = e.currentTarget;
+          setEnd(rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2);
+        }}
+      >
+        {children}
+      </div>
+      <button
+        className="moreFilters"
+        aria-label={end ? "Về bộ lọc đầu tiên" : "Xem thêm bộ lọc"}
+        onClick={(e) => {
+          const rail = e.currentTarget.previousElementSibling!;
+          rail.scrollTo({
+            left: end ? 0 : rail.scrollLeft + rail.clientWidth * 0.86,
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "instant"
+              : "smooth",
+          });
+        }}
+      >
+        <ChevronRight size={17} style={{ rotate: end ? "180deg" : "0deg" }} />
+      </button>
+    </div>
   );
 }
 function Home() {
@@ -583,9 +625,19 @@ function Home() {
       >
         <aside>
           <div className="top">
-            <div className="headline">
-              <h1>{title}</h1>
-              {!t.hideart && <img src={t.art || "/branch.svg"} alt="" />}
+            <div
+              key={a.tab}
+              className={
+                "headline" +
+                (!t.hideart && !t.art && !a.list ? " landscape" : "")
+              }
+            >
+              {!t.hideart && !t.art && !a.list && <Highlands />}
+              <div className="heroTitle">
+                {!a.list && <span className="eyebrow">{t.city}</span>}
+                <h1>{title}</h1>
+              </div>
+              {!t.hideart && t.art && <img src={t.art} alt="" />}
             </div>
             {explore && (
               <>
@@ -616,7 +668,7 @@ function Home() {
                     {filterCount > 0 && <sup>{filterCount}</sup>}
                   </button>
                 </div>
-                <div className="quick">
+                <QuickFilters>
                   {!t.hideranking && (
                     <button
                       className="chip topRank"
@@ -638,7 +690,7 @@ function Home() {
                       })
                     }
                   >
-                    Góc check-in
+                    <Camera /> Góc check-in
                   </button>
                   <button
                     className={"chip " + (f.near ? "chosen" : "")}
@@ -680,7 +732,7 @@ function Home() {
                     <Trees />
                     Sân vườn
                   </button>
-                </div>
+                </QuickFilters>
               </>
             )}
             {saved && (
@@ -712,7 +764,10 @@ function Home() {
           {showResults && (
             <>
               <div className="summary between">
-                <strong>{filtered.length} quán cà phê</strong>
+                <strong>
+                  <Coffee size={18} />
+                  {filtered.length} quán cà phê
+                </strong>
                 {explore && (
                   <div className="line">
                     {(!!filterCount || q) && (
