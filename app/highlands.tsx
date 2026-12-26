@@ -1,5 +1,7 @@
+import { useId } from "react";
 // Original landscape. Separate layers keep the sun, swifts and coffee branch independent.
 export function Highlands() {
+  const prefix = useId();
   return (
     <svg
       className="highlands"
@@ -8,13 +10,13 @@ export function Highlands() {
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="daybreak" x2="1" y2=".25">
+        <linearGradient id={prefix + "daybreak"} x2="1" y2=".25">
           <stop stopColor="#fff9ea" />
           <stop offset=".55" stopColor="#faefd4" />
           <stop offset="1" stopColor="#f6daa7" />
         </linearGradient>
         <pattern
-          id="thatch"
+          id={prefix + "thatch"}
           width="4"
           height="6"
           patternUnits="userSpaceOnUse"
@@ -23,10 +25,10 @@ export function Highlands() {
           <rect width="4" height="6" fill="#9b4125" />
           <path d="M1 0v5" stroke="#dd8550" strokeWidth=".7" />
         </pattern>
-        <g id="pine">
+        <g id={prefix + "pine"}>
           <path d="M0 0l-5 14 3-1-6 12 4-1-6 11 9-2v8h2v-8l9 2-6-11 4 1-6-12 3 1Z" />
         </g>
-        <g id="house">
+        <g id={prefix + "house"}>
           <path
             d="M2 0v-18h86V0M7-2V9m13-11V9m15-11V9m16-11V9m16-11V9m18-11V9"
             fill="#60351f"
@@ -48,7 +50,7 @@ export function Highlands() {
           />
           <path
             d="M-7-14L9-40Q38-35 76-40L67-14Z"
-            fill="url(#thatch)"
+            fill={"url(#" + prefix + "thatch)"}
             stroke="#632f21"
             strokeWidth="1.5"
           />
@@ -63,7 +65,7 @@ export function Highlands() {
           <path d="M73 0l7 12h7L80 0z" fill="#e1aa6c" stroke="#532d21" />
         </g>
       </defs>
-      <path fill="url(#daybreak)" d="M0 0H480V140H0z" />
+      <path fill={"url(#" + prefix + "daybreak)"} d="M0 0H480V140H0z" />
       <g className="sunrise">
         <circle cx="351" cy="48" r="38" fill="#f5b667" opacity=".38" />
         <circle cx="351" cy="48" r="30" fill="#dc6937" />
@@ -99,7 +101,7 @@ export function Highlands() {
         ].map((x, i) => (
           <use
             key={x}
-            href="#pine"
+            href={"#" + prefix + "pine"}
             transform={`translate(${x} ${99 - (i % 4) * 6 - i * 2}) scale(${0.45 + i * 0.045})`}
           />
         ))}
@@ -109,8 +111,11 @@ export function Highlands() {
         fill="#f1cc88"
         d="M0 121q95-13 186-3t154-15q-30 17-107 23t-68 14H0Z"
       />
-      <use href="#house" transform="translate(293 103) scale(.56)" />
-      <use href="#house" transform="translate(345 96)" />
+      <use
+        href={"#" + prefix + "house"}
+        transform="translate(293 103) scale(.56)"
+      />
+      <use href={"#" + prefix + "house"} transform="translate(345 96)" />
       <path
         d="M0 117q74-8 174 23H0M235 140q99-34 157-33l88-22v55"
         fill="#415d37"

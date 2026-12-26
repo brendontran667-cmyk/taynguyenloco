@@ -7,6 +7,7 @@ function vietnamDate(time: number) {
 }
 
 export function Analytics() {
+  const [selected, selectDay] = useState("");
   const [days, setDays] = useState(7);
   const [result, setResult] = useState<Awaited<ReturnType<typeof analytics>>>();
   const [error, setError] = useState(false);
@@ -44,6 +45,7 @@ export function Analytics() {
       searches.set(term, (searches.get(term) || 0) + 1);
     }
   }
+  const active = rows.find((r) => r.date === selected) || rows[rows.length - 1];
   const maximum = Math.max(1, ...rows.flatMap((r) => [r.views, r.searches]));
   return (
     <section className="stack analytics">
@@ -52,7 +54,10 @@ export function Analytics() {
         <select
           aria-label="Khoảng thời gian"
           value={days}
-          onChange={(e) => setDays(Number(e.target.value))}
+          onChange={(e) => {
+            selectDay("");
+            setDays(Number(e.target.value));
+          }}
         >
           <option value={7}>7 ngày</option>
           <option value={30}>30 ngày</option>
@@ -73,37 +78,55 @@ export function Analytics() {
               Hiển thị tối đa 5.000 sự kiện gần nhất trong khoảng đã chọn.
             </small>
           )}
-          <small>
-            Giờ Việt Nam · Xanh núi rừng: lượt xem · Đỏ đất: tìm kiếm
-          </small>
-          <div
-            className="analyticsChart"
-            role="img"
-            aria-label="Lượt xem và tìm kiếm theo ngày"
-          >
-            {rows.map((r) => (
-              <div
-                key={r.date}
-                className="chartDay"
-                title={
-                  r.date +
-                  " · " +
-                  r.views +
-                  " lượt xem · " +
-                  r.searches +
-                  " tìm kiếm"
-                }
-              >
-                <div className="chartBars">
-                  <i style={{ height: (r.views / maximum) * 100 + "%" }} />
-                  <i style={{ height: (r.searches / maximum) * 100 + "%" }} />
-                </div>
-                {days === 7 && (
-                  <small>{r.date.slice(8) + "/" + r.date.slice(5, 7)}</small>
-                )}
-              </div>
-            ))}
+          <div className="chartKey">
+            <span>Lượt xem</span>
+            <span>Tìm kiếm</span>
+            <small>Giờ Việt Nam</small>
           </div>
+          <div
+            className="chartWindow"
+            key={days}
+            ref={(node) => {
+              if (node && !node.dataset.ready) {
+                node.scrollLeft = node.scrollWidth;
+                node.dataset.ready = "true";
+              }
+            }}
+          >
+            <div
+              className="analyticsChart"
+              role="group"
+              aria-label="Lượt xem và tìm kiếm theo ngày"
+            >
+              {rows.map((r) => (
+                <button
+                  type="button"
+                  key={r.date}
+                  className="chartDay"
+                  aria-pressed={r === active}
+                  onClick={() => selectDay(r.date)}
+                  aria-label={
+                    r.date +
+                    " · " +
+                    r.views +
+                    " lượt xem · " +
+                    r.searches +
+                    " tìm kiếm"
+                  }
+                >
+                  <div className="chartBars">
+                    <i style={{ height: (r.views / maximum) * 100 + "%" }} />
+                    <i style={{ height: (r.searches / maximum) * 100 + "%" }} />
+                  </div>
+                  {<small>{r.date.slice(8) + "/" + r.date.slice(5, 7)}</small>}
+                </button>
+              ))}
+            </div>
+          </div>
+          <small className="dayStats" aria-live="polite">
+            {active.date.split("-").reverse().join("/")} · {active.views} lượt
+            xem · {active.searches} tìm kiếm
+          </small>
           <div className="grid">
             <div className="note">
               Lượt xem <h2>{rows.reduce((n, r) => n + r.views, 0)}</h2>
@@ -113,6 +136,9 @@ export function Analytics() {
             </div>
           </div>
           <h3>Từ khóa tìm nhiều</h3>
+          {!searches.size && (
+            <small>Chưa có lượt tìm kiếm trong khoảng này.</small>
+          )}
           {[...searches]
             .sort((a, b) => b[1] - a[1])
             .slice(0, 10)

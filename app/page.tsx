@@ -267,16 +267,37 @@ function UserPanel() {
   const a = useApp(),
     p = a.profile(a.uid);
   return (
-    <Modal title="Tài khoản">
-      <div className="menu stack">
+    <Modal title="Tài khoản" scenery>
+      <div className="menu stack memberMenu">
         {a.me ? (
           <>
-            <div className="line">
-              <img src="/hills.svg" alt="" width="48" />
+            <div className="memberBio">
+              <span className="monogram">
+                {p.name.trim().slice(0, 1).toUpperCase()}
+              </span>
               <div>
-                <b>{p.name}</b>
-                <p>{p.bio}</p>
+                <h3>{p.name}</h3>
+                <small>
+                  {a.me.admin
+                    ? "Quản trị viên"
+                    : a.of("owner").some((e) => e.body === a.uid)
+                      ? "Chủ quán"
+                      : "Thành viên"}
+                </small>
+                {p.bio && <p>{p.bio}</p>}
               </div>
+            </div>
+            <div className="memberStats">
+              {[
+                [a.saved.length, "Yêu thích"],
+                [a.visited.length, "Đã ghé"],
+                [a.savedTours.length, "Hành trình"],
+              ].map(([n, label]) => (
+                <div key={label}>
+                  <b>{n}</b>
+                  <small>{label}</small>
+                </div>
+              ))}
             </div>
             <button onClick={() => a.push("profile")}>
               <UserRound />
@@ -327,7 +348,10 @@ function UserPanel() {
         )}
         {firebaseMode && a.me && !a.me.verified && <Verification />}
         {firebaseMode && a.me && (
-          <button onClick={() => logout().then(() => a.nav("explore"))}>
+          <button
+            className="logout"
+            onClick={() => logout().then(() => a.nav("explore"))}
+          >
             <LogOut /> Đăng xuất
           </button>
         )}
@@ -741,13 +765,11 @@ function Home() {
                 {[
                   { id: "favorite", label: "Yêu thích", ids: a.saved },
                   { id: "visited", label: "Đã ghé", ids: a.visited },
-                  ...a
-                    .mine("collection")
-                    .map((e) => ({
-                      id: e.id,
-                      label: e.body.title,
-                      ids: e.body.ids as string[],
-                    })),
+                  ...a.mine("collection").map((e) => ({
+                    id: e.id,
+                    label: e.body.title,
+                    ids: e.body.ids as string[],
+                  })),
                 ].map(({ id, label, ids }) => (
                   <button
                     key={id}

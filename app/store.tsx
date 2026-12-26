@@ -8,6 +8,7 @@ import {
   useRef,
   type ReactNode,
 } from "react";
+import { Highlands } from "./highlands";
 import * as cloud from "./cloud";
 import {
   firebaseMode,
@@ -461,11 +462,13 @@ export function Modal({
   title,
   children,
   wide = false,
+  scenery = false,
   close,
 }: {
   title: string;
   children: ReactNode;
   wide?: boolean;
+  scenery?: boolean;
   close?: () => void;
 }) {
   const a = useApp(),
@@ -478,7 +481,7 @@ export function Modal({
   }, []);
   return (
     <dialog
-      className={wide ? "wide" : ""}
+      className={(wide ? "wide " : "") + (scenery ? "scenic" : "")}
       ref={dialog}
       aria-label={title}
       onCancel={(e) => {
@@ -491,7 +494,15 @@ export function Modal({
     >
       <div className="modalBody">
         <div className="modalTop">
-          <h2>{title}</h2>
+          {scenery && !a.entry("theme")?.body.hideart && <Highlands />}
+          <div className="dialogTitle">
+            {scenery && (
+              <span className="eyebrow">
+                {a.entry("theme")?.body.brand || "Tây Nguyên Lô Cồ"}
+              </span>
+            )}
+            <h2 key={title}>{title}</h2>
+          </div>
           <button className="round" title="Đóng" onClick={close || a.back}>
             <X />
           </button>

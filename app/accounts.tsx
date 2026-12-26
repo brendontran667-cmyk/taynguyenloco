@@ -1,3 +1,12 @@
+import {
+  Eye,
+  EyeOff,
+  Mail,
+  LockKeyhole,
+  UserRound,
+  ArrowRight,
+  LoaderCircle,
+} from "lucide-react";
 import { Taste } from "./taste";
 import { useDesign } from "./design";
 import { useState } from "react";
@@ -9,7 +18,7 @@ import {
   refreshVerification,
 } from "./cloud";
 import { useApp, Modal, Stars } from "./store";
-export function GoogleButton() {
+export function GoogleButton({ compact = false }: { compact?: boolean } = {}) {
   const a = useApp(),
     [busy, set] = useState(false);
   return (
@@ -42,11 +51,16 @@ export function GoogleButton() {
         }
       }}
     >
-      {busy ? "Đang kết nối…" : "Tiếp tục với Google"}
+      <span aria-hidden="true" className="providerGoogle">
+        G
+      </span>
+      {busy ? "Đang kết nối…" : compact ? "Google" : "Tiếp tục với Google"}
     </button>
   );
 }
-export function FacebookButton() {
+export function FacebookButton({
+  compact = false,
+}: { compact?: boolean } = {}) {
   const a = useApp();
   const [busy, setBusy] = useState(false);
   return (
@@ -81,7 +95,10 @@ export function FacebookButton() {
         }
       }}
     >
-      {busy ? "Đang kết nối…" : "Tiếp tục với Facebook"}
+      <span aria-hidden="true" className="providerFacebook">
+        f
+      </span>
+      {busy ? "Đang kết nối…" : compact ? "Facebook" : "Tiếp tục với Facebook"}
     </button>
   );
 }
@@ -139,17 +156,36 @@ export function Verification() {
 }
 export function Login() {
   const a = useApp(),
-    [mode, set] = useState("login"),
+    [mode, switchMode] = useState("login"),
+    [visible, reveal] = useState(false),
+    [email, updateEmail] = useState(""),
     [busy, wait] = useState(false);
+  function set(value: string) {
+    reveal(false);
+    switchMode(value);
+  }
   const modes = {
     login: "Đăng nhập",
     register: "Đăng ký",
     reset: "Quên mật khẩu",
   };
   return (
-    <Modal title={modes[mode as keyof typeof modes]}>
+    <Modal scenery title={modes[mode as keyof typeof modes]}>
+      <div className="authSwitch" role="group" aria-label="Tài khoản">
+        {(["login", "register"] as const).map((key) => (
+          <button
+            key={key}
+            disabled={busy}
+            aria-pressed={key === mode}
+            onClick={() => set(key)}
+          >
+            {modes[key]}
+          </button>
+        ))}
+      </div>
       <form
-        className="stack"
+        className="stack authForm"
+        key={mode}
         onSubmit={async (e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget),
@@ -194,61 +230,102 @@ export function Login() {
           }
         }}
       >
-        {mode !== "reset" && (
-          <>
-            <GoogleButton />
-            <FacebookButton />
-          </>
+        {mode === "reset" && (
+          <p>Nhập email đã đăng ký để nhận liên kết đặt lại mật khẩu.</p>
         )}
         {mode === "register" && (
           <label>
             Tên hiển thị
-            <input name="name" required maxLength={55} pattern=".*\S.*" />
+            <span className="fieldIcon">
+              <UserRound />
+              <input
+                name="name"
+                autoComplete="nickname"
+                placeholder="Tên bạn muốn mọi người thấy"
+                required
+                maxLength={55}
+                pattern=".*\S.*"
+              />
+            </span>
           </label>
         )}
         <label>
           Email
-          <input type="email" name="email" autoComplete="email" required />
+          <span className="fieldIcon">
+            <Mail />
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="ban@example.com"
+              value={email}
+              onChange={(e) => updateEmail(e.target.value)}
+              required
+            />
+          </span>
         </label>
         {mode !== "reset" && (
-          <label>
-            Mật khẩu
-            <input
-              name="password"
-              type="password"
-              required
-              minLength={6}
-              autoComplete={
-                mode === "login" ? "current-password" : "new-password"
-              }
-              placeholder="Tối thiểu 6 ký tự"
-            />
-          </label>
+          <div className="secretField">
+            <label htmlFor="memberPassword">Mật khẩu</label>
+            {mode === "login" && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => set("reset")}
+              >
+                Quên mật khẩu?
+              </button>
+            )}
+            <div className="fieldIcon">
+              <LockKeyhole />
+              <input
+                id="memberPassword"
+                name="password"
+                type={visible ? "text" : "password"}
+                required
+                minLength={6}
+                autoComplete={
+                  mode === "login" ? "current-password" : "new-password"
+                }
+                placeholder={
+                  mode === "login" ? "Nhập mật khẩu" : "Tối thiểu 6 ký tự"
+                }
+              />
+              <button
+                type="button"
+                aria-label={visible ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                onClick={() => reveal(!visible)}
+              >
+                {visible ? <EyeOff /> : <Eye />}
+              </button>
+            </div>
+          </div>
         )}
         <button className="solid" disabled={busy}>
-          {busy
-            ? "Đang xử lý…"
-            : mode === "reset"
-              ? "Gửi email đặt lại mật khẩu"
-              : mode === "login"
-                ? "Đăng nhập"
-                : "Tạo tài khoản"}
-        </button>
-        <div className="between">
-          {Object.entries(modes).map(
-            ([key, label]) =>
-              key !== mode && (
-                <button
-                  type="button"
-                  className="text"
-                  key={key}
-                  onClick={() => set(key)}
-                >
-                  {label}
-                </button>
-              ),
+          {busy ? (
+            <>
+              <LoaderCircle className="spinning" /> Đang xử lý…
+            </>
+          ) : (
+            <>
+              {mode === "reset"
+                ? "Gửi email đặt lại mật khẩu"
+                : mode === "login"
+                  ? "Đăng nhập"
+                  : "Tạo tài khoản"}
+              <ArrowRight />
+            </>
           )}
-        </div>
+        </button>
+        {mode !== "reset" && (
+          <>
+            <span className="orLine">hoặc tiếp tục với</span>
+            <div className="providers">
+              <GoogleButton compact />
+              <FacebookButton compact />
+            </div>
+          </>
+        )}
       </form>
     </Modal>
   );

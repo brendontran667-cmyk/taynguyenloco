@@ -910,45 +910,7 @@ export function Panels({ onMap }: { onMap: (id: string) => void }) {
         </a>
       </Modal>
     );
-  if (key === "profile")
-    return (
-      <Modal title="Hồ sơ của tôi">
-        <form
-          className="stack"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (
-              await a.post(
-                "profile",
-                "",
-                Object.fromEntries(new FormData(e.currentTarget)),
-                "Đã lưu hồ sơ",
-              )
-            )
-              a.back();
-          }}
-        >
-          <label>
-            Tên hiển thị
-            <input
-              name="name"
-              required
-              defaultValue={a.profile(a.uid).name}
-              maxLength={55}
-            />
-          </label>
-          <label>
-            Giới thiệu
-            <textarea
-              maxLength={250}
-              name="bio"
-              defaultValue={a.profile(a.uid).bio}
-            />
-          </label>
-          <button className="solid">Lưu hồ sơ</button>
-        </form>
-      </Modal>
-    );
+  if (key === "profile") return <EditProfile />;
   if (["report", "response", "claim", "correction"].includes(key)) {
     if (key === "claim" && firebaseMode && !a.me?.verified)
       return (
@@ -1010,4 +972,69 @@ export function Panels({ onMap }: { onMap: (id: string) => void }) {
     );
   }
   return <Management />;
+}
+
+function EditProfile() {
+  const a = useApp(),
+    p = a.profile(a.uid);
+  const [name, setName] = useState<string>(p.name),
+    [bio, setBio] = useState<string>(p.bio),
+    [busy, wait] = useState(false);
+  return (
+    <Modal scenery title="Hồ sơ của tôi">
+      <form
+        className="stack profileEdit"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          wait(true);
+          if (
+            await a.post(
+              "profile",
+              "",
+              { name: name.trim(), bio: bio.trim() },
+              "Đã lưu hồ sơ",
+            )
+          )
+            a.back();
+          wait(false);
+        }}
+      >
+        <div className="memberBio">
+          <span className="monogram" key={name.trim()[0]}>
+            {name.trim()[0]?.toUpperCase() || "?"}
+          </span>
+          <div>
+            <h3>{name.trim() || "Tên hiển thị"}</h3>
+            <small>Hồ sơ công khai trong cộng đồng</small>
+          </div>
+        </div>
+        <label>
+          Tên hiển thị
+          <input
+            required
+            name="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={55}
+            autoComplete="nickname"
+          />
+        </label>
+        <label>
+          Giới thiệu
+          <textarea
+            name="bio"
+            maxLength={250}
+            placeholder="Bạn thường uống cà phê thế nào?"
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+          />
+          <small>{bio.length}/250</small>
+        </label>
+        <button className="solid" disabled={busy || !name.trim()}>
+          <Check />
+          {busy ? "Đang lưu…" : "Lưu hồ sơ"}
+        </button>
+      </form>
+    </Modal>
+  );
 }
