@@ -232,6 +232,7 @@ export function ReviewCard({
     </div>
   );
 }
+import { LiveSection } from "./discovery-ui";
 function Detail({ c, onMap }: { c: Cafe; onMap: (id: string) => void }) {
   const a = useApp(),
     saved = a.saved.includes(c.id),
@@ -293,6 +294,7 @@ function Detail({ c, onMap }: { c: Cafe; onMap: (id: string) => void }) {
             </p>
           </details>
         </section>
+        <LiveSection c={c} />
         {a.entry("owner:" + c.id) && (
           <b className="approved">Đã xác minh chủ quán</b>
         )}

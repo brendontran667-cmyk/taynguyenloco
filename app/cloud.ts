@@ -1,3 +1,4 @@
+import { ttl } from "./discovery";
 import { region, slug, coast, regionalKey } from "./region";
 import { initializeApp } from "firebase/app";
 import {
@@ -189,10 +190,24 @@ const schemas: Record<string, z.ZodType> = {
     photos,
     scores: z.array(z.number().min(1).max(5)).length(5),
   }),
+  live: z
+    .object({
+      seats: z.enum(["many", "busy", "full"]),
+      sound: z.enum(["quiet", "normal", "noisy", "unknown"]),
+      wifi: z.enum(["good", "weak", "unknown"]),
+      power: z.enum(["yes", "no", "unknown"]),
+      parking: z.enum(["yes", "no", "unknown"]),
+    })
+    .strict(),
   profile: z.object({ name: z.string(), bio: z.string() }),
 };
 function parse(s: QueryDocumentSnapshot): Entry[] {
   const d = s.data();
+  if (
+    d.kind === "live" &&
+    (s.ref.parent.id !== "live" || s.metadata.hasPendingWrites || !d.created)
+  )
+    return [];
   if (
     ["theme", "category"].includes(d.kind) &&
     s.id !== regionalKey(d.kind === "theme" ? "theme" : "categories")
@@ -209,11 +224,13 @@ function parse(s: QueryDocumentSnapshot): Entry[] {
   return [
     {
       id:
-        d.kind === "theme"
-          ? "theme"
-          : d.kind === "category"
-            ? "categories"
-            : s.id,
+        d.kind === "live"
+          ? "live:" + s.id
+          : d.kind === "theme"
+            ? "theme"
+            : d.kind === "category"
+              ? "categories"
+              : s.id,
       author: d.author,
       kind: d.kind,
       ref: d.ref,
@@ -270,6 +287,7 @@ export function watch(update: (data: Data) => void, fail: () => void) {
               [
                 "review",
                 "check",
+                "live",
                 "owner",
                 "claim",
                 "correction",
@@ -312,7 +330,13 @@ export function watch(update: (data: Data) => void, fail: () => void) {
           fail,
         ),
       );
-    const sources = [query(collection(db, "public"))];
+    const sources = [
+      query(collection(db, "public")),
+      query(
+        collection(db, "live"),
+        where("created", ">", Timestamp.fromMillis(Date.now() - ttl)),
+      ),
+    ];
     if (uid) {
       sources.push(
         query(collection(db, "users", uid, "private")),
@@ -415,6 +439,19 @@ export async function write(
   }
   const unique = op + ":" + uid + ":" + ref;
   switch (op) {
+    case "live": {
+      const target = doc(db, "live", uid + ":" + ref);
+      if (body)
+        batch.set(target, {
+          author: uid,
+          kind: "live",
+          ref,
+          body: schemas.live.parse(body),
+          created: serverTimestamp(),
+        });
+      else batch.delete(target);
+      break;
+    }
     case "profile":
       put(op, "", body, "profile:" + uid);
       break;

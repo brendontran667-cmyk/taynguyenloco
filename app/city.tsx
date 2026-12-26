@@ -51,11 +51,20 @@ import {
   Sharing,
 } from "./store";
 import { distance, dist, normalize, type Cafe, isOpen } from "./model";
+import {
+  DiscoverButtons,
+  MoodPanel,
+  Roulette,
+  LivePanel,
+  LiveBadge,
+} from "./discovery-ui";
+import { fitsMood } from "./discovery";
 import CoffeeMap from "./coffee-map";
 import { pathBetween } from "./paths";
 import { Panels } from "./panels";
 import { Journeys } from "./journeys";
 type Filter = {
+  mood: number;
   area: string;
   rating: number;
   opened: boolean;
@@ -64,6 +73,7 @@ type Filter = {
   special: string;
 };
 const clear: Filter = {
+  mood: -1,
   area: "",
   rating: 0,
   opened: false,
@@ -81,6 +91,7 @@ const match = (
   now: number,
 ) => {
   if (
+    !fitsMood(c, f.mood) ||
     (f.opened && !isOpen(c, now)) ||
     f.rating > c.rating ||
     (f.area && f.area !== c.area) ||
@@ -479,6 +490,7 @@ export function Result({
           <span>{c.address}</span>
           {a.loc && <strong>{distance(dist(c, a.loc))}</strong>}
         </div>
+        <LiveBadge c={c} />
         <div className="status">
           <span className={open ? "open" : "closed"}>
             {!c.open ? "Chưa rõ giờ" : open ? "Đang mở" : "Đã đóng"}
@@ -568,18 +580,19 @@ function Home() {
           : group?.body.ids || []
       : null);
   const filterCount =
+    Number(f.mood >= 0) +
     f.tags.length +
     Number(!!f.area) +
     Number(f.opened) +
     Number(!!f.rating) +
     Number(f.near) +
     Number(!!f.special);
-  const filtered = useMemo(() => {
+  const candidates = useMemo(() => {
     if (cids) return (cids as string[]).map(a.find).filter(Boolean) as Cafe[];
     if (!explore) return a.cafes;
     let results = a.cafes.filter(
       (c) =>
-        match(c, f, a.catalogs, now) &&
+        match(c, { ...f, mood: -1 }, a.catalogs, now) &&
         normalize(
           [
             c.name,
@@ -616,6 +629,13 @@ function Home() {
                 : Number(y.featured) - Number(x.featured),
     );
   }, [a.cafes, f, sort, q, now, a.loc, a.tab, JSON.stringify(cids)]);
+  const filtered = useMemo(
+    () =>
+      explore && f.mood >= 0
+        ? candidates.filter((c) => fitsMood(c, f.mood))
+        : candidates,
+    [explore, candidates, f.mood],
+  );
   const mapKey =
     explore && !filterCount && !q
       ? "explore"
@@ -735,6 +755,7 @@ function Home() {
                   </button>
                 </div>
                 <QuickFilters>
+                  <DiscoverButtons mood={f.mood} />
                   {!t.hideranking && (
                     <button
                       className="chip topRank"
@@ -919,6 +940,8 @@ function Home() {
         </aside>
         {!a.list && (
           <CoffeeMap
+            mood={explore ? f.mood : -1}
+            live={a.live}
             cafes={filtered}
             location={a.loc}
             locate={() => a.locate()}
@@ -959,7 +982,27 @@ function Home() {
           </button>
         )}
       </main>
-      {panel === "ranking" ? (
+      {panel === "mood" ? (
+        <MoodPanel
+          value={f.mood}
+          cafes={candidates}
+          apply={(m) => {
+            set({ ...f, mood: m });
+            a.setPin("");
+            a.back();
+          }}
+        />
+      ) : panel === "roulette" ? (
+        <Roulette
+          mood={f.mood}
+          show={(id) => {
+            reset();
+            a.showMap(id);
+          }}
+        />
+      ) : panel === "live" ? (
+        <LivePanel />
+      ) : panel === "ranking" ? (
         <Ranking />
       ) : firebaseMode &&
         (panel === "login" || (panel === "admin" && !a.me)) ? (

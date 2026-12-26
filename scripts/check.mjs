@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const { outputFiles } = await build({
   stdin: {
     contents:
-      "export * from './app/model';export * from './app/paths';export * from './app/places';export * from './app/photographs';export * from './app/device'",
+      "export * from './app/discovery';export * from './app/model';export * from './app/paths';export * from './app/places';export * from './app/photographs';export * from './app/device'",
     resolveDir: process.cwd(),
   },
   bundle: true,
@@ -176,4 +176,26 @@ for (const slug of ["tay-nguyen", "da-nang", "vung-tau"]) {
     "Verified regional catalog, local map and suggested routes for",
     slug,
   );
+}
+
+{
+ const c={...places[0],tags:['Yên tĩnh'],min:25}
+ const f={budget:30,radius:1,mood:0,people:1,unvisited:true,opened:false}
+ assert.equal(api.eligible(c,f,c,[],0),true)
+ assert.equal(api.eligible(c,f,null,[],0),false)
+ assert.equal(api.eligible(c,f,c,[c.id],0),false)
+ assert.equal(api.eligible({...c,min:0},f,c,[],0),false)
+ assert.equal(api.eligible(c,f,c,[],0,{body:{seats:'full'}}),false)
+ assert.equal(api.eligible(c,{...f,people:3},c,[],0),false)
+ assert.equal(api.fitsMood(c,8),true)
+ assert.equal(new Set(api.sample(places,4)).size,4)
+ const live={kind:'live',ref:'a',author:'u',created:100,body:{seats:'many'}}
+ const check={id:'check:u:a',created:50}
+ assert.equal(api.liveIndex([live],100).size,0)
+ assert.equal(api.liveIndex([live,check],100).get('a').owner,false)
+ assert.equal(api.liveIndex([live,check,{id:'block:u'}],100).size,0)
+ assert.equal(api.liveIndex([live,check],100+api.ttl).size,0)
+ assert.equal(api.liveIndex([live,{id:'owner:a',body:'u'}],100).get('a').owner,true)
+ assert.equal(api.liveIndex([live,check,{...live,created:110}],111).get('a').created,110)
+ console.log('Discovery OK')
 }

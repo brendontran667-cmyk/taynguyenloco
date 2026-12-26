@@ -5413,3 +5413,35 @@ header .city svg {
     width: 74vw;
   }
 }
+
+/* Coffee Roulette, Mood Map & Lô Cồ Live */
+.filterRail .quick .chip:is(.pickMe,.feeling,.pulseLive){padding:0 10px;gap:5px;font-size:13px}
+.filterRail .quick .pickMe{background:var(--green);color:white;border-color:transparent}
+.filterRail .quick .pulseLive,.liveCard>.line{color:var(--clay)}
+.discover{padding:20px var(--gutter);gap:14px;font-size:15px}
+.discover h3{font:700 28px Display;color:var(--green)}
+.discover p,.liveRow small{font:14px/1.45 Arial;color:var(--muted)}
+.discover select,.discover input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--green);font:inherit}
+.discover b+.line{margin-top:8px;gap:6px}
+.discover .chip[aria-pressed=true]{background:var(--green);color:white;border-color:transparent}
+.discover button:disabled{opacity:.5;cursor:default}
+.moodGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.moodGrid button,.liveRow{display:flex;align-items:flex-start;flex-direction:column;text-align:left}
+.moodGrid button{padding:14px 10px;gap:6px;border-radius:16px;transition:transform .24s}
+.moodGrid button:hover{transform:translateY(-3px)}
+.moodGrid button[aria-pressed=true]{box-shadow:inset 0 0 0 2px currentColor}
+.moodGrid span,.moodGrid b{font-size:12px;line-height:1.35}
+.moodGrid b{margin-top:auto}
+.moodGrid strong{font:700 20px Display}
+.map[data-mood] .marker :is(.pin,.groupNumber){background:var(--mood);box-shadow:0 0 0 3px var(--mood),0 4px 12px #30221544}
+.liveDot{position:absolute;left:-3px;top:0;width:14px;height:14px;z-index:3;background:#008b63;border:2px solid white;border-radius:50%}
+.liveCard{display:grid;gap:10px;border-radius:16px;background:var(--light);padding:16px}
+.liveRow{padding:12px 0;gap:4px;width:100%;border-bottom:1px solid var(--line)}
+.liveRow:hover{color:var(--clay)}
+.liveBadge{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:bold;color:#17604b}
+.liveBadge[data-seats=full]{color:var(--clay)}
+.diceSpin{display:grid;justify-items:center;gap:30px;padding:90px 0;color:var(--green);font:700 28px Display}
+.diceSpin svg{width:64px;height:64px;animation:spinDice .85s ease-in-out}
+@keyframes spinDice{50%{transform:translateY(-30px) rotate(220deg) scale(1.2)}100%{transform:rotate(360deg)}}
+@media(max-width:480px){.discover{padding:15px}.moodGrid{gap:6px}.moodGrid button{padding:11px 7px}.moodGrid strong{font-size:17px}.filterRail .quick .chip:is(.pickMe,.feeling,.pulseLive){padding:0 8px;font-size:12px;gap:4px}}
+@media(prefers-reduced-motion:reduce){.diceSpin svg{animation:none}}

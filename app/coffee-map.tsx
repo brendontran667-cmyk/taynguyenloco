@@ -34,7 +34,11 @@ import {
 } from "./geo";
 import { tiles } from "./paths";
 
+import { LiveBadge } from "./discovery-ui";
+import { moods, type Live } from "./discovery";
 type Props = {
+  mood: number;
+  live: Map<string, Live>;
   cafes: Cafe[];
   location: Coords | null;
   locate: () => void;
@@ -66,6 +70,8 @@ export default function CoffeeMap({
   onOpen,
   save,
   saved,
+  mood,
+  live,
   focus,
   setFocus,
   hover,
@@ -83,7 +89,16 @@ export default function CoffeeMap({
   const [size, setSize] = useState({ w: 0, h: 0 }),
     { w, h } = size;
   const [view, setView] = useState<View>(initial);
-  const design = useDesign();
+  const base = useDesign(),
+    palette = moods[mood],
+    design = palette
+      ? {
+          ...base,
+          land: palette[4],
+          residential: palette[4],
+          major: "color-mix(in srgb, " + palette[3] + " 37%, white)",
+        }
+      : base;
   const [stopsOpen, showStops] = useState<boolean>();
   const [quiet, setQuiet] = useState(false),
     [photos, setPhotos] = useState(true),
@@ -165,7 +180,7 @@ export default function CoffeeMap({
       fitKey + (full ? "ext" : "normal") + (w < 500 ? "n" : "d");
     if (previous.current !== signature) {
       previous.current = signature;
-      center(fit(fitKey === "explore" ? [] : cafes, w, h));
+      center(fit(fitKey === "explore" ? [] : cafes, w, h), mood >= 0);
       setCluster([]);
     } else center(view);
   }, [w, h, fitKey, full]);
@@ -179,9 +194,8 @@ export default function CoffeeMap({
   useEffect(() => {
     if (!selected || !w) return;
     const [x, y] = project(selected),
-      [px, py] = screen(view, w, h, [x, y]);
-    if (px < 175 || px > w - 175 || py < 200 || py > h - 45)
-      center({ ...view, x, y: y - 55 / view.s });
+      s = Math.max(view.s, 0.16);
+    center({ x, y: y - 55 / s, s }, true);
   }, [focus, w, h]);
   const { markers, blocks } = useMemo(() => {
     const markers: Marker[] = [],
@@ -263,6 +277,9 @@ export default function CoffeeMap({
           } else setFocus(c.id === focus ? "" : c.id);
         }}
       >
+        {!group && live.has(c.id) && (
+          <i className="liveDot" title="Có tin Live" />
+        )}
         <span className="pin">
           {group ? (
             cover && !routeMode ? (
@@ -313,7 +330,13 @@ export default function CoffeeMap({
   const [px, py] = selected ? screen(view, w, h, project(selected)) : [0, 0];
   const [ux, uy] = location ? screen(view, w, h, project(location)) : [0, 0];
   return (
-    <div ref={pane} className="map" aria-label="Bản đồ quán cà phê">
+    <div
+      ref={pane}
+      data-mood={palette?.[0]}
+      style={{ "--mood": palette?.[3] } as React.CSSProperties}
+      className="map"
+      aria-label="Bản đồ quán cà phê"
+    >
       <canvas
         ref={canvas}
         onWheel={(e) => {
@@ -518,6 +541,7 @@ export default function CoffeeMap({
               {selected.name}
             </button>
             <small>{selected.address}</small>
+            <LiveBadge c={selected} />
             <Taste c={selected} />
             <div className="line">
               <button className="solid small" onClick={() => onOpen(selected)}>

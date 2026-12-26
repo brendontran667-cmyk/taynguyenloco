@@ -1,4 +1,5 @@
 "use client";
+import { liveIndex } from "./discovery";
 import { slug, coast, brand, within } from "./region";
 
 import {
@@ -54,6 +55,20 @@ export function useAppState() {
   const { me, entries } = data,
     uid = me?.id || "";
   const panel = stack.at(-1);
+  const [clock, tick] = useState(() => Date.now());
+  useEffect(() => {
+    const refresh = () => tick(Date.now());
+    const id = setInterval(refresh, 15000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+  const live = useMemo(
+    () => liveIndex(entries, Math.max(clock, Date.now())),
+    [entries, clock],
+  );
   const timer = useRef(0);
   function toast(s: string) {
     setMessage(s);
@@ -394,6 +409,8 @@ export function useAppState() {
     if (window.innerWidth <= 760) setFull(true);
   }
   return {
+    live,
+    clock,
     preview,
     setPreview,
     data,
