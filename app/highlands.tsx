@@ -1,6 +1,7 @@
+import { Museum } from "./ban-me";
 import { useId } from "react";
 // Original landscape. Separate layers keep the sun, swifts and coffee branch independent.
-export function Highlands() {
+export function Highlands({ city = false }: { city?: boolean } = {}) {
   const prefix = useId();
   return (
     <svg
@@ -67,8 +68,14 @@ export function Highlands() {
       </defs>
       <path fill={"url(#" + prefix + "daybreak)"} d="M0 0H480V140H0z" />
       <g className="sunrise">
-        <circle cx="351" cy="48" r="38" fill="#f5b667" opacity=".38" />
-        <circle cx="351" cy="48" r="30" fill="#dc6937" />
+        <circle
+          cx={city ? "328" : "351"}
+          cy="43"
+          r="38"
+          fill="#f5b667"
+          opacity=".38"
+        />
+        <circle cx={city ? "328" : "351"} cy="43" r="30" fill="#dc6937" />
       </g>
       <path
         fill="#fff4d9"
@@ -111,11 +118,19 @@ export function Highlands() {
         fill="#f1cc88"
         d="M0 121q95-13 186-3t154-15q-30 17-107 23t-68 14H0Z"
       />
-      <use
-        href={"#" + prefix + "house"}
-        transform="translate(293 103) scale(.56)"
-      />
-      <use href={"#" + prefix + "house"} transform="translate(345 96)" />
+      {city ? (
+        <g transform="translate(283 22) scale(1.05)">
+          <Museum />
+        </g>
+      ) : (
+        <>
+          <use
+            href={"#" + prefix + "house"}
+            transform="translate(293 103) scale(.56)"
+          />
+          <use href={"#" + prefix + "house"} transform="translate(345 96)" />
+        </>
+      )}
       <path
         d="M0 117q74-8 174 23H0M235 140q99-34 157-33l88-22v55"
         fill="#415d37"
@@ -127,6 +142,25 @@ export function Highlands() {
       </g>
       <path d="M0 125q57-4 123 15H0M330 140q97-22 150-45v45" fill="#233f30" />
       <g className="berries">
+        {[
+          [358, 120],
+          [368, 131],
+          [450, 99],
+        ].map(([x, y]) => (
+          <g key={x} transform={`translate(${x} ${y})`}>
+            {Array.from({ length: 5 }, (_, i) => (
+              <ellipse
+                key={i}
+                cy="-4"
+                rx="2.5"
+                ry="4"
+                transform={`rotate(${i * 72})`}
+                fill="#fffaf0"
+              />
+            ))}
+            <circle r="2" fill="#d69227" />
+          </g>
+        ))}
         <image
           href="/branch.svg"
           width="171"

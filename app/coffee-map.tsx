@@ -1,9 +1,9 @@
 "use client";
+import { Phin, CityStops } from "./ban-me";
 import { Taste } from "./taste";
 import { useDesign } from "./design";
 import { useEffect, useRef, useState, useMemo } from "react";
 import {
-  Coffee,
   Maximize,
   Minimize,
   LocateFixed,
@@ -82,6 +82,7 @@ export default function CoffeeMap({
     { w, h } = size;
   const [view, setView] = useState<View>(initial);
   const design = useDesign();
+  const [stopsOpen, showStops] = useState<boolean>();
   const [quiet, setQuiet] = useState(false),
     [photos, setPhotos] = useState(true),
     [layers, setLayers] = useState(false),
@@ -119,12 +120,14 @@ export default function CoffeeMap({
     frame.current = requestAnimationFrame(step);
   }
   const close = () => {
+    showStops(false);
     setFocus("");
     setLayers(false);
     setCluster([]);
   };
   function zoom(factor: number, px = w / 2, py = h / 2) {
     stopMotion();
+    showStops(false);
     setView((v) => {
       const s = constrain({ ...v, s: v.s * factor }, w, h).s;
       return constrain(
@@ -283,7 +286,7 @@ export default function CoffeeMap({
               }}
             />
           ) : (
-            <Coffee size={22} strokeWidth={2.2} />
+            <Phin />
           )}
         </span>
         {group && cover && !routeMode && (
@@ -369,6 +372,21 @@ export default function CoffeeMap({
         />
       )}
       {children}
+      {fitKey === "explore" &&
+        !selected &&
+        !layers &&
+        !cluster.length &&
+        !design.hideart &&
+        w > 0 && (
+          <CityStops
+            cafes={cafes}
+            expanded={stopsOpen ?? (w >= 685 && h >= 590)}
+            setOpen={showStops}
+            pick={(c) => {
+              setFocus(c.id);
+            }}
+          />
+        )}
       <button
         className="float square expand"
         onClick={expand}

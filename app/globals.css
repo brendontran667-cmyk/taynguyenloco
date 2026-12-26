@@ -3720,3 +3720,318 @@ dialog.wide:has(.adminSpace) {
   color: var(--brown);
   text-align: center;
 }
+
+/* Ban Mê */
+header {
+  --fruit: #ed9255;
+  padding-bottom: 10px;
+}
+header::after {
+  height: 10px;
+  background-size: 70px 10px;
+}
+header .bar {
+  background: currentColor;
+  opacity: 0.28;
+}
+header .logo:not(.customLogo) {
+  filter: grayscale(1) invert(1) contrast(1.8) sepia(0.25);
+  mix-blend-mode: screen;
+}
+header .customLogo {
+  mix-blend-mode: normal;
+}
+header .city,
+header nav button,
+header nav button.active,
+header nav button:hover {
+  color: inherit;
+}
+header .city svg:first-child {
+  color: var(--fruit);
+}
+header nav {
+  background: inherit;
+}
+header nav button {
+  opacity: 0.87;
+}
+header nav button.active,
+header nav button:hover {
+  opacity: 1;
+}
+header nav button svg {
+  width: 28px;
+  height: 28px;
+}
+header nav button.active svg,
+header nav button:hover svg {
+  color: #ffd196;
+}
+header nav button.active:after {
+  background: #ffd196;
+  height: 3px;
+}
+header .add.outline {
+  background: var(--milk);
+  color: var(--brown);
+}
+header .add.outline:hover {
+  background: #ffe0ab;
+}
+header .user img {
+  border: 2px solid #f0ce97;
+}
+.summary strong svg {
+  width: 24px;
+  height: 24px;
+  color: var(--green);
+}
+.map .marker:not(.cluster, .photoPin) .pin {
+  border: 2px solid #fff6dc;
+  box-shadow: inset 0 0 0 2px #d3ae6e;
+}
+.map .marker .phin {
+  width: 25px;
+  height: 25px;
+  color: #fff8e1;
+}
+.map .cluster .pin {
+  outline: 2px dashed #edba73;
+  outline-offset: 1px;
+}
+.map .clusterPhoto .pin {
+  box-shadow: 0 0 0 3px var(--brown);
+}
+.map .marker .groupNumber {
+  z-index: 1;
+}
+.map .preview {
+  border-bottom: 5px solid var(--clay);
+}
+.cityStops {
+  position: absolute;
+  z-index: 2;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 164px);
+  display: grid;
+  justify-items: center;
+  filter: drop-shadow(0 3px 7px #34271130);
+}
+.cityToggle {
+  padding: 7px 16px;
+  background: var(--green);
+  color: var(--contrast, white);
+  border: 1px solid #fff2d9;
+  border-radius: 24px;
+  min-height: 42px;
+  font-weight: bold;
+  font-size: 0.88rem;
+  gap: 8px;
+  --fruit: #ffa457;
+}
+.cityToggle svg:first-child {
+  width: 25px;
+  color: #ffda9b;
+}
+.opened .cityToggle {
+  border-radius: 16px 16px 0 0;
+  border-bottom: none;
+  min-height: 32px;
+  padding: 2px 14px;
+}
+.stopChoices {
+  display: flex;
+  max-width: 100%;
+  overflow: hidden;
+  background: var(--paper, white);
+  padding: 7px;
+  border-radius: 18px;
+  border-bottom: 4px solid var(--brown);
+  gap: 4px;
+}
+.stopChoices button {
+  display: flex;
+  flex: 1;
+  padding: 3px 12px 3px 4px;
+  gap: 9px;
+  text-align: left;
+  color: var(--green);
+  border-radius: 12px;
+  white-space: nowrap;
+  font: 700 1.3rem/1.05 var(--display, Display);
+}
+.stopChoices button:hover,
+.stopChoices button:focus-visible {
+  background: var(--light);
+}
+.stopChoices small {
+  display: block;
+  font: 600 0.77rem/1.4 Arial;
+  color: var(--brown);
+}
+.stamp {
+  width: 64px;
+  height: 53px;
+  border-radius: 0 0 6px 6px;
+}
+.stopChoices .stamp * {
+  stroke-width: revert-layer;
+}
+.result .cover {
+  border-radius: calc(var(--radius) * 1.8) var(--radius) var(--radius)
+    var(--radius);
+}
+.result .cover::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 5px;
+  background: url(/weave.svg) left top / auto 10px;
+  opacity: 0.85;
+  pointer-events: none;
+}
+.info .tags span {
+  border-radius: 3px 10px 3px 10px;
+}
+@media (max-width: 1020px) {
+  header nav button {
+    gap: 3px;
+  }
+  header nav button svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+@media (max-width: 760px) {
+  header {
+    padding-bottom: 7px;
+  }
+  header::after {
+    height: 7px;
+    background-size: 49px 7px;
+  }
+  header nav button {
+    font-size: 0.73rem;
+  }
+  header nav button.active:after {
+    width: 44px;
+  }
+  .map .cityStops {
+    bottom: 21px;
+    left: 11px;
+    transform: none;
+    max-width: calc(100% - 68px);
+    justify-items: start;
+  }
+  .full .map .cityStops {
+    bottom: 84px;
+  }
+  .cityToggle {
+    font-size: 0.77rem;
+    padding: 3px 10px;
+    min-height: 34px;
+    gap: 4px;
+  }
+  .cityToggle svg:first-child {
+    width: 20px;
+    height: 20px;
+  }
+  .map .opened .cityToggle {
+    margin-left: 7px;
+  }
+}
+@container (max-width:680px) {
+  .stopChoices button {
+    flex-direction: column;
+    text-align: center;
+    padding: 2px 5px;
+    gap: 3px;
+    font-size: 1.01rem;
+    min-width: 0;
+  }
+  .stopChoices small {
+    font-size: 0.68rem;
+  }
+  .stamp {
+    width: 46px;
+    height: 38px;
+  }
+}
+.map {
+  container-type: inline-size;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes phinDrip {
+    0% {
+      translate: 0 -2px;
+      opacity: 0;
+    }
+    35% {
+      opacity: 1;
+    }
+    100% {
+      translate: 0 4px;
+      opacity: 0;
+    }
+  }
+  @keyframes unfoldPrint {
+    from {
+      opacity: 0.1;
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0);
+    }
+  }
+  @keyframes roofRise {
+    from {
+      translate: 0 15px;
+      opacity: 0.2;
+    }
+  }
+  nav .coffeeDrop,
+  .marker:hover .coffeeDrop,
+  .marker.on .coffeeDrop {
+    animation: phinDrip 1.65s infinite ease-in;
+  }
+  .highlands .museum {
+    animation: roofRise 0.85s ease-out;
+  }
+  .stopChoices {
+    animation: unfoldPrint 0.27s ease-out;
+  }
+  .stamp {
+    transition:
+      translate 0.28s,
+      rotate 0.28s;
+  }
+  .stopChoices button:hover .stamp {
+    translate: 0 -3px;
+    rotate: -4deg;
+  }
+}
+.lightHeader .logo:not(.customLogo) {
+  mix-blend-mode: multiply;
+  filter: none;
+}
+.lightHeader nav button.active svg,
+.lightHeader nav button:hover svg,
+.lightHeader .city svg:first-child {
+  color: var(--clay);
+}
+.lightHeader nav button.active:after {
+  background: var(--clay);
+}
+@media (min-width: 761px) {
+  .cityStops:not(.opened) {
+    left: 82px;
+    transform: none;
+  }
+}

@@ -200,8 +200,8 @@ export function Customize() {
           {Object.entries(components).map(([k, [name]]) => (
             <div key={k}>
               <b>{name}</b>
-              {palette(k + "Bg", "Nền", t.paper)}
-              {palette(k + "Fg", "Chữ", t.text)}
+              {palette(k + "Bg", "Nền", k === "header" ? t.green : t.paper)}
+              {palette(k + "Fg", "Chữ", k === "header" ? t.contrast : t.text)}
             </div>
           ))}
         </div>

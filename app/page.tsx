@@ -1,15 +1,13 @@
 "use client";
 import { Album, CoffeeCup } from "./coffee-art";
+import { Phin, Cherries, Longhouse, Plateau } from "./ban-me";
 import { Highlands } from "./highlands";
 import { Taste } from "./taste";
 import { useEffect, useState, useMemo } from "react";
 import {
   MapPin,
   ChevronDown,
-  Compass,
   Heart,
-  Route,
-  UsersRound,
   Plus,
   Search,
   SlidersHorizontal,
@@ -194,17 +192,31 @@ function FilterPanel({
 function Header({ city, area }: { city: () => void; area: string }) {
   const a = useApp();
   const t = useDesign();
+  const base = t.headerBg || t.green;
+  const lightHeader =
+    [0.299, 0.587, 0.114].reduce(
+      (v, f, i) => v + f * parseInt(base.slice(1 + i * 2, 3 + i * 2), 16),
+      0,
+    ) > 156;
   const links = [
-    ["explore", "Khám phá", Compass],
-    ["saved", "Đã lưu", Heart],
-    ["tour", "Hành trình", Route],
-    ["community", "Cộng đồng", UsersRound],
+    ["explore", "Khám phá", Phin],
+    ["saved", "Đã lưu", Cherries],
+    ["tour", "Hành trình", Plateau],
+    ["community", "Cộng đồng", Longhouse],
   ] as const;
   return (
-    <header>
+    <header
+      className={lightHeader ? "lightHeader" : ""}
+      style={{
+        backgroundColor: t.headerBg || t.green,
+        color: t.headerFg || (lightHeader ? t.text : t.contrast),
+      }}
+    >
       <div className="identity">
         <button
-          className="logo"
+          className={
+            t.logo?.startsWith("https://") ? "logo customLogo" : "logo"
+          }
           aria-label={t.brand}
           style={
             t.logo?.startsWith("https://")
@@ -234,7 +246,15 @@ function Header({ city, area }: { city: () => void; area: string }) {
               onClick={() =>
                 key === "community" ? a.push("community") : a.nav(key)
               }
-              className={a.tab === key ? "active" : ""}
+              className={
+                (
+                  a.panel?.key === "community"
+                    ? key === "community"
+                    : a.tab === key
+                )
+                  ? "active"
+                  : ""
+              }
             >
               <Icon />
               {t[key] || label}
@@ -657,7 +677,7 @@ function Home() {
                 (!t.hideart && !t.art && !a.list ? " landscape" : "")
               }
             >
-              {!t.hideart && !t.art && !a.list && <Highlands />}
+              {!t.hideart && !t.art && !a.list && <Highlands city={explore} />}
               <div className="heroTitle">
                 {!a.list && <span className="eyebrow">{t.city}</span>}
                 <h1>{title}</h1>
@@ -808,7 +828,7 @@ function Home() {
             <>
               <div className="summary between">
                 <strong>
-                  <Coffee size={18} />
+                  <Cherries />
                   {filtered.length} quán cà phê
                 </strong>
                 {explore && (
