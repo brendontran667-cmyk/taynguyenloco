@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { regions, type Region } from "./region";
 import { drawTerrain, loadRelief } from "./relief";
+import { Wordmark } from "./wordmark";
 import { ScenicTitle } from "./scenic-title";
 
 const ids: Region[] = ["da-nang", "tay-nguyen", "vung-tau"];
@@ -75,10 +76,7 @@ export default function Atlas() {
           <div className="atlasKicker">
             <i /> Bản đồ cà phê Việt Nam
           </div>
-          <h1>
-            Lô Cồ
-            <img src="./branch.svg" alt="" />
-          </h1>
+          <Wordmark preview={active} />
           <p>Chọn một vùng, khám phá một gu cà phê.</p>
         </div>
         <div className="destinations">
